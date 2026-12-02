@@ -23,6 +23,7 @@ const SIMULATORS: Record<string, React.ComponentType> = {
   "hydraulic-jump": dynamic(() => import("./hydraulic-jump/HydraulicJumpLab"), { ssr: false, loading: Loading }),
   "second-order-step-response": dynamic(() => import("./step-response/StepResponseLab"), { ssr: false, loading: Loading }),
   "root-locus": dynamic(() => import("./root-locus/RootLocusLab"), { ssr: false, loading: Loading }),
+  "bode-nyquist": dynamic(() => import("./bode-nyquist/BodeNyquistLab"), { ssr: false, loading: Loading }),
 };
 
 export default function LabRunner({ slug }: { slug: string }) {

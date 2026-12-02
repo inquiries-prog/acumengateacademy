@@ -106,12 +106,15 @@ export const LABS: LabDef[] = [
   },
   {
     slug: "bode-nyquist",
-    status: "soon",
+    status: "live",
     subject: "Control Systems",
     branches: ["EE", "EC"],
     title: "Bode & Nyquist Plots",
     tagline: "Gain and phase margins, read straight off the plots.",
-    intro: "",
+    intro:
+      "Build an open-loop transfer function from a gain, integrators, poles, a zero and a time delay. The exact Bode magnitude and phase are drawn with the straight-line asymptotes you'd sketch by hand, the gain and phase margins are marked, and the Nyquist plot shows whether −1 is encircled - checked against the closed-loop poles.",
+    course: "gate-electrical",
+    explore: ["Drawing Bode plots with asymptotes and corner frequencies", "Gain crossover, phase crossover and the two margins", "Reading stability from the Nyquist plot", "What a time delay does (and doesn't) change"],
     keywords: [],
     level: "advanced",
     minutes: 20,
