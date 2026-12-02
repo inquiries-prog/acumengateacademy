@@ -1,4 +1,5 @@
 import type { Pyq } from "../pyq";
+import { ROOT_LOCUS_PYQS } from "./root-locus";
 import { HYDRAULIC_JUMP_PYQS } from "./hydraulic-jump";
 import { STEP_RESPONSE_PYQS } from "./step-response";
 
@@ -6,4 +7,5 @@ import { STEP_RESPONSE_PYQS } from "./step-response";
 export const PYQS: Record<string, Pyq[]> = {
   "hydraulic-jump": HYDRAULIC_JUMP_PYQS,
   "second-order-step-response": STEP_RESPONSE_PYQS,
+  "root-locus": ROOT_LOCUS_PYQS,
 };

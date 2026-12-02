@@ -90,12 +90,15 @@ export const LABS: LabDef[] = [
   },
   {
     slug: "root-locus",
-    status: "soon",
+    status: "live",
     subject: "Control Systems",
     branches: ["EE", "EC"],
     title: "Root Locus Explorer",
     tagline: "Place poles and zeros and sweep the gain to see the locus form.",
-    intro: "",
+    intro:
+      "Drag poles and zeros around the s-plane and the root locus redraws instantly, with every construction rule marked: real-axis segments, asymptotes, centroid, breakaway points, departure angles and the jω crossing. Sweep K to move the closed-loop poles and watch the step response change - or go unstable.",
+    course: "gate-electrical",
+    explore: ["The real-axis rule, asymptotes and the centroid", "Breakaway points and where dK/ds = 0", "Angles of departure from complex poles", "The gain at which the system becomes unstable"],
     keywords: [],
     level: "intermediate",
     minutes: 15,

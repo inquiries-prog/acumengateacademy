@@ -8,6 +8,7 @@ import LabPyqs from "@/components/lab/LabPyqs";
 import LabRunner from "@/components/lab/LabRunner";
 import HydraulicJumpTheory from "@/components/lab/hydraulic-jump/HydraulicJumpTheory";
 import StepResponseTheory from "@/components/lab/step-response/StepResponseTheory";
+import RootLocusTheory from "@/components/lab/root-locus/RootLocusTheory";
 import Reveal from "@/components/ui/Reveal";
 import { getConceptLab, getConceptLabs, getCourses } from "@/lib/content";
 import { LABS } from "@/lib/labs";
@@ -36,6 +37,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /** The written theory under each simulator, by slug. */
 const THEORY: Record<string, () => React.ReactNode> = {
+  "root-locus": () => <RootLocusTheory />,
   "hydraulic-jump": () => <HydraulicJumpTheory />,
   "second-order-step-response": () => <StepResponseTheory />,
 };

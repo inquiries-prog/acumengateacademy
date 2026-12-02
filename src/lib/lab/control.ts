@@ -403,3 +403,52 @@ export function closedLoopRoots(sys: BodeSystem): C[] | null {
   for (const p of sys.poles) den = polyMulReal(den, [1 / p, 1]);
   return polyRoots(polyAdd(den, num));
 }
+
+// ------------------------------------------------------- closed-loop response
+
+/**
+ * Unit-step response of T(s) = num(s)/den(s) (deg num ≤ deg den), simulated
+ * in controllable canonical form with RK4. Returns samples up to tEnd.
+ * Values are capped so an unstable response stays drawable.
+ */
+export function stepResponseTF(numIn: number[], denIn: number[], tEnd: number, samples = 300): { t: number; y: number }[] {
+  const a0 = denIn[0];
+  const den = denIn.map((k) => k / a0);
+  const n = den.length - 1;
+  let num = numIn.map((k) => k / a0);
+  num = [...Array(Math.max(0, n + 1 - num.length)).fill(0), ...num];
+  // Split off the direct feedthrough d when deg num = deg den.
+  const d = num[0];
+  const b = num.slice(1).map((k, i) => k - d * den[i + 1]); // length n, highest power first
+  const A = (x: number[], u: number) => {
+    // ẋ1..ẋ(n-1) = x2..xn ; ẋn = −a_n x1 − … − a_1 xn + u  (x1 lowest order)
+    const dx = x.slice(1);
+    let last = u;
+    for (let i = 0; i < n; i++) last -= den[n - i] * x[i];
+    dx.push(last);
+    return dx;
+  };
+  const out = (x: number[]) => {
+    let y = d;
+    for (let i = 0; i < n; i++) y += b[n - 1 - i] * x[i];
+    return y;
+  };
+  let x = Array(n).fill(0);
+  const res: { t: number; y: number }[] = [{ t: 0, y: out(x) }];
+  const sub = 40;
+  const h = tEnd / samples / sub;
+  for (let s = 1; s <= samples; s++) {
+    for (let k = 0; k < sub; k++) {
+      const k1 = A(x, 1);
+      const k2 = A(x.map((v, i) => v + (h / 2) * k1[i]), 1);
+      const k3 = A(x.map((v, i) => v + (h / 2) * k2[i]), 1);
+      const k4 = A(x.map((v, i) => v + h * k3[i]), 1);
+      x = x.map((v, i) => v + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+      if (x.some((v) => !Number.isFinite(v) || Math.abs(v) > 1e9)) {
+        return res;
+      }
+    }
+    res.push({ t: (tEnd * s) / samples, y: out(x) });
+  }
+  return res;
+}
