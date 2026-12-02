@@ -122,12 +122,15 @@ export const LABS: LabDef[] = [
   },
   {
     slug: "convolution",
-    status: "soon",
+    status: "live",
     subject: "Signals & Systems",
     branches: ["EE", "EC"],
     title: "Graphical Convolution",
     tagline: "Flip, shift, multiply, integrate - one step at a time.",
-    intro: "",
+    intro:
+      "Pick an input and an impulse response, then drag t: the flipped h slides across x, the overlap is shaded and its area becomes one point of y(t) - so you watch the output build up, step by step, exactly as you'd draw it in the exam.",
+    course: "gate-electronics",
+    explore: ["Flip, shift, multiply, integrate - one step at a time", "Where the output starts, peaks and ends", "The area rule: ∫y = ∫x · ∫h", "Convolving pulses, ramps, steps and exponentials"],
     keywords: [],
     level: "beginner",
     minutes: 10,

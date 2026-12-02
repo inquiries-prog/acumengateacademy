@@ -1,4 +1,5 @@
 import type { Pyq } from "../pyq";
+import { CONVOLUTION_PYQS } from "./convolution";
 import { BODE_NYQUIST_PYQS } from "./bode-nyquist";
 import { ROOT_LOCUS_PYQS } from "./root-locus";
 import { HYDRAULIC_JUMP_PYQS } from "./hydraulic-jump";
@@ -10,4 +11,5 @@ export const PYQS: Record<string, Pyq[]> = {
   "second-order-step-response": STEP_RESPONSE_PYQS,
   "root-locus": ROOT_LOCUS_PYQS,
   "bode-nyquist": BODE_NYQUIST_PYQS,
+  "convolution": CONVOLUTION_PYQS,
 };
