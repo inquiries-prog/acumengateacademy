@@ -5,7 +5,7 @@ import { useSiteUI } from "@/components/site/SiteUI";
 import WhatsAppLink from "@/components/site/WhatsAppLink";
 import Reveal from "@/components/ui/Reveal";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
-import { calculateFees } from "@/lib/payments";
+import { calculateFees } from "@/lib/fees";
 import type { Batch, Branch } from "@/lib/types";
 import { batchDisplayLabel, formatPrice, isPlaceholder, resolve, whatsappBatchMessage } from "@/lib/utils";
 

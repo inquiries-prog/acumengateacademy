@@ -6,7 +6,7 @@ import { FormIcon, SecureLock } from "@/components/art/Icons";
 import BranchArt from "@/components/courses/BranchArt";
 import FieldIcon from "@/components/ui/FieldIcons";
 import Modal from "@/components/ui/Modal";
-import { calculateFees, formatRupees } from "@/lib/payments";
+import { calculateFees, formatRupees } from "@/lib/fees";
 import { preloadCheckoutScript } from "@/lib/razorpay-client";
 import { batchDisplayLabel, formatPrice, isPlaceholder, resolve } from "@/lib/utils";
 import { useSiteUI } from "./SiteUI";

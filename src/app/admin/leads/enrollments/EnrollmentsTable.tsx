@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { StatusMessage } from "@/components/admin/Fields";
 import { setLeadContacted, type ActionResult } from "@/lib/admin/actions";
-import { formatRupees } from "@/lib/payments";
+import { formatRupees } from "@/lib/fees";
 import type { Enrollment, EnrollmentStatus } from "@/lib/types";
 import { telHref } from "@/lib/utils";
 
