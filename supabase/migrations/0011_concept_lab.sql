@@ -5,7 +5,7 @@
 -- simulators themselves are code; these tables hold what the team can change
 -- without a developer:
 --
---   concept_labs   the text and visibility of each lab, keyed by the lab's
+--   concept_labs   the text, level, time and visibility of each lab, keyed by the lab's
 --                  slug (the same slug as its page, /lab/<slug>). A lab with
 --                  no row here uses the starting text in src/lib/labs.ts.
 --   lab_leads      students who gave their name and phone number to unlock
@@ -25,6 +25,12 @@ create table if not exists concept_labs (
   sort_order  integer not null default 0,
   updated_at  timestamptz not null default now()
 );
+
+-- Levels, time needed and GATE frequency (added before 0011 shipped; written
+-- as "add column if not exists" so re-running is safe either way).
+alter table concept_labs add column if not exists level     text    not null default '';
+alter table concept_labs add column if not exists minutes   integer;
+alter table concept_labs add column if not exists gate_note text    not null default '';
 
 create table if not exists lab_leads (
   id                uuid primary key default gen_random_uuid(),

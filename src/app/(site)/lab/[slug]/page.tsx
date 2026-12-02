@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import DemoCtaBand from "@/components/courses/DemoCtaBand";
 import LabArt from "@/components/lab/LabArt";
+import { LevelBadge } from "@/components/lab/LabHub";
 import LabRunner from "@/components/lab/LabRunner";
 import HydraulicJumpTheory from "@/components/lab/hydraulic-jump/HydraulicJumpTheory";
 import Reveal from "@/components/ui/Reveal";
@@ -85,6 +86,11 @@ export default async function LabPage({ params }: Params) {
               ))}
             </div>
             <h1 className="mt-5 text-display-lg">{lab.title}</h1>
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+              <LevelBadge level={lab.level} className="text-[11px]" />
+              <span className="font-semibold text-white/55">⏱ About {lab.minutes} minutes</span>
+              {lab.gate_note && <span className="font-semibold text-amber-200/85">★ {lab.gate_note}</span>}
+            </div>
             <p className="mt-4 text-lg font-semibold leading-snug text-white/85">{lab.tagline}</p>
             {lab.intro && <p className="lede mt-3">{lab.intro}</p>}
           </Reveal>

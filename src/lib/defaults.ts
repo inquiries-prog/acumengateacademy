@@ -618,6 +618,9 @@ export const conceptLabs: ConceptLab[] = LABS.map((l, i) => ({
   tagline: l.tagline,
   intro: l.intro,
   is_new: l.status === "live",
+  level: l.level,
+  minutes: l.minutes,
+  gate_note: "",
   visible: true,
   sort_order: i + 1,
 }));

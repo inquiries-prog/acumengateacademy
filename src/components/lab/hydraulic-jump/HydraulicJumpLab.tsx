@@ -32,28 +32,33 @@ const PRESETS = [
 const TOUR = [
   {
     title: "Critical depth is the dividing line",
+    stage: "Basics",
     body: "yc = (q²/g)^⅓ is the depth of minimum specific energy, where Fr = 1. Below the amber line the flow is supercritical (fast, shallow, Fr > 1); above it, subcritical (slow, deep, Fr < 1).",
     focus: "all" as const,
   },
   {
     title: "Steep or mild depends on yn vs yc",
+    stage: "Basics",
     body: "A reach is steep when its normal depth yn sits below yc (S > Sc) and mild when yn sits above it (S < Sc). The dotted line shows yn on each reach - compare it with the amber yc line.",
     focus: "all" as const,
   },
   {
     title: "Supercritical to subcritical needs a jump",
+    stage: "Core",
     body: "Flow can't pass smoothly from supercritical to subcritical. It jumps abruptly, conserving momentum (not energy): y₂ = (y₁/2)(√(1 + 8Fr₁²) − 1).",
     focus: "jump" as const,
   },
   {
-    title: "Where the jump forms",
-    body: "Compare the sequent depth y₂ of the incoming flow with the downstream normal depth yn₂. If yn₂ > y₂ the tailwater pushes the jump up the steep reach (S1 curve after it). If yn₂ < y₂ the flow runs on along an M3 curve and jumps further down. Try the first three presets.",
-    focus: "jump" as const,
-  },
-  {
     title: "Energy is lost in the roller",
+    stage: "Core",
     body: "The energy line drops by ΔE = (y₂ − y₁)³ / 4y₁y₂ across the jump. That's why stilling basins below spillways use jumps: they dissipate the water's energy before it can scour the riverbed.",
     focus: "egl" as const,
+  },
+  {
+    title: "Where the jump forms",
+    stage: "Advanced",
+    body: "Compare the sequent depth y₂ of the incoming flow with the downstream normal depth yn₂. If yn₂ > y₂ the tailwater pushes the jump up the steep reach (S1 curve after it). If yn₂ < y₂ the flow runs on along an M3 curve and jumps further down. Try the first three presets.",
+    focus: "jump" as const,
   },
 ];
 
@@ -256,8 +261,8 @@ export default function HydraulicJumpLab() {
           {tour === null ? (
             <>
               <p className="mt-2 text-[13px] leading-relaxed text-white/75">
-                Five short steps through the ideas GATE tests: critical depth, mild vs steep, the sequent depth, where the
-                jump forms and the energy it destroys.
+                Five short steps, from the basics to the advanced case GATE likes to test: critical depth, mild vs
+                steep, the sequent depth, the energy lost, and where the jump forms.
               </p>
               <button type="button" onClick={() => setTour(0)} className="btn-primary btn-sm mt-4">
                 Start the tour
@@ -265,7 +270,20 @@ export default function HydraulicJumpLab() {
             </>
           ) : (
             <div key={tour} className="animate-reveal">
-              <p className="mt-2 font-display text-lg font-bold text-white">{TOUR[tour].title}</p>
+              <p className="mt-2 flex items-center gap-2 font-display text-lg font-bold text-white">
+                <span
+                  className={`rounded-full px-2 py-0.5 font-sans text-[10px] font-extrabold uppercase tracking-wide ${
+                    TOUR[tour].stage === "Basics"
+                      ? "bg-emerald-400/15 text-emerald-200"
+                      : TOUR[tour].stage === "Core"
+                        ? "bg-amber-300/15 text-amber-200"
+                        : "bg-red/20 text-[#FF8A8D]"
+                  }`}
+                >
+                  {TOUR[tour].stage}
+                </span>
+                {TOUR[tour].title}
+              </p>
               <p className="mt-1.5 text-[13px] leading-relaxed text-white/75">{TOUR[tour].body}</p>
               <div className="mt-4 flex items-center justify-between">
                 <button

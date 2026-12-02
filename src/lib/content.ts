@@ -253,7 +253,7 @@ export const getNewsPosts = cache(async (): Promise<NewsPost[]> =>
 
 /** Upcoming dates only (today onwards), soonest first. */
 /** A lab as the site shows it: the code registry plus the admin's text and visibility. */
-export type LabListing = LabDef & { is_new: boolean; sort_order: number };
+export type LabListing = LabDef & { is_new: boolean; sort_order: number; gate_note: string };
 
 /**
  * Every visible Concept Lab, in admin order. Labs are defined in code
@@ -271,6 +271,9 @@ export const getConceptLabs = cache(async (): Promise<LabListing[]> => {
       tagline: row?.tagline || def.tagline,
       intro: row?.intro || def.intro,
       is_new: row ? row.is_new : def.status === "live",
+      level: (["beginner", "intermediate", "advanced"].includes(row?.level ?? "") ? row!.level : def.level) as LabDef["level"],
+      minutes: row?.minutes && row.minutes > 0 ? row.minutes : def.minutes,
+      gate_note: row?.gate_note ?? "",
       sort_order: row?.sort_order ?? i + 1,
       visible: row ? row.visible : true,
     };

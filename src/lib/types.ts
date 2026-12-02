@@ -245,6 +245,12 @@ export interface ConceptLab {
   intro: string;
   /** Shows a "New" badge on the hub. */
   is_new: boolean;
+  /** beginner / intermediate / advanced; blank uses the level set in code. */
+  level: string;
+  /** Minutes to work through the lab; empty uses the value set in code. */
+  minutes: number | null;
+  /** e.g. "Asked in 6 of the last 10 GATE CE papers". Blank hides it. */
+  gate_note: string;
   visible: boolean;
   sort_order: number;
 }

@@ -11,6 +11,18 @@
 
 export type LabStatus = "live" | "soon";
 
+/**
+ * How much a student needs to know before a lab makes sense. The hub opens
+ * on one level at a time so a new student isn't faced with Nyquist plots.
+ */
+export type LabLevel = "beginner" | "intermediate" | "advanced";
+
+export const LAB_LEVELS: { key: LabLevel; label: string; who: string; hint: string }[] = [
+  { key: "beginner", label: "Beginner", who: "New to the subject", hint: "Build the picture from scratch." },
+  { key: "intermediate", label: "Intermediate", who: "Revising", hint: "Connect the ideas and the formulas." },
+  { key: "advanced", label: "Advanced", who: "Exam-ready", hint: "The tricky cases GATE likes to test." },
+];
+
 export interface LabDef {
   slug: string;
   status: LabStatus;
@@ -26,6 +38,11 @@ export interface LabDef {
   keywords: string[];
   /** What a student explores in the lab - the featured card on the hub lists these. */
   explore?: string[];
+  level: LabLevel;
+  /** Rough time to work through the lab and its tour, in minutes. */
+  minutes: number;
+  /** Extra words students might search for (formula names, symbols, synonyms). */
+  terms: string[];
 }
 
 export const LABS: LabDef[] = [
@@ -40,6 +57,9 @@ export const LABS: LabDef[] = [
       "A long wide channel with a break in slope. Set the discharge, Manning's n and both bed slopes; the water surface, critical and normal depths, energy line and hydraulic jump are calculated exactly as in your GATE textbook, and drawn to scale.",
     course: "gate-civil",
     keywords: ["hydraulic jump simulator", "sequent depth", "gradually varied flow", "M3 curve", "critical depth"],
+    level: "intermediate",
+    minutes: 15,
+    terms: ["froude", "fr", "manning", "specific energy", "stilling basin", "open channel", "gvf", "sequent", "conjugate depth", "belanger", "hydraulics", "fluid mechanics"],
     explore: [
       "Critical vs normal depth, and what makes a slope mild or steep",
       "The sequent depth, and why the jump moves up or down the channel",
@@ -56,6 +76,9 @@ export const LABS: LabDef[] = [
     tagline: "Damping ratio, overshoot and settling time - with the poles moving as you tune.",
     intro: "",
     keywords: [],
+    level: "beginner",
+    minutes: 10,
+    terms: ["damping ratio", "zeta", "overshoot", "settling time", "rise time", "peak time", "natural frequency", "transient response", "poles"],
   },
   {
     slug: "root-locus",
@@ -66,6 +89,9 @@ export const LABS: LabDef[] = [
     tagline: "Place poles and zeros and sweep the gain to see the locus form.",
     intro: "",
     keywords: [],
+    level: "intermediate",
+    minutes: 15,
+    terms: ["root locus", "poles", "zeros", "gain", "asymptotes", "breakaway", "stability", "s-plane"],
   },
   {
     slug: "bode-nyquist",
@@ -76,6 +102,9 @@ export const LABS: LabDef[] = [
     tagline: "Gain and phase margins, read straight off the plots.",
     intro: "",
     keywords: [],
+    level: "advanced",
+    minutes: 20,
+    terms: ["bode plot", "nyquist", "gain margin", "phase margin", "frequency response", "stability", "polar plot"],
   },
   {
     slug: "convolution",
@@ -86,6 +115,9 @@ export const LABS: LabDef[] = [
     tagline: "Flip, shift, multiply, integrate - one step at a time.",
     intro: "",
     keywords: [],
+    level: "beginner",
+    minutes: 10,
+    terms: ["convolution integral", "impulse response", "lti", "flip and shift", "linear time invariant"],
   },
   {
     slug: "fourier-series",
@@ -96,6 +128,9 @@ export const LABS: LabDef[] = [
     tagline: "Add harmonics one by one and watch the overshoot that never goes away.",
     intro: "",
     keywords: [],
+    level: "intermediate",
+    minutes: 12,
+    terms: ["fourier", "harmonics", "gibbs", "square wave", "spectrum", "trigonometric series"],
   },
   {
     slug: "sampling-aliasing",
@@ -106,6 +141,9 @@ export const LABS: LabDef[] = [
     tagline: "Drop below the Nyquist rate and see the wrong frequency appear.",
     intro: "",
     keywords: [],
+    level: "beginner",
+    minutes: 10,
+    terms: ["sampling theorem", "nyquist rate", "aliasing", "adc", "reconstruction", "sampling frequency"],
   },
 ];
 
