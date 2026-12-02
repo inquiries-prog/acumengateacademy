@@ -24,6 +24,18 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
   },
   poweredByHeader: false,
+  async redirects() {
+    // The bare domain always goes to www (the canonical host). Done here, not
+    // in the hosting panel, so it behaves the same on Hostinger and Vercel.
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "acumengateacademy.com" }],
+        destination: "https://www.acumengateacademy.com/:path*",
+        statusCode: 308,
+      },
+    ];
+  },
   async headers() {
     return [
       {
