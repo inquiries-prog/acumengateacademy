@@ -63,15 +63,14 @@ export default async function LabPage({ params }: Params) {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-offwhite">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-red/10 blur-3xl" />
+      <section className="relative">
         <div className="container-site relative pb-8 pt-10 md:pb-10 md:pt-14">
-          <nav aria-label="Breadcrumb" className="text-sm text-muted">
-            <Link href="/" className="hover:text-red">Home</Link>
+          <nav aria-label="Breadcrumb" className="text-sm text-white/45">
+            <Link href="/" className="hover:text-white">Home</Link>
             <span className="mx-2">/</span>
-            <Link href="/lab" className="hover:text-red">Concept Lab</Link>
+            <Link href="/lab" className="hover:text-white">Concept Lab</Link>
             <span className="mx-2">/</span>
-            <span className="text-charcoal">{lab.title}</span>
+            <span className="text-white/80">{lab.title}</span>
           </nav>
           <Reveal className="mt-6 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
@@ -80,40 +79,40 @@ export default async function LabPage({ params }: Params) {
                 {lab.subject}
               </span>
               {lab.branches.map((b) => (
-                <span key={b} className="rounded-md bg-charcoal px-2 py-0.5 font-display text-[11px] font-extrabold text-white">
+                <span key={b} className="rounded-md bg-white/10 px-2 py-0.5 font-display text-[11px] font-extrabold text-white ring-1 ring-white/15">
                   GATE {b}
                 </span>
               ))}
             </div>
-            <h1 className="mt-5 text-display-lg text-charcoal">{lab.title}</h1>
-            <p className="mt-4 text-lg font-semibold leading-snug text-charcoal/80">{lab.tagline}</p>
+            <h1 className="mt-5 text-display-lg">{lab.title}</h1>
+            <p className="mt-4 text-lg font-semibold leading-snug text-white/85">{lab.tagline}</p>
             {lab.intro && <p className="lede mt-3">{lab.intro}</p>}
           </Reveal>
         </div>
       </section>
 
-      <section className="bg-offwhite pb-14 md:pb-20">
+      <section className="pb-14 md:pb-20">
         <div className="container-site">
           <LabRunner slug={lab.slug} />
-          <p className="mt-3 text-center text-xs text-muted">
+          <p className="mt-3 text-center text-xs text-white/40">
             Best with a mouse or trackpad on a laptop - but every control works by touch too.
           </p>
         </div>
       </section>
 
       {THEORY[lab.slug] && (
-        <section className="section">
+        <section className="section border-t border-white/[0.07]">
           <div className="container-site grid gap-12 lg:grid-cols-[1fr_300px]">
             {THEORY[lab.slug]()}
             <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
               {course && (
                 <Link
                   href={`/courses/${course.slug}`}
-                  className="group block rounded-3xl border border-line bg-white p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-red/30"
+                  className="group block rounded-3xl bg-[var(--lab-surface)] p-5 ring-1 ring-white/10 transition-all hover:-translate-y-0.5 hover:ring-red/40"
                 >
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-red">Learn it properly</p>
-                  <p className="mt-2 font-display text-lg font-bold text-charcoal group-hover:text-red">{course.title}</p>
-                  <p className="mt-1 text-sm text-body">Full syllabus, batches and fees, with a free demo class.</p>
+                  <p className="mt-2 font-display text-lg font-bold text-white group-hover:text-red">{course.title}</p>
+                  <p className="mt-1 text-sm text-white/60">Full syllabus, batches and fees, with a free demo class.</p>
                   <span className="mt-3 inline-block text-sm font-bold text-red">See the course →</span>
                 </Link>
               )}
@@ -127,22 +126,22 @@ export default async function LabPage({ params }: Params) {
       {others.length > 0 && (
         <section className="section">
           <div className="container-site">
-            <h2 className="font-display text-display-sm text-charcoal">Keep exploring</h2>
+            <h2 className="font-display text-display-sm">Keep exploring</h2>
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {others.map((o) => (
-                <div key={o.slug} className="overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+                <div key={o.slug} className="overflow-hidden rounded-3xl bg-[var(--lab-surface)] ring-1 ring-white/10">
                   <div className="aspect-[32/15] bg-charcoal">
                     <LabArt slug={o.slug} subject={o.subject} />
                   </div>
                   <div className="p-5">
                     <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-red">{o.subject}</p>
-                    <p className="mt-1.5 font-display text-lg font-bold text-charcoal">{o.title}</p>
+                    <p className="mt-1.5 font-display text-lg font-bold text-white">{o.title}</p>
                     {o.status === "live" ? (
                       <Link href={`/lab/${o.slug}`} className="mt-3 inline-block text-sm font-bold text-red">
                         Open the lab →
                       </Link>
                     ) : (
-                      <p className="mt-3 text-sm font-semibold text-muted">Coming soon</p>
+                      <p className="mt-3 text-sm font-semibold text-white/40">Coming soon</p>
                     )}
                   </div>
                 </div>

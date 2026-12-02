@@ -5,8 +5,22 @@ import LineArt from "@/components/art/LineArt";
  * simulator draws, in the site's animated line-art style (draws itself in,
  * then a gentle loop).
  */
+/** y = 75 − 45·sin(2πx′/P) from x = 20 to 300, as a path. */
+function wave(period: number) {
+  const pts: string[] = [];
+  for (let x = 0; x <= 280; x += 2) pts.push(`${20 + x},${(75 - 45 * Math.sin((2 * Math.PI * x) / period)).toFixed(1)}`);
+  return `M${pts.join(" L")}`;
+}
+
 export default function LabArt({ slug, subject }: { slug: string; subject: string }) {
-  const kind = slug === "hydraulic-jump" ? "jump" : /control/i.test(subject) ? "control" : /signal/i.test(subject) ? "signal" : "generic";
+  const bySlug: Record<string, string> = {
+    "hydraulic-jump": "jump",
+    "root-locus": "locus",
+    "bode-nyquist": "bode",
+    "fourier-series": "fourier",
+    "sampling-aliasing": "sampling",
+  };
+  const kind = bySlug[slug] ?? (/control/i.test(subject) ? "control" : /signal/i.test(subject) ? "signal" : "generic");
   return (
     <LineArt viewBox="0 0 320 150" className="h-full w-full">
       <defs>
@@ -60,6 +74,57 @@ export default function LabArt({ slug, subject }: { slug: string; subject: strin
             <animateTransform attributeName="transform" type="translate" values="-40 0;40 0;-40 0" dur="6s" repeatCount="indefinite" />
           </path>
           <path className="la-d" pathLength={1} d="M40 140 L130 92 L220 140" fill="none" stroke="#FCD34D" strokeWidth="1.6" opacity="0.8" />
+        </g>
+      )}
+      {kind === "locus" && (
+        <g>
+          <path d="M20 75 H300 M200 12 V138" stroke="rgba(255,255,255,0.22)" />
+          <path className="la-d" pathLength={1} d="M120 75 C150 75 170 40 176 14" stroke="#FF6B6F" strokeWidth="2.2" />
+          <path className="la-d" pathLength={1} d="M120 75 C150 75 170 110 176 136" stroke="#FF6B6F" strokeWidth="2.2" />
+          <path className="la-d" pathLength={1} d="M120 75 H40" stroke="#FF6B6F" strokeWidth="2.2" />
+          {[
+            [120, 75],
+            [200, 75],
+          ].map(([x, y]) => (
+            <path key={x} d={`M${x - 6} ${y - 6}l12 12m0-12l-12 12`} stroke="#FCD34D" strokeWidth="2.2" />
+          ))}
+          <circle cx="160" cy="75" r="6" stroke="#BFE3FF" strokeWidth="2" />
+          <circle cx="168" cy="38" r="4" fill="#E31E24">
+            <animate attributeName="cy" values="60;30;60" dur="4s" repeatCount="indefinite" />
+          </circle>
+        </g>
+      )}
+      {kind === "bode" && (
+        <g>
+          <path d="M20 40 H300 M20 112 H300" stroke="rgba(255,255,255,0.18)" />
+          <path className="la-d" pathLength={1} d="M20 34 H110 C140 34 150 46 180 62 L300 104" stroke="#FF6B6F" strokeWidth="2.2" />
+          <path className="la-d" pathLength={1} d="M20 100 C90 100 140 104 180 124 S260 138 300 138" stroke="#BFE3FF" strokeWidth="1.8" />
+          <path d="M236 82 V130" stroke="#FCD34D" strokeDasharray="4 4" />
+        </g>
+      )}
+      {kind === "fourier" && (
+        <g>
+          <path d="M20 75 H300" stroke="rgba(255,255,255,0.2)" />
+          <path d="M30 40 H100 V110 H170 V40 H240 V110 H300" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
+          <path
+            className="la-d"
+            pathLength={1}
+            d="M30 75 C34 40 40 34 48 40 C56 46 62 36 70 40 C78 44 84 36 92 42 C96 46 98 60 100 75 C104 110 110 116 118 110 C126 104 132 114 140 110 C148 106 154 114 162 108 C166 104 168 90 170 75 C174 40 180 34 188 40 C196 46 202 36 210 40 C218 44 224 36 232 42 C236 46 238 60 240 75 C244 110 250 116 258 110 C266 104 272 114 280 110 C288 106 294 112 300 106"
+            stroke="#FF6B6F"
+            strokeWidth="2.2"
+          />
+        </g>
+      )}
+      {kind === "sampling" && (
+        // A 60 px-period sine sampled every 70 px (below the Nyquist rate):
+        // the samples land exactly on the slow 420 px alias, drawn dashed.
+        <g>
+          <path d="M20 75 H300" stroke="rgba(255,255,255,0.2)" />
+          <path className="la-d" pathLength={1} d={wave(60)} stroke="#BFE3FF" strokeWidth="1.6" />
+          <path className="la-d" pathLength={1} d={wave(420)} stroke="#FF6B6F" strokeWidth="2" strokeDasharray="5 4" />
+          {[0, 1, 2, 3, 4].map((k) => (
+            <circle key={k} cx={20 + k * 70} cy={75 - 45 * Math.sin((2 * Math.PI * k * 70) / 60)} r="4" fill="#FCD34D" />
+          ))}
         </g>
       )}
       {kind === "generic" && <circle cx="160" cy="75" r="30" fill="none" stroke="#FF6B6F" strokeWidth="2" />}

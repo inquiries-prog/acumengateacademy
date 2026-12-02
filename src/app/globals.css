@@ -764,3 +764,136 @@
 .lab-range:focus-visible {
   outline: none;
 }
+
+/* --- "Concept Lab" in the header ------------------------------------------
+   A dark pill inside a 1.5px ring of light that slowly turns (a conic
+   gradient whose angle is animated through a registered custom property).
+   The flask's bubbles rise on a loop, faster on hover. On the lab pages the
+   ring is solid red. Reduced motion: the global rule stops both. */
+@property --lab-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.lab-nav {
+  position: relative;
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--lab-angle),
+    rgba(227, 30, 36, 0.15),
+    #e31e24 18%,
+    #fcd34d 30%,
+    rgba(227, 30, 36, 0.15) 46%,
+    rgba(227, 30, 36, 0.15) 100%
+  );
+  box-shadow: 0 6px 18px -8px rgba(227, 30, 36, 0.55);
+  animation: lab-ring 4.5s linear infinite;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s;
+}
+.lab-nav:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -8px rgba(227, 30, 36, 0.7);
+}
+.lab-nav.is-active {
+  background: #e31e24;
+  animation: none;
+}
+.lab-nav:focus-visible {
+  outline: 2px solid #e31e24;
+  outline-offset: 3px;
+}
+@keyframes lab-ring {
+  to {
+    --lab-angle: 360deg;
+  }
+}
+.lab-flask .lab-bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lab-bubble 2.2s ease-in infinite;
+}
+.lab-flask .lab-bubble-2 {
+  animation-delay: 0.7s;
+}
+.lab-flask .lab-bubble-3 {
+  animation-delay: 1.4s;
+}
+.lab-nav:hover .lab-bubble {
+  animation-duration: 1.1s;
+}
+@keyframes lab-bubble {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-7px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* Concept Lab hub hero: the demo console's sliders move on their own. */
+.lab-demo-fill {
+  width: 40%;
+}
+.lab-demo-fill::after {
+  content: "";
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  height: 14px;
+  width: 14px;
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.4);
+}
+.lab-demo-slide-a {
+  animation: lab-demo-a 6s ease-in-out infinite;
+}
+.lab-demo-slide-b {
+  animation: lab-demo-b 7.5s ease-in-out infinite;
+}
+@keyframes lab-demo-a {
+  0%, 100% { width: 38%; }
+  50% { width: 72%; }
+}
+@keyframes lab-demo-b {
+  0%, 100% { width: 22%; }
+  50% { width: 48%; }
+}
+
+/* --- The Concept Lab zone ---------------------------------------------------
+   Every /lab page is dark (see app/(site)/lab/layout.tsx). These override the
+   shared light-page styles only inside the zone. */
+.lab-zone {
+  --lab-bg: #121011;
+  --lab-surface: #1c1819;
+  --lab-surface-2: #242021;
+  background-color: var(--lab-bg);
+  color: rgba(255, 255, 255, 0.72);
+}
+.lab-zone-grid {
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, black 40%, transparent 95%);
+}
+.lab-zone .eyebrow {
+  border-color: rgba(227, 30, 36, 0.35);
+  background-color: rgba(227, 30, 36, 0.12);
+  color: #ff8a8d;
+}
+.lab-zone .lede {
+  color: rgba(255, 255, 255, 0.66);
+}
+.lab-zone h1,
+.lab-zone h2,
+.lab-zone h3 {
+  color: #fff;
+}

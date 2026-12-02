@@ -109,7 +109,7 @@ export default function HydraulicJumpLab() {
           : "No jump";
 
   return (
-    <div className="overflow-hidden rounded-[1.75rem] bg-charcoal text-white shadow-lifted ring-1 ring-white/5">
+    <div className="overflow-hidden rounded-[1.75rem] bg-charcoal text-white shadow-[0_40px_120px_-40px_rgba(227,30,36,0.45)] ring-1 ring-white/10">
       {/* ------------------------------------------------ toolbar */}
       <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-4 py-3 sm:px-5">
         <span className="mr-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white/50">Try</span>
@@ -139,8 +139,8 @@ export default function HydraulicJumpLab() {
 
       <div className="grid lg:grid-cols-[1fr_320px]">
         {/* ---------------------------------------------- canvas */}
-        <div className="relative min-w-0 border-white/10 lg:border-r">
-          <div ref={wrapRef} className="relative h-[300px] w-full sm:h-[380px] lg:h-[440px]">
+        <div className="relative flex min-w-0 flex-col border-white/10 lg:border-r">
+          <div ref={wrapRef} className="relative h-[300px] w-full sm:h-[380px] lg:h-auto lg:min-h-[440px] lg:flex-1">
             <canvas
               ref={canvasRef}
               className="absolute inset-0 h-full w-full"
@@ -654,12 +654,9 @@ function draw(
     ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.fillStyle = "rgba(255,255,255,0.45)";
     ctx.textAlign = "left";
-    // Slope labels sit just under the bed line, near each end.
-    const lx = x0 + (0 - x0) * 0.04;
-    const rx = x1 - (x1 - 0) * 0.04;
-    if (W >= 560) ctx.fillText(`S₁ = ${S1.toFixed(4)} (${p.kind1})`, padL, Math.min(Y(bed(lx)) + 18, baseY - 4));
-    ctx.textAlign = "right";
-    if (W >= 560) ctx.fillText(`S₂ = ${S2.toFixed(4)} (${p.kind2})`, W - padR, Math.min(Y(bed(rx)) + 18, baseY - 4));
+    // (The slope values and mild/steep are on the sliders, so the drawing doesn't repeat them.)
+    ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillStyle = "rgba(255,255,255,0.45)";
     ctx.textAlign = "left";
     ctx.fillText(`vertical scale ×${Math.round(sy / sx)}`, padL, 16);
   }

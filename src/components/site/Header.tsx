@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import AmbientGlow from "@/components/ui/AmbientGlow";
 import Magnetic from "@/components/ui/Magnetic";
 import { GiftIcon } from "./DemoHooks";
+import ConceptLabNav, { FlaskIcon } from "./ConceptLabNav";
 import CoursesMenu, { MobileCoursesList } from "./CoursesMenu";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import { useFocusTrap } from "@/lib/useFocusTrap";
@@ -113,7 +114,7 @@ export default function Header() {
     { label: "Results", href: "/results" },
     { label: "News & Updates", href: "/news" },
     { label: "FAQ", href: "/faq" },
-    { label: "Concept Lab", href: "/lab" },
+    { label: "Concept Lab", href: "/lab", highlight: true },
   ];
 
   const isActive = (href: string) =>
@@ -193,6 +194,8 @@ export default function Header() {
           {navItems.map((item) =>
             item.menu ? (
               <CoursesMenu key={item.label} active={Boolean(isActive(item.href))} />
+            ) : item.highlight ? (
+              <ConceptLabNav key={item.label} href={item.href} label={item.label} active={Boolean(isActive(item.href))} />
             ) : (
               <Link
                 key={item.label}
@@ -359,6 +362,28 @@ export default function Header() {
                     </button>
                     {mobileCoursesOpen && <MobileCoursesList />}
                   </div>
+                );
+              }
+
+              if (item.highlight) {
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    style={style}
+                    className="animate-reveal my-3 flex min-h-[3.75rem] items-center justify-between gap-4 rounded-2xl bg-charcoal px-4 text-white shadow-lifted ring-1 ring-red/40"
+                  >
+                    <span className="flex items-center gap-3 font-display text-[1.5rem] font-bold leading-none tracking-tight">
+                      <FlaskIcon className="h-7 w-7 shrink-0" />
+                      {item.label}
+                      <span className="rounded-full bg-red px-2 py-0.5 font-sans text-[10px] font-extrabold uppercase tracking-wide text-white">
+                        New
+                      </span>
+                    </span>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0 text-red">
+                      <path d="M4 10h11m0 0l-4.5-4.5M15 10l-4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </Link>
                 );
               }
 

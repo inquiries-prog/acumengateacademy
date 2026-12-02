@@ -25,14 +25,14 @@ const ex = (() => {
 
 function Formula({ children }: { children: React.ReactNode }) {
   return (
-    <div className="my-4 overflow-x-auto rounded-2xl bg-charcoal px-5 py-4 font-mono text-[14px] leading-relaxed text-white/90">
+    <div className="my-4 overflow-x-auto rounded-2xl bg-[var(--lab-surface)] px-5 py-4 font-mono text-[14px] leading-relaxed text-white/90 ring-1 ring-white/10 [&_b]:text-white">
       {children}
     </div>
   );
 }
 
 function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="mt-14 font-display text-display-sm text-charcoal first:mt-0">{children}</h2>;
+  return <h2 className="mt-14 font-display text-display-sm first:mt-0">{children}</h2>;
 }
 
 const TYPES = [
@@ -45,7 +45,7 @@ const TYPES = [
 
 export default function HydraulicJumpTheory() {
   return (
-    <article className="max-w-3xl text-[15px] leading-relaxed text-body sm:text-base">
+    <article className="max-w-3xl text-[15px] leading-relaxed text-white/70 sm:text-base [&_b]:text-white">
       <H2>What is a hydraulic jump?</H2>
       <p className="mt-4">
         A hydraulic jump is the sudden rise of the water surface when fast, shallow <b>supercritical</b> flow (Fr &gt; 1)
@@ -87,17 +87,17 @@ export default function HydraulicJumpTheory() {
         y<sub>n1</sub>) with the downstream normal depth y<sub>n2</sub>:
       </p>
       <ul className="mt-4 space-y-3">
-        <li className="rounded-2xl border border-line bg-white p-4">
-          <b className="text-charcoal">y<sub>n2</sub> &gt; y<sub>2</sub> - jump on the steep reach.</b> The tailwater is
+        <li className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/10">
+          <b>y<sub>n2</sub> &gt; y<sub>2</sub> - jump on the steep reach.</b> The tailwater is
           deeper than the jump needs, so it drowns the toe and pushes the jump upstream. After the jump the surface rises
           along an <b>S1</b> curve to meet y<sub>n2</sub> at the break.
         </li>
-        <li className="rounded-2xl border border-line bg-white p-4">
-          <b className="text-charcoal">y<sub>n2</sub> = y<sub>2</sub> - jump at the break.</b> The two depths match
+        <li className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/10">
+          <b>y<sub>n2</sub> = y<sub>2</sub> - jump at the break.</b> The two depths match
           exactly.
         </li>
-        <li className="rounded-2xl border border-line bg-white p-4">
-          <b className="text-charcoal">y<sub>n2</sub> &lt; y<sub>2</sub> - jump on the mild reach.</b> The tailwater
+        <li className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/10">
+          <b>y<sub>n2</sub> &lt; y<sub>2</sub> - jump on the mild reach.</b> The tailwater
           is too shallow to hold the jump at the break. The supercritical flow carries on down the mild reach along an
           <b> M3</b> curve, slowing and deepening, until it reaches the depth y<sub>1</sub> whose sequent depth equals
           y<sub>n2</sub>. The jump forms there.
@@ -110,9 +110,9 @@ export default function HydraulicJumpTheory() {
 
       <H2>Types of jump</H2>
       <p className="mt-4">Classified by the upstream Froude number Fr<sub>1</sub> (US Bureau of Reclamation):</p>
-      <div className="mt-4 overflow-hidden rounded-2xl border border-line">
+      <div className="mt-4 overflow-hidden rounded-2xl ring-1 ring-white/10">
         <table className="w-full text-left text-sm">
-          <thead className="bg-offwhite text-charcoal">
+          <thead className="bg-white/[0.06] text-white">
             <tr>
               <th className="px-4 py-2.5 font-bold">Fr₁</th>
               <th className="px-4 py-2.5 font-bold">Type</th>
@@ -121,9 +121,9 @@ export default function HydraulicJumpTheory() {
           </thead>
           <tbody>
             {TYPES.map(([fr, name, what]) => (
-              <tr key={name} className="border-t border-line">
-                <td className="whitespace-nowrap px-4 py-2.5 font-mono text-charcoal">{fr}</td>
-                <td className="px-4 py-2.5 font-semibold text-charcoal">{name}</td>
+              <tr key={name} className="border-t border-white/10">
+                <td className="whitespace-nowrap px-4 py-2.5 font-mono text-amber-300">{fr}</td>
+                <td className="px-4 py-2.5 font-semibold text-white">{name}</td>
                 <td className="px-4 py-2.5">{what}</td>
               </tr>
             ))}
@@ -133,7 +133,7 @@ export default function HydraulicJumpTheory() {
 
       <H2>Worked example</H2>
       <p className="mt-4">
-        <b className="text-charcoal">Question.</b> A wide rectangular channel carries {EX.q} m³/s per metre width. A
+        <b>Question.</b> A wide rectangular channel carries {EX.q} m³/s per metre width. A
         hydraulic jump forms where the depth is {EX.y1} m. Find the sequent depth, the head loss and the efficiency of the
         jump. (g = 9.81 m/s²)
       </p>

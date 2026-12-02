@@ -24,6 +24,8 @@ export interface LabDef {
   course?: string;
   /** Search phrases this page should answer (meta keywords and FAQ wording). */
   keywords: string[];
+  /** What a student explores in the lab - the featured card on the hub lists these. */
+  explore?: string[];
 }
 
 export const LABS: LabDef[] = [
@@ -38,6 +40,12 @@ export const LABS: LabDef[] = [
       "A long wide channel with a break in slope. Set the discharge, Manning's n and both bed slopes; the water surface, critical and normal depths, energy line and hydraulic jump are calculated exactly as in your GATE textbook, and drawn to scale.",
     course: "gate-civil",
     keywords: ["hydraulic jump simulator", "sequent depth", "gradually varied flow", "M3 curve", "critical depth"],
+    explore: [
+      "Critical vs normal depth, and what makes a slope mild or steep",
+      "The sequent depth, and why the jump moves up or down the channel",
+      "M1, M2, M3, S1, S2 and S3 water-surface profiles",
+      "How much energy the jump destroys, and the five types of jump",
+    ],
   },
   {
     slug: "second-order-step-response",
