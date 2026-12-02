@@ -138,12 +138,15 @@ export const LABS: LabDef[] = [
   },
   {
     slug: "fourier-series",
-    status: "soon",
+    status: "live",
     subject: "Signals & Systems",
     branches: ["EE", "EC"],
     title: "Fourier Series & Gibbs Phenomenon",
     tagline: "Add harmonics one by one and watch the overshoot that never goes away.",
-    intro: "",
+    intro:
+      "Build a square, triangle, sawtooth or rectified wave from its harmonics, one at a time. Spinning phasors add up to the partial sum, the line spectrum shows each harmonic's size, and you can watch the Gibbs overshoot refuse to go away.",
+    course: "gate-electronics",
+    explore: ["How harmonics add up to a periodic wave", "Using symmetry to know which terms vanish", "How fast the coefficients fall, and why", "Parseval's theorem and the Gibbs phenomenon"],
     keywords: [],
     level: "intermediate",
     minutes: 12,

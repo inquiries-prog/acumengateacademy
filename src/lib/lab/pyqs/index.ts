@@ -1,4 +1,5 @@
 import type { Pyq } from "../pyq";
+import { FOURIER_SERIES_PYQS } from "./fourier-series";
 import { CONVOLUTION_PYQS } from "./convolution";
 import { BODE_NYQUIST_PYQS } from "./bode-nyquist";
 import { ROOT_LOCUS_PYQS } from "./root-locus";
@@ -12,4 +13,5 @@ export const PYQS: Record<string, Pyq[]> = {
   "root-locus": ROOT_LOCUS_PYQS,
   "bode-nyquist": BODE_NYQUIST_PYQS,
   "convolution": CONVOLUTION_PYQS,
+  "fourier-series": FOURIER_SERIES_PYQS,
 };

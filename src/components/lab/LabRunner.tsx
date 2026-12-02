@@ -25,6 +25,7 @@ const SIMULATORS: Record<string, React.ComponentType> = {
   "root-locus": dynamic(() => import("./root-locus/RootLocusLab"), { ssr: false, loading: Loading }),
   "bode-nyquist": dynamic(() => import("./bode-nyquist/BodeNyquistLab"), { ssr: false, loading: Loading }),
   "convolution": dynamic(() => import("./convolution/ConvolutionLab"), { ssr: false, loading: Loading }),
+  "fourier-series": dynamic(() => import("./fourier-series/FourierSeriesLab"), { ssr: false, loading: Loading }),
 };
 
 export default function LabRunner({ slug }: { slug: string }) {
