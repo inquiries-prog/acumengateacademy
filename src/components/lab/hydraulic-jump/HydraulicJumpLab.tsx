@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   criticalSlope,
   depthAt,
@@ -10,6 +10,7 @@ import {
   type Profile,
 } from "@/lib/lab/open-channel";
 import { LabSlider, LabStat, LabToggle, useLabAnimation } from "../LabKit";
+import { LAB_LOAD_EVENT } from "../LabPyqs";
 
 /**
  * Hydraulic Jump & open-channel flow lab.
@@ -65,10 +66,15 @@ const TOUR = [
 const fmt = (v: number, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : "-");
 
 /** Slopes span two orders of magnitude, so their sliders work on log10(S). */
-const S_MIN = 0.0002;
+const S_MIN = 0.0001;
 const S_MAX = 0.05;
 const toLog = (s: number) => (Math.log10(s) - Math.log10(S_MIN)) / (Math.log10(S_MAX) - Math.log10(S_MIN));
 const fromLog = (t: number) => Math.pow(10, Math.log10(S_MIN) + t * (Math.log10(S_MAX) - Math.log10(S_MIN)));
+/** Discharge also spans a wide range (GATE uses anything from 1 to 70 m²/s), so it's logarithmic too. */
+const Q_MIN = 0.5;
+const Q_MAX = 80;
+const qToT = (q: number) => Math.log(q / Q_MIN) / Math.log(Q_MAX / Q_MIN);
+const qFromT = (t: number) => Q_MIN * Math.pow(Q_MAX / Q_MIN, t);
 
 export default function HydraulicJumpLab() {
   const [q, setQ] = useState<number>(PRESETS[0].q);
@@ -93,6 +99,20 @@ export default function HydraulicJumpLab() {
   const { playing, setPlaying } = useLabAnimation(wrapRef, canvasRef, (ctx, w, h, t, dt) =>
     draw(ctx, w, h, t, dt, stateRef.current, particles.current),
   );
+
+  // A PYQ's "Load into the lab" button sends its channel here.
+  useEffect(() => {
+    function onLoad(e: Event) {
+      const d = (e as CustomEvent<Record<string, number>>).detail;
+      if (d.q) setQ(d.q);
+      if (d.n) setN(d.n);
+      if (d.S1) setS1(d.S1);
+      if (d.S2) setS2(d.S2);
+      setPreset("");
+    }
+    window.addEventListener(LAB_LOAD_EVENT, onLoad);
+    return () => window.removeEventListener(LAB_LOAD_EVENT, onLoad);
+  }, []);
 
   function applyPreset(p: (typeof PRESETS)[number]) {
     setQ(p.q);
@@ -176,13 +196,13 @@ export default function HydraulicJumpLab() {
           </div>
           <LabSlider
             label="Discharge per metre width, q"
-            value={q}
-            min={0.5}
-            max={6}
-            step={0.1}
-            display={`${fmt(q, 1)} m²/s`}
+            value={qToT(q)}
+            min={0}
+            max={1}
+            step={0.002}
+            display={`${q < 10 ? fmt(q, 2) : fmt(q, 1)} m²/s`}
             onChange={(v) => {
-              setQ(v);
+              setQ(Math.round(qFromT(v) * 100) / 100);
               touched();
             }}
           />

@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import DemoCtaBand from "@/components/courses/DemoCtaBand";
 import LabArt from "@/components/lab/LabArt";
 import { LevelBadge } from "@/components/lab/LabHub";
+import LabPyqs from "@/components/lab/LabPyqs";
 import LabRunner from "@/components/lab/LabRunner";
 import HydraulicJumpTheory from "@/components/lab/hydraulic-jump/HydraulicJumpTheory";
 import Reveal from "@/components/ui/Reveal";
 import { getConceptLab, getConceptLabs, getCourses } from "@/lib/content";
 import { LABS } from "@/lib/labs";
+import { PYQS } from "@/lib/lab/pyqs";
 
 /** Content comes from the database; see the note on the homepage. */
 export const revalidate = 300;
@@ -97,7 +99,7 @@ export default async function LabPage({ params }: Params) {
         </div>
       </section>
 
-      <section className="pb-14 md:pb-20">
+      <section id="simulator" className="scroll-mt-28 pb-14 md:pb-20">
         <div className="container-site">
           <LabRunner slug={lab.slug} />
           <p className="mt-3 text-center text-xs text-white/40">
@@ -105,6 +107,8 @@ export default async function LabPage({ params }: Params) {
           </p>
         </div>
       </section>
+
+      <LabPyqs lab={lab.slug} items={PYQS[lab.slug] ?? []} />
 
       {THEORY[lab.slug] && (
         <section className="section border-t border-white/[0.07]">

@@ -398,7 +398,7 @@ export async function deleteResultEntry(id: string): Promise<ActionResult> {
 
 /** Marks a lead contacted, so follow-up can be tracked (SRS 10). */
 export async function setLeadContacted(
-  table: "general_enquiries" | "seminar_leads" | "demo_registrations" | "enrollments",
+  table: "general_enquiries" | "seminar_leads" | "demo_registrations" | "enrollments" | "lab_leads",
   id: string,
   contacted: boolean,
 ): Promise<ActionResult> {
@@ -414,7 +414,7 @@ export async function setLeadContacted(
 }
 
 export async function saveLeadNotes(
-  table: "general_enquiries" | "seminar_leads" | "demo_registrations",
+  table: "general_enquiries" | "seminar_leads" | "demo_registrations" | "lab_leads",
   id: string,
   notes: string,
 ): Promise<ActionResult> {

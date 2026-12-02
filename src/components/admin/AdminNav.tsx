@@ -25,6 +25,7 @@ const groups: { heading: string; items: NavItem[] }[] = [
       { href: "/admin", label: "Dashboard" },
       { href: "/admin/leads/enquiries", label: "General enquiries" },
       { href: "/admin/leads/demo", label: "Free demo registrations" },
+      { href: "/admin/leads/lab", label: "Concept Lab leads" },
       { href: "/admin/leads/seminar", label: "Seminar leads" },
       { href: "/admin/leads/enrollments", label: "Paid enrollments" },
     ],

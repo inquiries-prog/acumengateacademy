@@ -24,7 +24,7 @@ export interface LeadColumn {
   primary?: boolean;
 }
 
-export type LeadTable = "general_enquiries" | "seminar_leads" | "demo_registrations";
+export type LeadTable = "general_enquiries" | "seminar_leads" | "demo_registrations" | "lab_leads";
 
 export default function LeadsTable({
   table,

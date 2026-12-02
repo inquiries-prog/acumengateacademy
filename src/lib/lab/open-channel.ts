@@ -149,10 +149,15 @@ export function solveChannel(q: number, n: number, S1: number, S2: number): Prof
   let viewDown = base;
 
   // Uniform flow beyond a profile is just a flat line at yn.
-  const flat = (from: number, to: number, y: number): Point[] => [
-    { x: from, y },
-    { x: to, y },
-  ];
+  // (Empty when the profile runs past the edge of the view, so it can't
+  // overlap the curve and draw a false step.)
+  const flat = (from: number, to: number, y: number): Point[] =>
+    from < to
+      ? [
+          { x: from, y },
+          { x: to, y },
+        ]
+      : [];
 
   if (!steep1 && !steep2) {
     // Mild -> mild: subcritical everywhere, control at the break from downstream.

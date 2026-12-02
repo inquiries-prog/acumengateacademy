@@ -20,7 +20,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** What happened, which decides the template. */
-export type MessageKind = "enquiry" | "demo" | "seminar" | "enrollment";
+export type MessageKind = "enquiry" | "demo" | "seminar" | "enrollment" | "lab";
 
 export interface StudentMessage {
   kind: MessageKind;
@@ -61,6 +61,11 @@ interface TemplateSpec {
    * error 132000), so this list must match the template exactly.
    */
   quickReplies: string[];
+  /**
+   * Off unless its env var names the template. For templates the academy
+   * hasn't had approved by Meta yet, so nothing is sent (and fails) early.
+   */
+  optIn?: boolean;
 }
 
 export const WHATSAPP_TEMPLATES: Record<MessageKind, TemplateSpec> = {
@@ -94,12 +99,22 @@ export const WHATSAPP_TEMPLATES: Record<MessageKind, TemplateSpec> = {
     paramCount: 4,
     quickReplies: [],
   },
+  // {{1}} name, {{2}} what they unlocked ("step-by-step solutions in the Hydraulic Jump lab").
+  // Concept Lab unlocks. Switched on by setting WHATSAPP_TEMPLATE_LAB=lab_unlocked
+  // once Meta has approved the template.
+  lab: {
+    env: "WHATSAPP_TEMPLATE_LAB",
+    defaultName: "lab_unlocked",
+    paramCount: 2,
+    quickReplies: [],
+    optIn: true,
+  },
 };
 
 function templateName(kind: MessageKind): string | null {
   const spec = WHATSAPP_TEMPLATES[kind];
   const configured = process.env[spec.env]?.trim();
-  if (configured === undefined || configured === "") return spec.defaultName;
+  if (configured === undefined || configured === "") return spec.optIn ? null : spec.defaultName;
   if (configured.toLowerCase() === "off") return null;
   return configured;
 }
@@ -253,7 +268,7 @@ export function getMessagingProvider(): MessagingProvider {
 
 // --- Sending and recording --------------------------------------------------
 
-export type LeadTableName = "general_enquiries" | "seminar_leads" | "demo_registrations" | "enrollments";
+export type LeadTableName = "general_enquiries" | "seminar_leads" | "demo_registrations" | "enrollments" | "lab_leads";
 
 /**
  * Sends the student's confirmation, never throwing. `delivered` is true only

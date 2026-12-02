@@ -61,6 +61,21 @@ const EXPORTS = {
       ["notes", "Notes"],
     ],
   },
+  lab: {
+    table: "lab_leads",
+    filename: "concept-lab-leads",
+    columns: [
+      ["created_at", "Received"],
+      ["full_name", "Name"],
+      ["phone", "Phone"],
+      ["branch", "Branch"],
+      ["lab", "Lab"],
+      ["unlocked", "Unlocked"],
+      ["confirmation_status", "WhatsApp confirmation"],
+      ["contacted", "Contacted"],
+      ["notes", "Notes"],
+    ],
+  },
   enrollments: {
     table: "enrollments",
     filename: "enrollments",
