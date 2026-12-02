@@ -1,4 +1,5 @@
 import type { Pyq } from "../pyq";
+import { MISSIONS_PYQS } from "./missions";
 import { SAMPLING_PYQS } from "./sampling-aliasing";
 import { FOURIER_SERIES_PYQS } from "./fourier-series";
 import { CONVOLUTION_PYQS } from "./convolution";
@@ -16,4 +17,5 @@ export const PYQS: Record<string, Pyq[]> = {
   "convolution": CONVOLUTION_PYQS,
   "fourier-series": FOURIER_SERIES_PYQS,
   "sampling-aliasing": SAMPLING_PYQS,
+  "hardware-missions": MISSIONS_PYQS,
 };

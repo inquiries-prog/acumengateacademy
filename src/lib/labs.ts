@@ -170,6 +170,29 @@ export const LABS: LabDef[] = [
   },
 ];
 
+/** Phase 2: system-level labs that join several subjects into one signal chain. */
+LABS.push({
+  slug: "hardware-missions",
+  status: "live",
+  subject: "Electronics, Signals & Control",
+  branches: ["EE", "EC"],
+  title: "Hardware Missions: Drone & ECG",
+  tagline: "Two broken signal chains. Fix every stage until all four specs pass.",
+  intro:
+    "A drone that won't hold its pitch and an ECG buried in hum. Each mission is a real signal chain - analog front-end, filter and ADC, then control or DSP - starting in a faulty state. Diagnose and repair each stage with the GATE formulas until every spec turns green, then download your mission report.",
+  course: "gate-electrical",
+  keywords: ["electronics project simulator", "anti aliasing filter", "PD controller", "notch filter", "clipper circuit"],
+  explore: [
+    "Diode clippers and biasing a signal into an ADC's range",
+    "Second-order RLC filters, resonance, Q and aliasing",
+    "PD control - and why a zero adds overshoot",
+    "Notch and moving-average filters on a real ECG",
+  ],
+  level: "advanced",
+  minutes: 25,
+  terms: ["drone", "ecg", "clipper", "clamper", "rlc", "notch", "aliasing", "pd controller", "moving average", "fir", "adc", "mission", "workbench"],
+});
+
 export const LAB_BRANCHES: { code: string; label: string }[] = [
   { code: "CE", label: "Civil" },
   { code: "EE", label: "Electrical" },

@@ -19,6 +19,7 @@ export default function LabArt({ slug, subject }: { slug: string; subject: strin
     "bode-nyquist": "bode",
     "fourier-series": "fourier",
     "sampling-aliasing": "sampling",
+    "hardware-missions": "missions",
   };
   const kind = bySlug[slug] ?? (/control/i.test(subject) ? "control" : /signal/i.test(subject) ? "signal" : "generic");
   return (
@@ -125,6 +126,22 @@ export default function LabArt({ slug, subject }: { slug: string; subject: strin
           {[0, 1, 2, 3, 4].map((k) => (
             <circle key={k} cx={20 + k * 70} cy={75 - 45 * Math.sin((2 * Math.PI * k * 70) / 60)} r="4" fill="#FCD34D" />
           ))}
+        </g>
+      )}
+      {kind === "missions" && (
+        <g>
+          <path d="M20 40 H300" stroke="rgba(255,90,95,0.5)" strokeDasharray="5 4" />
+          <path
+            className="la-d"
+            pathLength={1}
+            d="M20 92 C30 70 36 108 46 86 C54 70 60 112 70 90 L76 40 L82 40 L88 92 C98 70 104 110 114 88 C124 66 130 108 140 92"
+            stroke="rgba(255,255,255,0.45)"
+            strokeWidth="1.6"
+          />
+          <path className="la-d" pathLength={1} d="M160 92 C180 92 186 70 200 70 C214 70 220 112 236 112 C252 112 258 74 272 74 C286 74 292 90 300 90" stroke="#6EE7B7" strokeWidth="2.4" />
+          <path d="M146 92 l6 -6 m0 0 l-6 -6 m6 6 h-14" stroke="#FCD34D" strokeWidth="2" />
+          <circle cx="292" cy="40" r="11" fill="rgba(110,231,183,0.2)" stroke="#6EE7B7" strokeWidth="2" />
+          <path d="M287 40 l4 4 l7 -8" stroke="#6EE7B7" strokeWidth="2.4" />
         </g>
       )}
       {kind === "generic" && <circle cx="160" cy="75" r="30" fill="none" stroke="#FF6B6F" strokeWidth="2" />}

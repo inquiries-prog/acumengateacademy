@@ -897,3 +897,25 @@
 .lab-zone h3 {
   color: #fff;
 }
+
+/* Light panels inside the dark lab zone (e.g. the mission report) keep dark headings. */
+.lab-zone .lab-light h1,
+.lab-zone .lab-light h2,
+.lab-zone .lab-light h3 {
+  color: #231f20;
+}
+/* Printing a lab report prints only the report. */
+@media print {
+  html.printing-report body * {
+    visibility: hidden;
+  }
+  html.printing-report .lab-report,
+  html.printing-report .lab-report * {
+    visibility: visible;
+  }
+  html.printing-report .lab-report {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+  }
+}

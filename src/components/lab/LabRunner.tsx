@@ -27,6 +27,7 @@ const SIMULATORS: Record<string, React.ComponentType> = {
   "convolution": dynamic(() => import("./convolution/ConvolutionLab"), { ssr: false, loading: Loading }),
   "fourier-series": dynamic(() => import("./fourier-series/FourierSeriesLab"), { ssr: false, loading: Loading }),
   "sampling-aliasing": dynamic(() => import("./sampling-aliasing/SamplingAliasingLab"), { ssr: false, loading: Loading }),
+  "hardware-missions": dynamic(() => import("./missions/MissionsLab"), { ssr: false, loading: Loading }),
 };
 
 export default function LabRunner({ slug }: { slug: string }) {
