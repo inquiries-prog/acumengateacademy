@@ -93,7 +93,7 @@ export default function Hero() {
           <div className="flex min-w-0 flex-col lg:pt-6">
             <p className="eyebrow self-start">
               <LiveDot />
-              GATE &amp; GPSC Coaching · Vadodara
+              GATE &amp; Government Job Coaching · Vadodara
             </p>
 
             <h1 className="mt-6 text-display-xl text-charcoal">

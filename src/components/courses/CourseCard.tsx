@@ -7,6 +7,7 @@ import { useSiteUI } from "@/components/site/SiteUI";
 
 import type { Batch, Course } from "@/lib/types";
 import { formatPrice, isPlaceholder } from "@/lib/utils";
+import { courseArt, courseCode } from "@/lib/govt-exams";
 import BranchArt from "./BranchArt";
 
 export interface CourseCardData {
@@ -40,7 +41,8 @@ export default function CourseCard({
   const fromFee = fees.length ? Math.min(...fees) : null;
   const next = relevant.find((b) => b.start_date && !isPlaceholder(b.start_date));
   const modes = Array.from(new Set(batches.map((b) => b.mode)));
-  const code = course.category === "gpsc" ? "GPSC" : course.branch_code;
+  const code = courseCode(course);
+  const art = courseArt(course);
 
   return (
     <article
@@ -59,7 +61,7 @@ export default function CourseCard({
           />
         ) : (
           <BranchArt
-            code={code}
+            code={art}
             className="absolute inset-0 h-full w-full p-3 transition-transform duration-700 ease-smooth group-hover:scale-[1.06] max-sm:p-1.5 max-sm:pt-7"
           />
         )}
@@ -91,7 +93,7 @@ export default function CourseCard({
         {/* Phones: the two facts as one line; the boxed version from sm up. */}
         <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] sm:hidden">
           <span className="font-bold text-charcoal">
-            {next ? next.start_date : course.category === "gpsc" ? "Call for dates" : "Starting soon"}
+            {next ? next.start_date : course.category !== "gate" ? "Call for dates" : "Starting soon"}
           </span>
           <span aria-hidden="true" className="h-1 w-1 rounded-full bg-red" />
           <span className="font-bold text-charcoal">
@@ -109,7 +111,7 @@ export default function CourseCard({
           <div className="bg-white px-3.5 py-3 max-sm:px-2.5 max-sm:py-2">
             <dt className="text-[10px] font-bold uppercase tracking-wide text-muted">Next batch</dt>
             <dd className="mt-0.5 text-sm font-bold text-charcoal max-sm:text-[12.5px]">
-              {next ? next.start_date : course.category === "gpsc" ? "Call for dates" : "Starting soon"}
+              {next ? next.start_date : course.category !== "gate" ? "Call for dates" : "Starting soon"}
             </dd>
           </div>
           <div className="bg-white px-3.5 py-3 max-sm:px-2.5 max-sm:py-2">

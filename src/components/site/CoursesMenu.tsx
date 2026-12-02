@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import BranchArt from "@/components/courses/BranchArt";
-import { announceCoursesMode } from "@/components/courses/CoursesExplorer";
 import GateCountdown from "@/components/courses/GateCountdown";
 import { GiftIcon } from "./DemoHooks";
+import { govtExamFor } from "@/lib/govt-exams";
 import { useSiteUI } from "./SiteUI";
 
 /**
@@ -17,9 +17,9 @@ import { useSiteUI } from "./SiteUI";
  * or a click on the chevron. The label itself is a link to /courses, so a
  * click always lands somewhere useful. Escape closes it and returns focus.
  *
- * Panel: the six GATE branches as tiles with their artwork, then GPSC as its
- * own wide card (it is a different exam, so it should not hide among the
- * format shortcuts), the classroom / online shortcuts, and a free demo card
+ * Panel: the six GATE branches as tiles with their artwork, then the
+ * government-job exams (GPSC, SSC JE, RRB JE) as the same kind of tile under
+ * their own heading, and a free demo card
  * with the countdown - one place that answers "what do you teach, how, and
  * how do I try it".
  */
@@ -137,29 +137,44 @@ export default function CoursesMenu({ active }: { active: boolean }) {
                 ))}
               </ul>
 
+              {/* Government jobs: a tinted panel with white cards, so it reads
+                  as a different kind of course from the GATE rows above. */}
               {other.length > 0 && (
-                <div className="mt-4 border-t border-line pt-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">Gujarat state government jobs</p>
-                  <ul className="mt-2.5 space-y-2">
-                    {other.map((c, i) => (
-                      <li key={c.slug} className="animate-reveal" style={{ animationDelay: `${260 + i * 40}ms` }}>
-                        <GpscMenuCard slug={c.slug} title={c.title} />
-                      </li>
-                    ))}
+                <div className="mt-4 rounded-2xl bg-gradient-to-br from-red/[0.07] via-red/[0.03] to-transparent p-3 ring-1 ring-red/15">
+                  <div className="flex items-center gap-2 px-1">
+                    <span className="grid h-6 w-6 place-items-center rounded-md bg-red text-white shadow-red-glow">
+                      <PillarIcon />
+                    </span>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-red">Government jobs</p>
+                    <span className="text-[11px] text-muted">· State · Central · Railways</span>
+                  </div>
+                  <ul className={`mt-2.5 grid gap-2 ${other.length >= 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+                    {other.map((c, i) => {
+                      const exam = govtExamFor(c);
+                      return (
+                        <li key={c.slug} className="animate-reveal" style={{ animationDelay: `${260 + i * 40}ms` }}>
+                          <Link
+                            href={`/courses/${c.slug}`}
+                            className="group/gov flex items-center gap-2.5 rounded-xl border border-red/10 bg-white p-2 shadow-chip transition-all duration-200 hover:-translate-y-0.5 hover:border-red/40 hover:shadow-card"
+                          >
+                            <span className="relative grid h-12 w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-red/[0.06] transition-transform duration-300 ease-smooth group-hover/gov:scale-105">
+                              <BranchArt code={exam.art} className="h-full w-full" animated={false} />
+                            </span>
+                            <span className="min-w-0">
+                              <span className="whitespace-nowrap rounded-md bg-red px-1.5 py-0.5 font-display text-[10px] font-extrabold text-white">
+                                {exam.code}
+                              </span>
+                              <span className="mt-1 block text-xs font-semibold leading-tight text-charcoal group-hover/gov:text-red">
+                                {exam.scope}
+                              </span>
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               )}
-
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <Link href="/courses?mode=offline" onClick={() => announceCoursesMode("offline")} className="rounded-xl bg-offwhite px-3 py-2.5 transition-colors hover:bg-red/[0.06]">
-                  <span className="block text-sm font-bold text-charcoal">🏫 Classroom</span>
-                  <span className="block text-[11px] text-muted">Vadodara centre</span>
-                </Link>
-                <Link href="/courses?mode=online" onClick={() => announceCoursesMode("online")} className="rounded-xl bg-offwhite px-3 py-2.5 transition-colors hover:bg-red/[0.06]">
-                  <span className="block text-sm font-bold text-charcoal">💻 Live online</span>
-                  <span className="block text-[11px] text-muted">Anywhere in India</span>
-                </Link>
-              </div>
             </div>
 
             <div className="relative isolate flex flex-col overflow-hidden bg-charcoal bg-dark-sheen p-6 text-white">
@@ -196,44 +211,6 @@ export default function CoursesMenu({ active }: { active: boolean }) {
   );
 }
 
-/**
- * GPSC as a wide card: dark, with its artwork and the posts it leads to, so it
- * reads as a course in its own right next to the GATE branches.
- */
-function GpscMenuCard({ slug, title, compact = false }: { slug: string; title: string; compact?: boolean }) {
-  return (
-    <Link
-      href={`/courses/${slug}`}
-      className={`group/gpsc relative isolate flex items-center gap-3.5 overflow-hidden rounded-2xl bg-charcoal bg-dark-sheen text-white transition-all duration-300 ease-smooth hover:shadow-lifted ${
-        compact ? "p-3" : "p-3.5 pr-4 hover:-translate-y-0.5"
-      }`}
-    >
-      <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-red/35 blur-2xl transition-opacity duration-500 group-hover/gpsc:opacity-100 opacity-60" />
-      <span
-        className={`relative grid shrink-0 place-items-center overflow-hidden rounded-xl bg-white/[0.08] ring-1 ring-white/10 transition-transform duration-300 ease-smooth group-hover/gpsc:scale-105 ${
-          compact ? "h-11 w-12" : "h-14 w-16"
-        }`}
-      >
-        <BranchArt code="GPSC" tone="dark" className="h-full w-full" animated={false} />
-      </span>
-      <span className="relative min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="rounded-md bg-red px-1.5 py-0.5 font-display text-[10px] font-extrabold text-white shadow-red-glow">GPSC</span>
-          <span className="truncate text-sm font-bold">{compact ? "GPSC for engineers" : title}</span>
-        </span>
-        <span className="mt-1 block truncate text-[11px] text-white/65">
-          {compact ? "AE · DyEE · GES · Class 1 & 2" : "Assistant Engineer · Deputy Executive Engineer · GES · Class 1 & 2"}
-        </span>
-      </span>
-      <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 transition-all duration-300 group-hover/gpsc:translate-x-0.5 group-hover/gpsc:bg-red">
-        <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M4 10h11m0 0l-4.5-4.5M15 10l-4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-    </Link>
-  );
-}
-
 /** The same list inside the full-screen mobile menu. */
 export function MobileCoursesList() {
   const { courses } = useSiteUI();
@@ -259,21 +236,38 @@ export function MobileCoursesList() {
           </Link>
         </li>
       ))}
-      {other.map((c) => (
-        <li key={c.slug} className="col-span-2">
-          <GpscMenuCard slug={c.slug} title={c.title} compact />
+      {other.length > 0 && (
+        <li className="col-span-2 mt-1 flex items-center gap-2 px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-red">
+          <span className="grid h-5 w-5 place-items-center rounded bg-red text-white">
+            <PillarIcon size={12} />
+          </span>
+          Government jobs
         </li>
-      ))}
-      <li>
-        <Link href="/courses?mode=offline" onClick={() => announceCoursesMode("offline")} className="block rounded-xl bg-offwhite px-3 py-2.5 text-sm font-semibold text-charcoal">
-          🏫 Classroom
-        </Link>
-      </li>
-      <li>
-        <Link href="/courses?mode=online" onClick={() => announceCoursesMode("online")} className="block rounded-xl bg-offwhite px-3 py-2.5 text-sm font-semibold text-charcoal">
-          💻 Live online
-        </Link>
-      </li>
+      )}
+      {other.map((c) => {
+        const exam = govtExamFor(c);
+        return (
+          <li key={c.slug}>
+            <Link
+              href={`/courses/${c.slug}`}
+              className="flex items-center gap-2.5 rounded-xl border border-red/15 bg-red/[0.04] px-3 py-2.5 text-sm font-semibold text-charcoal active:bg-red/[0.08]"
+            >
+              <span className="whitespace-nowrap rounded-md bg-red px-1.5 py-0.5 font-display text-[10px] font-extrabold text-white">
+                {exam.code}
+              </span>
+              <span className="truncate">{exam.scope}</span>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
+  );
+}
+
+function PillarIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3 9l9-5 9 5H3zM5 9v8M9.5 9v8M14.5 9v8M19 9v8M3 20h18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

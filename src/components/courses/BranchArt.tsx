@@ -87,6 +87,12 @@ function renderArt(code: string, p: ArtProps) {
       return <Electronics {...p} />;
     case "CH":
       return <Chemical {...p} />;
+    case "SSC":
+    case "SSC JE":
+      return <SiteEngineer {...p} />;
+    case "RRB":
+    case "RRB JE":
+      return <Railway {...p} />;
     default:
       return <Government {...p} />;
   }
@@ -264,6 +270,74 @@ function Chemical({ ink, a }: ArtProps) {
         <circle cx="202" cy="60" r="5" fill="#fff" />
         <circle cx="188" cy="34" r="4" fill="#fff" />
       </g>
+    </>
+  );
+}
+
+/** SSC JE: a site engineer's blueprint, with the hard hat on top. */
+function SiteEngineer({ ink, soft, a }: ArtProps) {
+  return (
+    <>
+      <rect x="50" y="42" width="128" height="92" rx="8" stroke={ink} strokeWidth="3" fill="#fff" fillOpacity={0.92} />
+      {[62, 82, 102, 122].map((y) => (
+        <path key={y} d={`M58 ${y}h112`} stroke={soft} strokeWidth="1.5" />
+      ))}
+      {[74, 98, 122, 146].map((x) => (
+        <path key={x} d={`M${x} 50v76`} stroke={soft} strokeWidth="1.5" />
+      ))}
+      {/* A building elevation, drawn in. */}
+      <path
+        d="M72 118V82l28-18 28 18v36M72 118h56M92 118v-18h16v18M80 90h8M112 90h8"
+        stroke={RED}
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray="260"
+        className={a("animate-draw-loop")}
+      />
+      {/* Dimension line */}
+      <path d="M140 60v52M136 60h8M136 112h8" stroke={ink} strokeOpacity={0.5} strokeWidth="2" strokeLinecap="round" />
+      {/* Surveyor's level on a tripod */}
+      <path d="M186 104l-20 50M186 104l2 52M186 104l22 48" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+      <path d="M176 104h20" stroke={ink} strokeWidth="3.5" strokeLinecap="round" />
+      <g className={a("animate-bob")}>
+        <rect x="174" y="84" width="24" height="16" rx="4" fill="#fff" stroke={ink} strokeWidth="3" />
+        <rect x="164" y="72" width="44" height="11" rx="5.5" fill="#fff" stroke={ink} strokeWidth="3" />
+        <circle cx="164" cy="77.5" r="4" fill={RED} />
+        <path d="M152 77.5h-14" stroke={RED} strokeWidth="2.5" strokeDasharray="3 4" strokeLinecap="round" />
+      </g>
+      <path d="M30 146h120" stroke={RED} strokeOpacity={0.6} strokeWidth="2.5" strokeDasharray="10 10" strokeLinecap="round" className={a("animate-dash-flow")} />
+    </>
+  );
+}
+
+/** RRB JE: a train on converging rails, with a signal. */
+function Railway({ ink, a }: ArtProps) {
+  // Rails converge from the foreground (y=152) to the train (y=96).
+  const left = (y: number) => 52 + ((152 - y) / 56) * 50;
+  const right = (y: number) => 188 - ((152 - y) / 56) * 50;
+  return (
+    <>
+      {[148, 134, 122, 112, 103].map((y) => (
+        <path key={y} d={`M${(left(y) - 6).toFixed(1)} ${y}H${(right(y) + 6).toFixed(1)}`} stroke={ink} strokeOpacity={0.4} strokeWidth="3" strokeLinecap="round" />
+      ))}
+      <path d={`M52 152L${left(96)} 96M188 152L${right(96)} 96`} stroke={ink} strokeWidth="3.5" strokeLinecap="round" />
+      {/* Train front */}
+      <g className={a("animate-bob")}>
+        <rect x="90" y="34" width="60" height="62" rx="14" fill="#fff" stroke={ink} strokeWidth="3" />
+        <rect x="99" y="44" width="42" height="20" rx="5" fill={RED} fillOpacity={0.14} stroke={RED} strokeWidth="2.5" />
+        <path d="M120 44v20" stroke={RED} strokeWidth="2" />
+        <circle cx="103" cy="80" r="4.5" fill={RED} className={a("animate-pulse")} />
+        <circle cx="137" cy="80" r="4.5" fill={RED} className={a("animate-pulse")} />
+        <path d="M112 81h16" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M100 96h40" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+      </g>
+      {/* Signal */}
+      <path d="M200 150V74" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+      <rect x="190" y="44" width="20" height="34" rx="6" fill="#fff" stroke={ink} strokeWidth="2.5" />
+      <circle cx="200" cy="54" r="4.5" fill={RED} className={a("animate-pulse")} />
+      <circle cx="200" cy="68" r="4.5" stroke={ink} strokeOpacity={0.45} strokeWidth="2" />
+      <path d="M22 160h196" stroke={RED} strokeOpacity={0.6} strokeWidth="2.5" strokeDasharray="10 10" strokeLinecap="round" className={a("animate-dash-flow")} />
     </>
   );
 }

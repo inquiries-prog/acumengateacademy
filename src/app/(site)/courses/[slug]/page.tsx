@@ -18,6 +18,13 @@ import {
   GpscOfficialDocs,
   GpscProgram,
 } from "@/components/courses/gpsc/GpscSections";
+import {
+  GovtAbout,
+  GovtExamPattern,
+  GovtOfficialLinks,
+  GovtPosts,
+  GovtProgram,
+} from "@/components/courses/gpsc/GovtExamSections";
 import SyllabusAccordion from "@/components/courses/SyllabusAccordion";
 import { SyllabusDownloadCard } from "@/components/courses/SyllabusDownload";
 import DemoVideoTile from "@/components/home/DemoVideoTile";
@@ -36,6 +43,8 @@ import {
 } from "@/lib/content";
 import { DEMO_VIDEO_ID, DEMO_VIDEO_START } from "@/lib/defaults";
 import { GPSC_FAQS } from "@/lib/gpsc";
+import { govtExamContent } from "@/lib/govt-exam-content";
+import { govtExamFor } from "@/lib/govt-exams";
 import type { Faq } from "@/lib/types";
 import { toLines } from "@/lib/utils";
 
@@ -87,14 +96,18 @@ export default async function CoursePage({ params }: Params) {
   const branch = branches.find((b) => b.code === course.branch_code) ?? null;
   const branchOption = branch ? `${branch.name} (${branch.code})` : undefined;
   const isGate = course.category === "gate";
-  const isGpsc = course.category === "gpsc";
+  const exam = isGate ? null : govtExamFor(course);
+  // GPSC has its own sections; SSC JE and RRB JE share the generic ones.
+  const isGpsc = exam?.key === "gpsc";
+  const govt = exam ? govtExamContent(exam.key) : null;
   const highlights = toLines(course.highlights);
   const whoFor = toLines(course.who_should_join);
   const fees = batches.map((b) => Number(b.fees ?? 0)).filter((f) => f > 0);
   const fromFee = fees.length ? Math.min(...fees) : null;
   const demo = batches.find((b) => b.video_id);
   const modes = Array.from(new Set(batches.map((b) => b.mode)));
-  const code = isGate ? course.branch_code : "GPSC";
+  const code = exam ? exam.code : course.branch_code;
+  const art = exam ? exam.art : course.branch_code;
 
   const related = await Promise.all(
     allCourses
@@ -103,7 +116,18 @@ export default async function CoursePage({ params }: Params) {
       .map(async (c) => ({ course: c, batches: await getBatchesForBranchCode(c.branch_code) })),
   );
 
-  const sections = isGpsc
+  const sections = govt
+    ? [
+        { id: "overview", label: "Overview" },
+        { id: "about-exam", label: `What is ${govt.name}` },
+        { id: "posts", label: "Posts" },
+        { id: "exam-pattern", label: "Exam pattern" },
+        ...(subjects.length ? [{ id: "syllabus", label: "Syllabus" }] : []),
+        { id: "how-it-works", label: "Our classes" },
+        { id: "batches", label: "Batches & fees" },
+        { id: "faq", label: "FAQs" },
+      ]
+    : isGpsc
     ? [
         { id: "overview", label: "Overview" },
         { id: "about-gpsc", label: "What is GPSC" },
@@ -124,7 +148,7 @@ export default async function CoursePage({ params }: Params) {
   ];
 
   // GPSC: its own questions first, then fees and the demo.
-  const gpscFaqs: Faq[] = GPSC_FAQS.map((f, i) => ({
+  const gpscFaqs: Faq[] = (govt ? govt.faqs : GPSC_FAQS).map((f, i) => ({
     id: `gpsc-faq-${i + 1}`,
     category: "courses",
     question: f.q,
@@ -132,7 +156,7 @@ export default async function CoursePage({ params }: Params) {
     visible: true,
     sort_order: i + 1,
   }));
-  const courseFaqs = isGpsc
+  const courseFaqs = isGpsc || govt
     ? [...gpscFaqs, ...faqs.filter((f) => ["fees", "demo"].includes(f.category)).slice(0, 2)]
     : faqs.filter((f) => ["courses", "fees", "demo"].includes(f.category)).slice(0, 8);
 
@@ -159,7 +183,7 @@ export default async function CoursePage({ params }: Params) {
       <section className="relative isolate overflow-hidden bg-charcoal bg-dark-sheen text-white">
         <div aria-hidden="true" className="grid-texture pointer-events-none absolute inset-0 opacity-[0.045]" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-1/2 hidden w-[620px] -translate-y-1/2 opacity-60 lg:block">
-          <BranchArt code={code} tone="dark" className="w-full" />
+          <BranchArt code={art} tone="dark" className="w-full" />
         </div>
 
         <div className="container-site relative grid gap-10 py-10 md:py-14 lg:grid-cols-[1.2fr_minmax(340px,400px)] lg:items-center lg:py-20">
@@ -187,8 +211,7 @@ export default async function CoursePage({ params }: Params) {
                     Complete GATE syllabus
                   </span>
                 )}
-                {isGpsc &&
-                  ["Class 1 & Class 2 posts", "AE · DyEE · GES", "Official GPSC syllabus"].map((t) => (
+                {(govt ? govt.hero.chips : isGpsc ? ["Class 1 & Class 2 posts", "AE · DyEE · GES", "Official GPSC syllabus"] : []).map((t) => (
                     <span key={t} className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white/90 ring-1 ring-white/15">
                       {t}
                     </span>
@@ -201,12 +224,14 @@ export default async function CoursePage({ params }: Params) {
 
             {/* Phone/tablet: the artwork sits here, under the title. */}
             <div className="mx-auto mt-4 w-full max-w-[190px] sm:max-w-[260px] lg:hidden">
-              <BranchArt code={code} tone="dark" className="w-full" />
+              <BranchArt code={art} tone="dark" className="w-full" />
             </div>
 
             <Reveal delay={120}>
               <dl className="mt-8 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
-                {(isGpsc
+                {(govt
+                  ? govt.hero.stats
+                  : isGpsc
                   ? [
                       { k: "Stages", v: "3" },
                       { k: "Classes", v: "1 · 2 · 3" },
@@ -233,7 +258,7 @@ export default async function CoursePage({ params }: Params) {
               branchOption={branchOption}
               syllabusUrl={course.syllabus_pdf_url}
               showCountdown={isGate}
-              syllabusLabel={isGpsc ? "Official GPSC syllabus" : undefined}
+              syllabusLabel={isGpsc ? "Official GPSC syllabus" : govt ? `Official ${govt.name} notice` : undefined}
             />
           </div>
 
@@ -323,6 +348,14 @@ export default async function CoursePage({ params }: Params) {
         )}
       </section>
 
+      {govt && (
+        <>
+          <GovtAbout exam={govt} art={art} />
+          <GovtPosts exam={govt} />
+          <GovtExamPattern exam={govt} />
+        </>
+      )}
+
       {isGpsc && (
         <>
           <GpscAbout />
@@ -333,7 +366,7 @@ export default async function CoursePage({ params }: Params) {
 
       {/* -------------------------------------------------------- syllabus */}
       {subjects.length > 0 && (
-        <section id="syllabus" className={`section scroll-mt-40 ${isGpsc ? "" : "section-alt"}`}>
+        <section id="syllabus" className={`section scroll-mt-40 ${isGate ? "section-alt" : ""}`}>
           <div className="container-site grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <Reveal variant="left" className="lg:sticky lg:top-40 lg:self-start">
               <p className="eyebrow">
@@ -344,7 +377,9 @@ export default async function CoursePage({ params }: Params) {
               <p className="lede mt-4">
                 {isGate
                   ? "Subject by subject, with the marks each one typically carries in recent GATE papers - so you can see where the paper's weight really sits."
-                  : "General studies, engineering aptitude, your branch and the mains language papers - condensed from the official GPSC syllabus, with the stage each one belongs to."}
+                  : govt
+                    ? govt.syllabusLede
+                    : "General studies, engineering aptitude, your branch and the mains language papers - condensed from the official GPSC syllabus, with the stage each one belongs to."}
               </p>
               {isGate && (
                 <p className="mt-4 text-xs leading-relaxed text-muted">
@@ -352,7 +387,9 @@ export default async function CoursePage({ params }: Params) {
                   estimates from recent papers and vary from year to year.
                 </p>
               )}
-              {isGpsc ? (
+              {govt ? (
+                <GovtOfficialLinks exam={govt} />
+              ) : isGpsc ? (
                 <GpscOfficialDocs />
               ) : (
                 <SyllabusDownloadCard url={course.syllabus_pdf_url} paper={course.title} />
@@ -380,9 +417,10 @@ export default async function CoursePage({ params }: Params) {
       )}
 
       {isGpsc && <GpscProgram alt />}
+      {govt && <GovtProgram exam={govt} alt />}
 
       {/* --------------------------------------------------------- batches */}
-      <section id="batches" className={`section scroll-mt-40 ${isGpsc ? "" : "section-alt"}`}>
+      <section id="batches" className={`section scroll-mt-40 ${isGate ? "section-alt" : ""}`}>
         <div className="container-site">
           <SectionHeading
             eyebrow="Batches & fees"
@@ -411,9 +449,11 @@ export default async function CoursePage({ params }: Params) {
       <div id="faq" className="scroll-mt-40">
         <FaqAccordion
           faqs={courseFaqs}
-          heading={isGpsc ? "GPSC questions, answered" : "Before you enroll"}
+          heading={exam ? `${exam.code} questions, answered` : "Before you enroll"}
           lede={
-            isGpsc
+            govt
+              ? `Eligibility, the exam stages, negative marking, and preparing for GATE and ${govt.name} together.`
+              : isGpsc
               ? "Eligibility, the classes of posts, negative marking, and preparing for GATE and GPSC together."
               : "Batches, fees and GST, and what happens in a free demo class."
           }

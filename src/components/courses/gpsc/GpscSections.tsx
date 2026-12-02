@@ -1,4 +1,3 @@
-import Link from "next/link";
 import BranchArt from "@/components/courses/BranchArt";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -286,48 +285,3 @@ export function GpscOfficialDocs() {
   );
 }
 
-/**
- * A wide band for /courses and the homepage, so GPSC stands out as its own
- * exam instead of being one card among the GATE branches.
- */
-export function GpscSpotlight({ slug }: { slug: string }) {
-  return (
-    <Reveal distance="lg">
-      <div className="relative isolate grid items-center gap-8 overflow-hidden rounded-[2rem] bg-charcoal bg-dark-sheen p-6 text-white shadow-lifted sm:p-10 lg:grid-cols-[1.3fr_0.7fr]">
-        <div aria-hidden="true" className="grid-texture pointer-events-none absolute inset-0 opacity-[0.05]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-10 h-72 w-72 rounded-full bg-red/35 blur-3xl animate-glow-b" />
-        <div className="relative">
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white/80 ring-1 ring-white/15">
-            <span className="h-1.5 w-1.5 rounded-full bg-red" aria-hidden="true" />
-            Gujarat state government jobs
-          </p>
-          <h3 className="mt-4 font-display text-2xl font-extrabold leading-tight text-white sm:text-4xl">
-            GPSC coaching for engineers
-          </h3>
-          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/70">
-            Assistant Engineer, Deputy Executive Engineer and the Gujarat Engineering Service, Class 1 &amp; 2. General
-            studies, Gujarati and your branch, on the official GPSC syllabus.
-          </p>
-          <ul className="mt-5 flex flex-wrap gap-2">
-            {["What GPSC is", "Class 1 · 2 · 3 explained", "Exam pattern & marks", "Official syllabus PDFs"].map((t) => (
-              <li key={t} className="rounded-full bg-white/[0.08] px-3 py-1.5 text-xs font-semibold text-white/85 ring-1 ring-white/10">
-                {t}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Link href={`/courses/${slug}`} className="btn-onDark">
-              Explore the GPSC course
-            </Link>
-            <Link href={`/courses/${slug}#exam-pattern`} className="btn border border-white/25 text-white hover:-translate-y-0.5 hover:bg-white/10">
-              See the exam pattern
-            </Link>
-          </div>
-        </div>
-        <div className="relative mx-auto w-full max-w-[280px] lg:max-w-[340px]">
-          <BranchArt code="GPSC" tone="dark" className="w-full" />
-        </div>
-      </div>
-    </Reveal>
-  );
-}

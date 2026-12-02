@@ -6,7 +6,7 @@ import CoursesHeroActions from "@/components/courses/CoursesHeroActions";
 import { SyllabusDownloadGrid } from "@/components/courses/SyllabusDownload";
 import DemoCtaBand from "@/components/courses/DemoCtaBand";
 import GateGuide from "@/components/courses/GateGuide";
-import { GpscSpotlight } from "@/components/courses/gpsc/GpscSections";
+import GovtJobsBand from "@/components/courses/GovtJobsBand";
 import FaqAccordion from "@/components/about/FaqAccordion";
 import ComparisonTable from "@/components/home/ComparisonTable";
 import AmbientGlow from "@/components/ui/AmbientGlow";
@@ -46,12 +46,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CoursesPage() {
   const [courses, pedagogy, faqs] = await Promise.all([getCourses(), getPedagogyPoints(), getFaqs()]);
 
+  const gateCourses = courses.filter((c) => c.category === "gate");
+  const govtCourses = courses.filter((c) => c.category !== "gate");
   const items = await Promise.all(
-    courses.map(async (course) => ({ course, batches: await getBatchesForBranchCode(course.branch_code) })),
+    gateCourses.map(async (course) => ({ course, batches: await getBatchesForBranchCode(course.branch_code) })),
   );
 
   const gateCodes = courses.filter((c) => c.category === "gate").map((c) => c.branch_code);
-  const gpscCourse = courses.find((c) => c.category === "gpsc");
 
   const schema = {
     "@context": "https://schema.org",
@@ -79,14 +80,14 @@ export default async function CoursesPage() {
             <Reveal>
               <p className="eyebrow">
                 <span className="h-1.5 w-1.5 rounded-full bg-red" aria-hidden="true" />
-                Courses · GATE &amp; GPSC
+                Courses · GATE &amp; government jobs
               </p>
               <h1 className="mt-6 text-display-xl">
                 Your branch. Your pace. <span className="text-gradient-red">Your GATE rank.</span>
               </h1>
               <p className="lede mt-5 max-w-xl text-base sm:text-lg">
-                Six GATE branches and GPSC coaching - in our Vadodara classrooms or live online, on the same
-                nine-point structure, with mentors who know you by name.
+                Six GATE branches, plus GPSC, SSC JE and RRB JE for government engineering jobs - in our
+                Vadodara classrooms or live online, with mentors who know you by name.
               </p>
             </Reveal>
             {/* Phones: the branch artwork as a row of badges (the orbit on the
@@ -159,16 +160,16 @@ export default async function CoursesPage() {
         <div className="container-site">
           <SectionHeading
             align="center"
-            eyebrow="Choose your course"
-            title="Every branch, classroom or online"
+            eyebrow="GATE coaching"
+            title="Every GATE branch, classroom or online"
             lede="Switch formats to compare start dates and fees. Every fee shown includes GST."
             className="mb-10"
           />
           <CoursesExplorer items={items} />
 
-          {gpscCourse && (
-            <div id="gpsc" className="mt-16 scroll-mt-32">
-              <GpscSpotlight slug={gpscCourse.slug} />
+          {govtCourses.length > 0 && (
+            <div id="government-jobs" className="mt-16 scroll-mt-32">
+              <GovtJobsBand courses={govtCourses} />
             </div>
           )}
 

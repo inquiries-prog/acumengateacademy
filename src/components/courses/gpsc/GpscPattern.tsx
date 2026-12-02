@@ -1,20 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { GPSC_TRACKS } from "@/lib/gpsc";
+import { GPSC_TRACKS, type GpscTrack } from "@/lib/gpsc";
 
 /**
- * The GPSC exam pattern as a stage timeline, with a switch between the two
- * patterns an engineer usually meets: the Assistant Engineer / Deputy
- * Executive Engineer test, and the Gujarat Engineering Service exam.
+ * A government exam's pattern as a stage timeline. For GPSC there is a switch
+ * between the patterns an engineer usually meets (AE / DyEE, GES, CCE); SSC JE
+ * and RRB JE pass their single track, and the switch is hidden.
  */
-export default function GpscPattern() {
+export default function GpscPattern({
+  tracks = GPSC_TRACKS,
+  negativeNote = "Objective (OMR) sections: 0.3 mark is deducted for every wrong answer",
+}: {
+  tracks?: GpscTrack[];
+  negativeNote?: string;
+}) {
+  const GPSC_TRACKS = tracks;
   const [key, setKey] = useState(GPSC_TRACKS[0].key);
   const track = GPSC_TRACKS.find((t) => t.key === key) ?? GPSC_TRACKS[0];
   const index = GPSC_TRACKS.indexOf(track);
 
   return (
     <div>
+      {GPSC_TRACKS.length > 1 && (
       <div
         role="group"
         aria-label="Exam"
@@ -47,6 +55,7 @@ export default function GpscPattern() {
           </button>
         ))}
       </div>
+      )}
 
       <p className="mx-auto mt-6 max-w-3xl text-center font-display text-base font-bold text-charcoal sm:text-lg">{track.label}</p>
 
@@ -100,9 +109,7 @@ export default function GpscPattern() {
 
       <div className="mx-auto mt-8 flex max-w-3xl flex-col items-center gap-2 text-center">
         <p className="rounded-2xl bg-charcoal px-5 py-2.5 font-display text-sm font-bold text-white shadow-lifted">{track.merit}</p>
-        <p className="rounded-full bg-red/[0.07] px-4 py-1.5 text-sm font-semibold text-red">
-          Objective (OMR) sections: 0.3 mark is deducted for every wrong answer
-        </p>
+        <p className="rounded-full bg-red/[0.07] px-4 py-1.5 text-sm font-semibold text-red">{negativeNote}</p>
         <p className="text-xs leading-relaxed text-muted">
           {track.source} Patterns differ between notices, so always read the advertisement for your post.
         </p>

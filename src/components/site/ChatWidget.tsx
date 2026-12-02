@@ -6,6 +6,7 @@ import { announceCoursesMode } from "@/components/courses/CoursesExplorer";
 import AmbientGlow from "@/components/ui/AmbientGlow";
 import { WHATSAPP_DEFAULT_MESSAGE, WHATSAPP_NUMBER } from "@/lib/defaults";
 import { displayPhone, telHref, whatsappHref } from "@/lib/utils";
+import { govtExamFor } from "@/lib/govt-exams";
 import { useSiteUI } from "./SiteUI";
 
 /**
@@ -21,16 +22,21 @@ import { useSiteUI } from "./SiteUI";
  * (SRS 2.2) - do not quietly upgrade this widget.
  */
 
-type Screen = "main" | "offline" | "online" | "seminar" | "fallback";
+type Screen = "main" | "offline" | "online" | "govt" | "seminar" | "fallback";
 
 export default function ChatWidget() {
-  const { chatOpen, setChatOpen, settings, push, openEnquiry, openDemo } = useSiteUI();
+  const { chatOpen, setChatOpen, settings, push, openEnquiry, openDemo, courses } = useSiteUI();
+  const govtCourses = courses.filter((c) => c.category !== "gate");
   const router = useRouter();
 
   function goToCourses(mode: "offline" | "online") {
     setChatOpen(false);
     announceCoursesMode(mode);
     router.push(`/courses?mode=${mode}`);
+  }
+  function goTo(href: string) {
+    setChatOpen(false);
+    router.push(href);
   }
   const [screen, setScreen] = useState<Screen>("main");
 
@@ -107,6 +113,9 @@ export default function ChatWidget() {
               </Option>
               <Option onClick={() => setScreen("offline")}>🏫 Offline batch info</Option>
               <Option onClick={() => setScreen("online")}>💻 Online batch info</Option>
+              {govtCourses.length > 0 && (
+                <Option onClick={() => setScreen("govt")}>🏛️ Government job courses</Option>
+              )}
               <Option onClick={() => setScreen("seminar")}>🎓 I attended a seminar</Option>
               <Option onClick={() => setScreen("fallback")}>☎️ Talk to a counsellor</Option>
             </Options>
@@ -147,6 +156,28 @@ export default function ChatWidget() {
               >
                 See online courses
               </Option>
+              <Option onClick={() => setScreen("main")}>← Back to menu</Option>
+              <Option onClick={() => setScreen("fallback")}>Something else</Option>
+            </Options>
+          </>
+        )}
+
+        {screen === "govt" && (
+          <>
+            <Bubble>
+              Alongside GATE, we coach engineers for government jobs: GPSC for Gujarat state service, SSC JE
+              for central government departments and RRB JE for Indian Railways. Our GATE faculty teach the
+              technical paper. Pick one to see its exam pattern, syllabus and batches.
+            </Bubble>
+            <Options>
+              {govtCourses.map((c, i) => {
+                const exam = govtExamFor(c);
+                return (
+                  <Option key={c.slug} primary={i === 0} onClick={() => goTo(`/courses/${c.slug}`)}>
+                    {exam.code} · {exam.scope}
+                  </Option>
+                );
+              })}
               <Option onClick={() => setScreen("main")}>← Back to menu</Option>
               <Option onClick={() => setScreen("fallback")}>Something else</Option>
             </Options>

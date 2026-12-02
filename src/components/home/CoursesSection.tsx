@@ -16,8 +16,9 @@ import type { CourseCard } from "@/lib/types";
 /**
  * Our Courses (SRS 7.1.4) - three cards.
  *
- * The third card is GPSC Coaching, a fixed card, not a generic admin-addable
- * slot: that idea was considered and dropped (SRS 15.3). Each card's button
+ * The third card is Government Jobs (GPSC, SSC JE, RRB JE), a fixed card, not
+ * a generic admin-addable slot: that idea was considered and dropped (SRS
+ * 15.3; it was GPSC alone until December 2026). Each card's button
  * target is stored per card, so what a card opens stays admin-controlled:
  * "batches_offline" / "batches_online" now go to the courses page filtered to
  * that format (they used to open the batches popups).
@@ -51,6 +52,8 @@ export default function CoursesSection({ cards }: { cards: CourseCard[] }) {
       const mode = card.action === "batches_offline" ? "offline" : "online";
       announceCoursesMode(mode);
       router.push(`/courses?mode=${mode}`);
+    } else if (card.action === "govt_jobs") {
+      router.push("/courses#government-jobs");
     } else openEnquiry(`Course card: ${card.title}`);
   }
 
@@ -59,7 +62,7 @@ export default function CoursesSection({ cards }: { cards: CourseCard[] }) {
       <div className="container-site">
         <SectionHeading
           eyebrow="Our Courses"
-          title="GATE and GPSC programmes built around how you actually study"
+          title="GATE and government-job programmes built around how you actually study"
           lede="Pick your branch and mode. Every batch runs on the same nine-point structure, whether you sit in our Vadodara classroom or join live online."
         />
 

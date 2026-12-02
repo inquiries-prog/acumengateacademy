@@ -139,14 +139,14 @@ export const courseCards: CourseCard[] = [
   },
   {
     id: "course-gpsc",
-    title: "GPSC Coaching",
-    banner_label: "For engineering roles",
+    title: "Government Jobs",
+    banner_label: "GPSC · SSC JE · RRB JE",
     description:
-      "Dedicated GPSC coaching for engineering roles - covering GPSC Class 1, Class 2 and Class 3 exams, for students and professionals preparing for Gujarat state government engineering services.",
+      "Coaching for government engineering posts: GPSC for Gujarat state service, SSC JE for central government departments and RRB JE for Indian Railways - with our GATE faculty for the technical paper.",
     image_url: "",
-    alt_text: "Acumen Gate Academy GPSC coaching for engineering roles",
-    action: "enquiry",
-    button_label: "Enquire about GPSC coaching",
+    alt_text: "Acumen Gate Academy coaching for government engineering jobs: GPSC, SSC JE and RRB JE",
+    action: "govt_jobs",
+    button_label: "Explore government job courses",
     visible: true,
     sort_order: 3,
   },
@@ -2081,6 +2081,74 @@ export const courses: Course[] = [
     visible: true,
     sort_order: GATE_COURSES.length + 1,
   },
+  {
+    id: "course-ssc-je",
+    slug: "ssc-je",
+    title: "SSC JE Coaching (Civil, Mechanical, Electrical)",
+    short_title: "SSC JE",
+    category: "gpsc",
+    branch_code: "",
+    tagline:
+      "Junior Engineer posts in CPWD, MES, BRO and other central departments - the technical paper that decides your rank, plus reasoning and general awareness.",
+    overview:
+      "Coaching for the Staff Selection Commission's Junior Engineer exam in Civil, Mechanical and Electrical engineering. From the 2026 cycle, Paper 1 (reasoning, general awareness and general engineering) only qualifies you for Paper 2, and your rank comes from Paper 2 - 300 marks of your own branch. So we build the course around the technical paper, taught by our GATE faculty at JE level, and keep reasoning and general awareness on schedule beside it so Paper 1 is never a worry.",
+    highlights: [
+      "Civil, Mechanical and Electrical General Engineering by GATE faculty",
+      "Built for the 2026 pattern: Paper 1 qualifying, Paper 2 decides merit",
+      "Reasoning and general awareness for Paper 1",
+      "Timed computer-based mocks with SSC's negative marking",
+      "Topic-wise practice from previous SSC JE papers",
+      "Prepare for GATE and SSC JE together - the technical syllabus overlaps",
+    ].join("\n"),
+    who_should_join: [
+      "Diploma and degree holders in Civil, Mechanical or Electrical engineering",
+      "Final-year students who want to be ready for the next SSC JE notice",
+      "GATE aspirants who want a central government job route in parallel",
+      "Working engineers aiming for a permanent central government post",
+    ].join("\n"),
+    image_url: "",
+    alt_text: "SSC JE coaching for Civil, Mechanical and Electrical engineers at Acumen Gate Academy",
+    meta_title: "SSC JE Coaching in Vadodara (Civil, Mechanical, Electrical) | Acumen Gate Academy",
+    meta_description:
+      "SSC JE coaching for Civil, Mechanical and Electrical engineers: the 2026 exam pattern, Paper 1 and Paper 2 syllabus, CBT mocks and classes in Vadodara or live online.",
+    syllabus_pdf_url: "https://ssc.gov.in",
+    visible: true,
+    sort_order: GATE_COURSES.length + 2,
+  },
+  {
+    id: "course-rrb-je",
+    slug: "rrb-je",
+    title: "RRB JE Coaching (Indian Railways)",
+    short_title: "RRB JE",
+    category: "gpsc",
+    branch_code: "",
+    tagline:
+      "Junior Engineer, JE (IT), DMS and CMA posts in Indian Railways - CBT 1 to clear, and the technical abilities paper of CBT 2 to rank.",
+    overview:
+      "Coaching for the Railway Recruitment Boards' Junior Engineer exam. CBT 1 (mathematics, reasoning, general awareness and general science) is a screening test; the merit list comes from CBT 2, where 100 of the 150 questions are technical abilities from your own discipline. We teach that technical section with our GATE faculty, cover the general sections with fast exam-style methods, and run full-length mocks with the 1/3 negative marking of both stages.",
+    highlights: [
+      "Technical abilities for Civil, Mechanical, Electrical, Electronics and CS/IT",
+      "Mathematics, reasoning and general science for CBT 1",
+      "Physics & chemistry, computers and environment for CBT 2",
+      "Full-length CBT mocks with 1/3 negative marking",
+      "Guidance on choosing posts, zones and medical standards",
+      "Prepare for GATE and RRB JE together - the technical syllabus overlaps",
+    ].join("\n"),
+    who_should_join: [
+      "Diploma and degree holders in any engineering discipline",
+      "BSc (Physics & Chemistry) graduates aiming for CMA posts",
+      "GATE aspirants who want a railway job route in parallel",
+      "Students who want a central government post with railway benefits",
+    ].join("\n"),
+    image_url: "",
+    alt_text: "RRB JE coaching for Indian Railways Junior Engineer posts at Acumen Gate Academy",
+    meta_title: "RRB JE Coaching in Vadodara (Railway Junior Engineer) | Acumen Gate Academy",
+    meta_description:
+      "RRB JE coaching for Indian Railways Junior Engineer, JE (IT), DMS and CMA posts: CBT 1 and CBT 2 pattern, syllabus, mocks and classes in Vadodara or live online.",
+    syllabus_pdf_url: "https://www.rrbapply.gov.in",
+    visible: true,
+    sort_order: GATE_COURSES.length + 3,
+  },
 ];
 
 /**
@@ -2180,6 +2248,90 @@ const GPSC_SUBJECTS: Array<[string, string, string[]]> = [
   ]],
 ];
 
+/** SSC JE syllabus outline (the weightage column holds the paper). */
+export const SSC_JE_SUBJECTS: Array<[string, string, string[]]> = [
+  ["General Intelligence & Reasoning", "Paper 1 · 50 marks", [
+    "Analogies, similarities and differences, classification",
+    "Spatial visualisation and orientation",
+    "Problem solving, analysis and judgement",
+    "Arithmetical reasoning, number series and figural classification",
+    "Coding-decoding, relationships and non-verbal series",
+  ]],
+  ["General Awareness", "Paper 1 · 50 marks", [
+    "Current events and everyday science",
+    "History, culture and geography of India and its neighbours",
+    "Indian polity, economy and constitution",
+    "General policy and scientific research",
+  ]],
+  ["Civil & Structural Engineering", "Paper 1 & 2", [
+    "Building materials, estimating, costing and valuation",
+    "Surveying",
+    "Soil mechanics",
+    "Hydraulics and irrigation engineering",
+    "Transportation and environmental engineering",
+    "Theory of structures and concrete technology",
+    "RCC design and steel design",
+  ]],
+  ["Mechanical Engineering", "Paper 1 & 2", [
+    "Theory of machines and machine design",
+    "Engineering mechanics and strength of materials",
+    "Thermodynamics: properties of pure substances, first and second laws",
+    "IC engines, Rankine and air standard cycles, boilers",
+    "Fluid mechanics and hydraulic machines",
+    "Production engineering",
+  ]],
+  ["Electrical Engineering", "Paper 1 & 2", [
+    "Basic concepts, circuit laws, magnetic circuits, AC fundamentals",
+    "Measurement and measuring instruments",
+    "Electrical machines: DC, transformers, induction and synchronous machines",
+    "Generation, transmission and distribution",
+    "Estimation and costing, utilisation of electrical energy",
+    "Basic electronics",
+  ]],
+];
+
+/** RRB JE syllabus outline (the weightage column holds the stage). */
+export const RRB_JE_SUBJECTS: Array<[string, string, string[]]> = [
+  ["Mathematics", "CBT 1 · 30 Qs", [
+    "Number system, BODMAS, decimals, fractions, LCM and HCF",
+    "Ratio and proportion, percentage, mensuration",
+    "Time and work, time and distance, simple and compound interest",
+    "Profit and loss, algebra, geometry and trigonometry",
+    "Elementary statistics, square root, age calculations, calendar and clock",
+  ]],
+  ["General Intelligence & Reasoning", "CBT 1 · 25 Qs", [
+    "Analogies, alphabetical and number series, coding and decoding",
+    "Relationships, syllogism, jumbling, Venn diagrams",
+    "Data interpretation and sufficiency",
+    "Conclusions and decision making, similarities and differences",
+    "Analytical reasoning, classification, directions, statements and arguments",
+  ]],
+  ["General Awareness", "CBT 1 & 2", [
+    "Current affairs: science, technology, sports, culture, personalities, economics and politics",
+    "History, geography and polity of India",
+  ]],
+  ["General Science / Physics & Chemistry", "CBT 1 & 2", [
+    "Physics, chemistry and life sciences up to Class 10 for CBT 1 (30 Qs)",
+    "Physics and chemistry up to Class 12 for CBT 2 (15 Qs)",
+  ]],
+  ["Basics of Computers & Applications", "CBT 2 · 10 Qs", [
+    "Architecture of computers, input and output devices, storage",
+    "Networking, operating systems such as Windows and Unix",
+    "MS Office, data representation, internet and email",
+    "Websites and web browsers, computer viruses",
+  ]],
+  ["Basics of Environment & Pollution Control", "CBT 2 · 10 Qs", [
+    "Basics of environment, adverse effects of environmental pollution",
+    "Air, water and noise pollution: effects and control",
+    "Waste management, global warming, acid rain, ozone depletion",
+  ]],
+  ["Technical Abilities (your discipline)", "CBT 2 · 100 Qs", [
+    "The core subjects of the engineering discipline you apply for, as listed in the notice",
+    "Civil, Mechanical, Electrical, Electronics, Computer Science / IT and allied groups",
+    "Taught by our GATE faculty, then practised in the RRB objective style",
+  ]],
+];
+
 export const courseSubjects: CourseSubject[] = [
   ...GATE_COURSES.flatMap((c) =>
     (OFFICIAL_SYLLABUS[c.code] ?? []).map(([subject, weightage, topics], j) => ({
@@ -2201,4 +2353,18 @@ export const courseSubjects: CourseSubject[] = [
     visible: true,
     sort_order: j + 1,
   })),
+  ...([
+    ["ssc-je", SSC_JE_SUBJECTS],
+    ["rrb-je", RRB_JE_SUBJECTS],
+  ] as const).flatMap(([slug, list]) =>
+    list.map(([subject, weightage, topics], j) => ({
+      id: `subject-${slug}-${j + 1}`,
+      course_id: `course-${slug}`,
+      subject,
+      weightage,
+      topics: topics.join("\n"),
+      visible: true,
+      sort_order: j + 1,
+    })),
+  ),
 ];

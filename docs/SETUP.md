@@ -51,6 +51,7 @@ That file is the eight migrations concatenated:
 | `supabase/migrations/0007_result_review.sql` | Result entries: photo type (success post or plain portrait) and a team-only review flag |
 | `supabase/migrations/0006_news_magazine.sql` | News categories, cover images and featured flag; the `key_dates` table for the important dates tracker |
 | `supabase/migrations/0009_whatsapp_confirmations.sql` | WhatsApp confirmation outcome (sent / failed and why) on every lead list and enrollment |
+| `supabase/migrations/0010_government_jobs.sql` | Lets the homepage's third course card open the Government jobs section of the Courses page (then run `npm run add-govt-courses -- --apply` to add the SSC JE and RRB JE pages) |
 
 **Upgrading a database set up before 0004?** Run only
 `supabase/migrations/0004_courses_demo_faq.sql`, then `npm run seed` (2.5). It

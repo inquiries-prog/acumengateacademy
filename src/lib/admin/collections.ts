@@ -153,6 +153,7 @@ export const collections: CollectionDef[] = [
         options: [
           { value: "batches_offline", label: "The Courses page, showing classroom courses" },
           { value: "batches_online", label: "The Courses page, showing online courses" },
+          { value: "govt_jobs", label: "The Courses page, at Government jobs (GPSC, SSC JE, RRB JE)" },
           { value: "enquiry", label: "The enquiry form" },
         ],
       },
@@ -190,7 +191,7 @@ export const collections: CollectionDef[] = [
         type: "select",
         options: [
           { value: "gate", label: "GATE (shows the GATE exam pattern)" },
-          { value: "gpsc", label: "GPSC" },
+          { value: "gpsc", label: "Government job (GPSC, SSC JE, RRB JE...)" },
         ],
       },
       {

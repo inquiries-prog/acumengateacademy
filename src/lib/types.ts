@@ -56,7 +56,7 @@ export interface GalleryImage {
  * change is needed: `batches_offline` now means the courses page filtered to
  * offline, `batches_online` to online.
  */
-export type CourseAction = "batches_offline" | "batches_online" | "enquiry";
+export type CourseAction = "batches_offline" | "batches_online" | "govt_jobs" | "enquiry";
 
 export interface CourseCard {
   id: string;
