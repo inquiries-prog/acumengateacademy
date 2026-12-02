@@ -154,12 +154,15 @@ export const LABS: LabDef[] = [
   },
   {
     slug: "sampling-aliasing",
-    status: "soon",
+    status: "live",
     subject: "Signals & Systems",
     branches: ["EE", "EC"],
     title: "Sampling & Aliasing",
     tagline: "Drop below the Nyquist rate and see the wrong frequency appear.",
-    intro: "",
+    intro:
+      "Sample a sine wave and rebuild it with an ideal filter. Above the Nyquist rate you get the original back; drop below it and a different, slower sine comes out - the alias - which you can see in the time plot and in the spectrum's replicas.",
+    course: "gate-electronics",
+    explore: ["The Nyquist rate and the folding frequency", "Why a too-slow sample rate creates a false frequency", "Spectrum replicas at multiples of fs", "Working out the alias frequency in one line"],
     keywords: [],
     level: "beginner",
     minutes: 10,

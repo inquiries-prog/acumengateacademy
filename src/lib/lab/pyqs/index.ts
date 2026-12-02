@@ -1,4 +1,5 @@
 import type { Pyq } from "../pyq";
+import { SAMPLING_PYQS } from "./sampling-aliasing";
 import { FOURIER_SERIES_PYQS } from "./fourier-series";
 import { CONVOLUTION_PYQS } from "./convolution";
 import { BODE_NYQUIST_PYQS } from "./bode-nyquist";
@@ -14,4 +15,5 @@ export const PYQS: Record<string, Pyq[]> = {
   "bode-nyquist": BODE_NYQUIST_PYQS,
   "convolution": CONVOLUTION_PYQS,
   "fourier-series": FOURIER_SERIES_PYQS,
+  "sampling-aliasing": SAMPLING_PYQS,
 };

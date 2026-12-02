@@ -12,6 +12,7 @@ import RootLocusTheory from "@/components/lab/root-locus/RootLocusTheory";
 import BodeNyquistTheory from "@/components/lab/bode-nyquist/BodeNyquistTheory";
 import ConvolutionTheory from "@/components/lab/convolution/ConvolutionTheory";
 import FourierSeriesTheory from "@/components/lab/fourier-series/FourierSeriesTheory";
+import SamplingAliasingTheory from "@/components/lab/sampling-aliasing/SamplingAliasingTheory";
 import Reveal from "@/components/ui/Reveal";
 import { getConceptLab, getConceptLabs, getCourses } from "@/lib/content";
 import { LABS } from "@/lib/labs";
@@ -40,6 +41,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /** The written theory under each simulator, by slug. */
 const THEORY: Record<string, () => React.ReactNode> = {
+  "sampling-aliasing": () => <SamplingAliasingTheory />,
   "fourier-series": () => <FourierSeriesTheory />,
   "convolution": () => <ConvolutionTheory />,
   "bode-nyquist": () => <BodeNyquistTheory />,
