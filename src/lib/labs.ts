@@ -69,12 +69,20 @@ export const LABS: LabDef[] = [
   },
   {
     slug: "second-order-step-response",
-    status: "soon",
+    status: "live",
     subject: "Control Systems",
     branches: ["EE", "EC"],
     title: "Second-Order Step Response",
     tagline: "Damping ratio, overshoot and settling time - with the poles moving as you tune.",
-    intro: "",
+    intro:
+      "Tune ζ and ωn and watch the step response, the poles in the s-plane and a mass-spring-damper move together. Overshoot, peak time, rise time and settling time are worked out live with the exact GATE formulas.",
+    course: "gate-electrical",
+    explore: [
+      "What ζ does: underdamped, critically damped and overdamped responses",
+      "Where the poles sit, and what θ = cos⁻¹ζ means",
+      "Mp, tp, tr and ts - and which ones depend only on ζ",
+      "Comparing two systems' settling times the way GATE asks",
+    ],
     keywords: [],
     level: "beginner",
     minutes: 10,
