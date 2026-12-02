@@ -13,11 +13,13 @@
  * see docs/PENDING.md.
  */
 
+import { LABS } from "./labs";
 import type {
   AboutBlock,
   Batch,
   Branch,
   Center,
+  ConceptLab,
   Course,
   CourseCard,
   CourseSubject,
@@ -609,6 +611,17 @@ const SAMPLE_NEWS: NewsPost[] = [
  * usual pattern and are marked "Expected" (confirmed: false). Dates in the
  * past drop off the tracker automatically. Admin-editable (Important dates).
  */
+/** Concept Lab text: the starting copy from the lab registry, editable in admin. */
+export const conceptLabs: ConceptLab[] = LABS.map((l, i) => ({
+  slug: l.slug,
+  title: l.title,
+  tagline: l.tagline,
+  intro: l.intro,
+  is_new: l.status === "live",
+  visible: true,
+  sort_order: i + 1,
+}));
+
 export const keyDates: KeyDate[] = [
   {
     title: "GATE 2027 admit cards",
@@ -1093,6 +1106,12 @@ export const pageSeo: PageSeo[] = [
     meta_title: "GATE FAQs: Exam, Courses, Fees & Demo Class | Acumen Gate Academy",
     meta_description:
       "Answers on GATE eligibility, exam pattern and marking, choosing a batch, fees and GST, online classes, and booking a free demo class at Acumen Gate Academy.",
+  },
+  {
+    path: "/lab",
+    meta_title: "GATE Concept Lab: Free Interactive Simulators | Acumen Gate Academy",
+    meta_description:
+      "Free interactive simulators for GATE topics - hydraulic jump, control systems, signals and more. Change the inputs, watch the theory work, and see the formulas with your numbers.",
   },
   {
     path: "/results",

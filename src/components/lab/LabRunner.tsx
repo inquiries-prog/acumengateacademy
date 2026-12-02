@@ -1,0 +1,29 @@
+"use client";
+
+import dynamic from "next/dynamic";
+
+/**
+ * Loads the simulator for a lab page. Each one is its own chunk, so a
+ * student opening one lab never downloads the code for the others, and none
+ * of it is on the rest of the site.
+ */
+
+function Loading() {
+  return (
+    <div className="grid h-[520px] place-items-center rounded-[1.75rem] bg-charcoal text-sm font-semibold text-white/50 shadow-lifted">
+      <span className="inline-flex items-center gap-2">
+        <span className="h-2 w-2 animate-ping rounded-full bg-red" />
+        Loading the lab…
+      </span>
+    </div>
+  );
+}
+
+const SIMULATORS: Record<string, React.ComponentType> = {
+  "hydraulic-jump": dynamic(() => import("./hydraulic-jump/HydraulicJumpLab"), { ssr: false, loading: Loading }),
+};
+
+export default function LabRunner({ slug }: { slug: string }) {
+  const Sim = SIMULATORS[slug];
+  return Sim ? <Sim /> : null;
+}

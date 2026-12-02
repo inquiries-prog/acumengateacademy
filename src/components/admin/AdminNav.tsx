@@ -59,6 +59,7 @@ const groups: { heading: string; items: NavItem[] }[] = [
       { href: "/admin/results", label: "Results page" },
       { href: "/admin/c/news", label: "News & Updates" },
       { href: "/admin/c/key-dates", label: "Important dates" },
+      { href: "/admin/c/concept-labs", label: "Concept Lab" },
     ],
   },
   {

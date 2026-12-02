@@ -10,6 +10,8 @@
  * the website", not "visible boolean".
  */
 
+import { conceptLabs } from "@/lib/defaults";
+
 export type FieldType =
   | "text"
   | "textarea"
@@ -68,6 +70,13 @@ export interface CollectionDef {
    * findable this way.
    */
   groupBy?: string;
+  /**
+   * Rows that must always exist (keyed by pk). Missing ones are added when the
+   * screen opens - for lists whose items are defined in code, like the
+   * Concept Lab simulators, so a lab shipped in a release appears here without
+   * anyone running the seeder.
+   */
+  ensureRows?: () => Record<string, unknown>[];
 }
 
 const visibleField: FieldDef = {
@@ -579,6 +588,36 @@ export const collections: CollectionDef[] = [
         ],
       },
       { name: "label", label: "Choice text", type: "text", required: true },
+      visibleField,
+      sortField,
+    ],
+  },
+  {
+    slug: "concept-labs",
+    table: "concept_labs",
+    pk: "slug",
+    title: "Concept Lab",
+    singular: "lab",
+    description:
+      "The interactive simulators at /lab. The simulators themselves are built by your developer; here you can change the text students read, hide a lab, mark it New, and set the order on the Concept Lab page.",
+    titleField: "title",
+    subtitleField: "slug",
+    allowCreate: false,
+    allowDelete: false,
+    notice:
+      "Labs marked 'coming soon' in the code show on the Concept Lab page as a preview card until they are finished, whatever you set here.",
+    ensureRows: () => conceptLabs as unknown as Record<string, unknown>[],
+    fields: [
+      { name: "slug", label: "Page address", type: "text", hidden: true },
+      { name: "title", label: "Title", type: "text", required: true },
+      { name: "tagline", label: "One-line hook", type: "text", help: "Shown on the lab's card and under its title." },
+      {
+        name: "intro",
+        label: "Introduction",
+        type: "textarea",
+        help: "A short paragraph above the simulator: what it shows and what to try.",
+      },
+      { name: "is_new", label: "Show a 'New' badge", type: "boolean" },
       visibleField,
       sortField,
     ],

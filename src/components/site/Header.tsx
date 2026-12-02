@@ -22,7 +22,9 @@ import { useSiteUI } from "./SiteUI";
  * Six nav items. "Courses" (Nov 2026) replaces the separate "Offline Courses"
  * and "Online Courses" popups: hovering or focusing it opens a menu of every
  * course page, and clicking it goes to /courses. "FAQ" is the new FAQ page.
- * "Contact Us" anchors the footer. A standalone "Faculty" tab and an "Enquire
+ * "Concept Lab" (Dec 2026) replaced "Contact Us", which only scrolled to the
+ * footer: the contact details are still there, and the phone menu has Call,
+ * WhatsApp and Enquire buttons. A standalone "Faculty" tab and an "Enquire
  * for Batches" tab were both explicitly removed from the final structure - do
  * not add them back.
  *
@@ -111,11 +113,11 @@ export default function Header() {
     { label: "Results", href: "/results" },
     { label: "News & Updates", href: "/news" },
     { label: "FAQ", href: "/faq" },
-    { label: "Contact Us", href: "/#contact" },
+    { label: "Concept Lab", href: "/lab" },
   ];
 
   const isActive = (href: string) =>
-    href === "/courses" ? pathname?.startsWith("/courses") : pathname === href;
+    href === "/courses" || href === "/lab" ? pathname?.startsWith(href) : pathname === href;
 
   return (
     <header

@@ -13,8 +13,8 @@ import { useSiteUI } from "./SiteUI";
  * Global footer (SRS 6.3). Four columns on desktop, stacking to a single
  * column on mobile without dropping any content (SRS 3.4).
  *
- * Carries id="contact", which is what the header's "Contact Us" nav item
- * anchors to - it is not a separate page.
+ * Carries id="contact": older links to /#contact still land here. (The
+ * header's "Contact Us" item that anchored it became "Concept Lab".)
  */
 export default function Footer({
   centers,
@@ -131,6 +131,7 @@ export default function Footer({
             <FooterLink href="/courses#government-jobs">Government jobs</FooterLink>
             <FooterLink href="/results">Results</FooterLink>
             <FooterLink href="/news">News &amp; Updates</FooterLink>
+            <FooterLink href="/lab">Concept Lab</FooterLink>
             <FooterLink href="/faq">FAQ</FooterLink>
           </ul>
         </div>

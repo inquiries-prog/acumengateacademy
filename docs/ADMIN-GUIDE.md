@@ -168,6 +168,15 @@ live countdown. Add a date, and tick *officially confirmed* once the official
 body announces it (until then it shows an "Expected" tag). Dates that have
 passed disappear on their own.
 
+### The Concept Lab
+
+The Concept Lab (/lab, "Concept Lab" in the top bar) holds interactive
+simulators for GATE topics. Each simulator is built by your developer, but in
+**Concept Lab** in the admin menu you can change the title, one-line hook and
+introduction students read, show a "New" badge, hide a lab, and set the order
+on the Concept Lab page. Labs still being built show on the page as "Coming
+next" until they are finished.
+
 ### Upload result photos and newspaper clippings
 
 **Result & press images**.

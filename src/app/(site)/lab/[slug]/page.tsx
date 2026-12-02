@@ -1,0 +1,158 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import DemoCtaBand from "@/components/courses/DemoCtaBand";
+import LabArt from "@/components/lab/LabArt";
+import LabRunner from "@/components/lab/LabRunner";
+import HydraulicJumpTheory from "@/components/lab/hydraulic-jump/HydraulicJumpTheory";
+import Reveal from "@/components/ui/Reveal";
+import { getConceptLab, getConceptLabs, getCourses } from "@/lib/content";
+import { LABS } from "@/lib/labs";
+
+/** Content comes from the database; see the note on the homepage. */
+export const revalidate = 300;
+
+type Params = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return LABS.filter((l) => l.status === "live").map((l) => ({ slug: l.slug }));
+}
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug } = await params;
+  const lab = await getConceptLab(slug);
+  if (!lab) return {};
+  return {
+    title: `${lab.title}: Free Interactive GATE Simulator`,
+    description: `${lab.tagline} ${lab.intro}`.slice(0, 300),
+    keywords: lab.keywords,
+    alternates: { canonical: `/lab/${lab.slug}` },
+  };
+}
+
+/** The written theory under each simulator, by slug. */
+const THEORY: Record<string, () => React.ReactNode> = {
+  "hydraulic-jump": () => <HydraulicJumpTheory />,
+};
+
+/**
+ * One Concept Lab (/lab/<slug>): the title and introduction, the simulator,
+ * the theory behind it, then the course it belongs to and other labs.
+ */
+export default async function LabPage({ params }: Params) {
+  const { slug } = await params;
+  const lab = await getConceptLab(slug);
+  if (!lab) notFound();
+
+  const [all, courses] = await Promise.all([getConceptLabs(), getCourses()]);
+  const course = courses.find((c) => c.slug === lab.course);
+  const others = all.filter((l) => l.slug !== lab.slug).slice(0, 3);
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    name: lab.title,
+    description: lab.tagline,
+    learningResourceType: "Simulation",
+    educationalLevel: "Undergraduate engineering (GATE preparation)",
+    teaches: lab.subject,
+    isAccessibleForFree: true,
+    inLanguage: "en",
+    provider: { "@type": "EducationalOrganization", name: "Acumen Gate Academy" },
+  };
+
+  return (
+    <>
+      <section className="relative overflow-hidden bg-offwhite">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-red/10 blur-3xl" />
+        <div className="container-site relative pb-8 pt-10 md:pb-10 md:pt-14">
+          <nav aria-label="Breadcrumb" className="text-sm text-muted">
+            <Link href="/" className="hover:text-red">Home</Link>
+            <span className="mx-2">/</span>
+            <Link href="/lab" className="hover:text-red">Concept Lab</Link>
+            <span className="mx-2">/</span>
+            <span className="text-charcoal">{lab.title}</span>
+          </nav>
+          <Reveal className="mt-6 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="eyebrow">
+                <span className="h-1.5 w-1.5 rounded-full bg-red" aria-hidden="true" />
+                {lab.subject}
+              </span>
+              {lab.branches.map((b) => (
+                <span key={b} className="rounded-md bg-charcoal px-2 py-0.5 font-display text-[11px] font-extrabold text-white">
+                  GATE {b}
+                </span>
+              ))}
+            </div>
+            <h1 className="mt-5 text-display-lg text-charcoal">{lab.title}</h1>
+            <p className="mt-4 text-lg font-semibold leading-snug text-charcoal/80">{lab.tagline}</p>
+            {lab.intro && <p className="lede mt-3">{lab.intro}</p>}
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="bg-offwhite pb-14 md:pb-20">
+        <div className="container-site">
+          <LabRunner slug={lab.slug} />
+          <p className="mt-3 text-center text-xs text-muted">
+            Best with a mouse or trackpad on a laptop - but every control works by touch too.
+          </p>
+        </div>
+      </section>
+
+      {THEORY[lab.slug] && (
+        <section className="section">
+          <div className="container-site grid gap-12 lg:grid-cols-[1fr_300px]">
+            {THEORY[lab.slug]()}
+            <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
+              {course && (
+                <Link
+                  href={`/courses/${course.slug}`}
+                  className="group block rounded-3xl border border-line bg-white p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-red/30"
+                >
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-red">Learn it properly</p>
+                  <p className="mt-2 font-display text-lg font-bold text-charcoal group-hover:text-red">{course.title}</p>
+                  <p className="mt-1 text-sm text-body">Full syllabus, batches and fees, with a free demo class.</p>
+                  <span className="mt-3 inline-block text-sm font-bold text-red">See the course →</span>
+                </Link>
+              )}
+            </aside>
+          </div>
+        </section>
+      )}
+
+      <DemoCtaBand source={`Concept Lab: ${lab.title}`} heading="Want this explained by a mentor? Try a free class." />
+
+      {others.length > 0 && (
+        <section className="section">
+          <div className="container-site">
+            <h2 className="font-display text-display-sm text-charcoal">Keep exploring</h2>
+            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {others.map((o) => (
+                <div key={o.slug} className="overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+                  <div className="aspect-[32/15] bg-charcoal">
+                    <LabArt slug={o.slug} subject={o.subject} />
+                  </div>
+                  <div className="p-5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-red">{o.subject}</p>
+                    <p className="mt-1.5 font-display text-lg font-bold text-charcoal">{o.title}</p>
+                    {o.status === "live" ? (
+                      <Link href={`/lab/${o.slug}`} className="mt-3 inline-block text-sm font-bold text-red">
+                        Open the lab →
+                      </Link>
+                    ) : (
+                      <p className="mt-3 text-sm font-semibold text-muted">Coming soon</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+    </>
+  );
+}

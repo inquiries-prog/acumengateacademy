@@ -237,6 +237,31 @@ export interface NewsPost {
   syllabus_links: boolean;
 }
 
+/** Admin-editable text and visibility for one Concept Lab (concept_labs, keyed by slug). */
+export interface ConceptLab {
+  slug: string;
+  title: string;
+  tagline: string;
+  intro: string;
+  /** Shows a "New" badge on the hub. */
+  is_new: boolean;
+  visible: boolean;
+  sort_order: number;
+}
+
+/** A student who unlocked an extra inside a lab with their name and phone. */
+export interface LabLead {
+  id: string;
+  full_name: string;
+  phone: string;
+  branch: string;
+  lab: string;
+  unlocked: string;
+  contacted: boolean;
+  notes: string;
+  created_at: string;
+}
+
 /** An upcoming deadline in the News & Updates dates tracker. */
 export interface KeyDate {
   id: string;

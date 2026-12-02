@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import CollectionEditor from "@/components/admin/CollectionEditor";
 import { collections, getCollection, type CollectionDef } from "@/lib/admin/collections";
 import { readRows } from "@/lib/admin/data";
+import { getServiceClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,8 @@ export default async function CollectionPage({ params }: Params) {
   const { collection } = await params;
   const def = getCollection(collection);
   if (!def) notFound();
+
+  if (def.ensureRows) await ensureRows(def.table, def.pk ?? "id", def.ensureRows());
 
   const [rows, resolved] = await Promise.all([
     readRows<Record<string, unknown>>(def.table, def.orderBy ?? { column: "sort_order" }),
@@ -54,5 +57,16 @@ async function resolveOptions(def: CollectionDef): Promise<CollectionDef> {
       };
     }),
   );
-  return { ...def, fields };
+  // Functions can't be sent to the client editor.
+  const { ensureRows: _ensure, ...rest } = def;
+  return { ...rest, fields };
+}
+
+/** Adds any rows that must exist but don't yet; existing rows are left untouched. */
+async function ensureRows(table: string, pk: string, rows: Record<string, unknown>[]) {
+  const supabase = getServiceClient();
+  if (!supabase || rows.length === 0) return;
+  const { error } = await supabase.from(table).upsert(rows, { onConflict: pk, ignoreDuplicates: true });
+  // Before the migration that creates the table, there is nothing to fill.
+  if (error && error.code !== "PGRST205") console.error(`[admin] ensure rows in ${table}:`, error.message);
 }

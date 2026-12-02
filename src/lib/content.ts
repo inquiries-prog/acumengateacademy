@@ -10,6 +10,7 @@
 import { cache } from "react";
 import * as D from "./defaults";
 import { PRIVACY_POLICY, TERMS_AND_CONDITIONS } from "./legal-content";
+import { LABS, type LabDef } from "./labs";
 import { getPublicClient, getServiceClient } from "./supabase";
 import type {
   AboutBlock,
@@ -24,6 +25,7 @@ import type {
   Faq,
   FormOption,
   GalleryImage,
+  ConceptLab,
   KeyDate,
   LegalPage,
   Mentor,
@@ -250,6 +252,38 @@ export const getNewsPosts = cache(async (): Promise<NewsPost[]> =>
 );
 
 /** Upcoming dates only (today onwards), soonest first. */
+/** A lab as the site shows it: the code registry plus the admin's text and visibility. */
+export type LabListing = LabDef & { is_new: boolean; sort_order: number };
+
+/**
+ * Every visible Concept Lab, in admin order. Labs are defined in code
+ * (src/lib/labs.ts); a concept_labs row only overrides their text, so a lab
+ * added in a release shows up before anyone has saved it in admin.
+ */
+export const getConceptLabs = cache(async (): Promise<LabListing[]> => {
+  const rows = await readTable<ConceptLab>("concept_labs", D.conceptLabs);
+  const bySlug = new Map(rows.map((r) => [r.slug, r]));
+  return LABS.map((def, i) => {
+    const row = bySlug.get(def.slug);
+    return {
+      ...def,
+      title: row?.title || def.title,
+      tagline: row?.tagline || def.tagline,
+      intro: row?.intro || def.intro,
+      is_new: row ? row.is_new : def.status === "live",
+      sort_order: row?.sort_order ?? i + 1,
+      visible: row ? row.visible : true,
+    };
+  })
+    .filter((l) => l.visible)
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map(({ visible: _visible, ...l }) => l);
+});
+
+export async function getConceptLab(slug: string): Promise<LabListing | null> {
+  return (await getConceptLabs()).find((l) => l.slug === slug && l.status === "live") ?? null;
+}
+
 export const getKeyDates = cache(async (): Promise<KeyDate[]> => {
   const today = new Date().toISOString().slice(0, 10);
   return (await readTable<KeyDate>("key_dates", D.keyDates, { column: "date" }))
