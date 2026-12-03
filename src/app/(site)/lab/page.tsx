@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import DemoCtaBand from "@/components/courses/DemoCtaBand";
 import LabHeroVisual from "@/components/lab/LabHeroVisual";
 import KindBadge from "@/components/lab/KindBadge";
-import LabHub from "@/components/lab/LabHub";
+import LabHub, { FeatureCard } from "@/components/lab/LabHub";
+import CourseSectionNav from "@/components/courses/CourseSectionNav";
 import WhatsAppLink from "@/components/site/WhatsAppLink";
 import Reveal from "@/components/ui/Reveal";
 import { getConceptLabs, getPageSeo, type LabListing as LabListingLike } from "@/lib/content";
@@ -42,6 +43,35 @@ const FAQ: { q: string; a: string }[] = [
     a: "Yes - every lab works by touch and re-lays itself out for a phone screen. A laptop with a mouse or trackpad gives you the most room for the plots.",
   },
 ];
+
+/** The hub's sticky section bar. */
+const HUB_SECTIONS = [
+  { id: "start", label: "Start here" },
+  { id: "topic-labs", label: "Topic labs" },
+  { id: "missions", label: "Hardware missions" },
+  { id: "workbenches", label: "Workbenches" },
+  { id: "every-lab", label: "All labs" },
+  { id: "faq", label: "FAQ" },
+];
+
+const KIND_SECTION: Record<LabKind, string> = { lab: "topic-labs", mission: "missions", workbench: "workbenches" };
+
+/** Heading for the missions and workbench sections: kind badge, title, the plain-words explanation. */
+function KindSectionHead({ kind, title }: { kind: LabKind; title: string }) {
+  const k = LAB_KINDS[kind];
+  return (
+    <div className="max-w-3xl">
+      <div className="flex flex-wrap items-center gap-3">
+        <KindBadge kind={kind} className="px-3 py-1 text-[11px]" />
+        <span className="text-xs font-semibold text-white/45">⏱ {k.time}</span>
+      </div>
+      <h2 className="mt-3 font-display text-display-sm">{title}</h2>
+      <p className="mt-2 text-[15px] leading-relaxed text-white/60">
+        {k.what} <b className="text-white/80">Best for:</b> {k.best.charAt(0).toLowerCase() + k.best.slice(1)}
+      </p>
+    </div>
+  );
+}
 
 /** Groups for the always-visible list of every lab (what Google crawls from the hub). */
 function groupLabs(labs: LabListingLike[]) {
@@ -121,6 +151,8 @@ export default async function LabHubPage() {
   const labs = await getConceptLabs();
   const liveCount = labs.filter((l) => l.status === "live").length;
   const soonCount = labs.filter((l) => l.status === "soon").length;
+  const byKind: Record<LabKind, typeof labs> = { lab: [], mission: [], workbench: [] };
+  for (const l of labs) byKind[labKind(l.slug)].push(l);
 
   return (
     <>
@@ -151,10 +183,18 @@ export default async function LabHubPage() {
                 </div>
               ))}
             </dl>
-            <a href="#labs" className="btn-primary mt-9">
-              Explore the labs
-              <span aria-hidden="true">↓</span>
-            </a>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <a href="#start" className="btn-primary">
+                Explore the labs
+                <span aria-hidden="true">↓</span>
+              </a>
+              <a
+                href="#workbenches"
+                className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-5 py-3 text-sm font-bold text-white ring-1 ring-white/15 transition-colors hover:bg-white/[0.12]"
+              >
+                Jump to the workbenches
+              </a>
+            </div>
           </Reveal>
           <Reveal variant="right" distance="lg" delay={120}>
             <LabHeroVisual />
@@ -180,8 +220,13 @@ export default async function LabHubPage() {
         </div>
       </section>
 
+      {/* ------------------------------------------------- section bar */}
+      {/* Sticks under the header while scrolling, so missions and workbenches
+          are one tap away from anywhere on the page (client, Dec 2026). */}
+      <CourseSectionNav sections={HUB_SECTIONS} />
+
       {/* ------------------------------------------- what's what in here */}
-      <section aria-labelledby="lab-kinds" className="section">
+      <section id="start" aria-labelledby="lab-kinds" className="section scroll-mt-40">
         <div className="container-site">
           <div className="max-w-2xl">
             <p className="eyebrow">
@@ -197,10 +242,13 @@ export default async function LabHubPage() {
           <div className="mt-9 grid gap-4 lg:grid-cols-3">
             {(Object.keys(LAB_KINDS) as LabKind[]).map((k, i) => {
               const kind = LAB_KINDS[k];
-              const examples = labs.filter((l) => l.status === "live" && labKind(l.slug) === k);
+              const count = byKind[k].length;
               return (
                 <Reveal key={k} delay={i * 90} className="h-full">
-                  <div className="flex h-full flex-col rounded-3xl bg-[var(--lab-surface)] p-6 ring-1 ring-white/10">
+                  <a
+                    href={`#${KIND_SECTION[k]}`}
+                    className="group flex h-full flex-col rounded-3xl bg-[var(--lab-surface)] p-6 ring-1 ring-white/10 transition-all hover:-translate-y-1 hover:ring-red/40"
+                  >
                     <div className="flex items-center justify-between gap-3">
                       <KindBadge kind={k} className="px-3 py-1 text-[11px]" />
                       <span className="text-xs font-semibold text-white/45">⏱ {kind.time}</span>
@@ -218,20 +266,11 @@ export default async function LabHubPage() {
                     <p className="mt-4 rounded-xl bg-white/[0.04] px-3.5 py-2.5 text-[13px] leading-snug text-white/60">
                       <b className="text-white/85">Best for:</b> {kind.best}
                     </p>
-                    {examples.length > 0 && (
-                      <p className="mt-auto pt-4 text-[13px] text-white/50">
-                        Try:{" "}
-                        {examples.slice(0, 3).map((l, j) => (
-                          <span key={l.slug}>
-                            {j > 0 && " · "}
-                            <Link href={`/lab/${l.slug}`} className="font-bold text-red hover:underline">
-                              {l.title.split(":")[0]}
-                            </Link>
-                          </span>
-                        ))}
-                      </p>
-                    )}
-                  </div>
+                    <span className="mt-auto pt-5 text-sm font-bold text-red">
+                      See the {count} {count === 1 ? kind.label.toLowerCase() : kind.plural.toLowerCase()}{" "}
+                      <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-y-0.5">↓</span>
+                    </span>
+                  </a>
                 </Reveal>
               );
             })}
@@ -244,17 +283,56 @@ export default async function LabHubPage() {
         </div>
       </section>
 
-      {/* ------------------------------------------------------------ labs */}
-      <section id="labs" className="section scroll-mt-28">
+      {/* ------------------------------------------------------ topic labs */}
+      <section id="topic-labs" className="section scroll-mt-40 border-t border-white/[0.07]">
         <div className="container-site">
-          <LabHub labs={labs} />
+          <LabHub labs={byKind.lab} others={[...byKind.mission, ...byKind.workbench]} />
         </div>
       </section>
 
+      {/* ----------------------------------------------- hardware missions */}
+      {byKind.mission.length > 0 && (
+        <section id="missions" className="section scroll-mt-40 border-t border-white/[0.07]">
+          <div className="container-site">
+            <KindSectionHead kind="mission" title="Hardware missions: fix a real device" />
+            <div className="mt-8 space-y-6">
+              {byKind.mission.map((l) => (
+                <Reveal key={l.slug} distance="lg">
+                  <FeatureCard lab={l} />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ---------------------------------------------------- workbenches */}
+      {byKind.workbench.length > 0 && (
+        <section id="workbenches" className="section scroll-mt-40 border-t border-white/[0.07]">
+          <div className="container-site">
+            <KindSectionHead kind="workbench" title="Engineering workbenches: one system, eight GATE subjects" />
+            <ul className="mt-6 flex flex-wrap gap-2.5">
+              {["Fault-finding call-outs", "Design challenges", "Timed GATE exam", "GATE virtual calculator", "Downloadable lab report"].map((t) => (
+                <li key={t} className="rounded-full bg-white/[0.05] px-3.5 py-1.5 text-[13px] font-semibold text-white/80 ring-1 ring-white/10">
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 space-y-6">
+              {byKind.workbench.map((l) => (
+                <Reveal key={l.slug} distance="lg">
+                  <FeatureCard lab={l} />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ------------------------------------------ every lab, by subject */}
-      {/* Always in the HTML: the interactive hub above shows one level at a
-          time, so this is how Google (and anyone scanning) reaches every lab. */}
-      <section aria-labelledby="all-labs" className="pb-16 md:pb-20">
+      {/* Always in the HTML: the topic labs above show one level at a time,
+          so this is how Google (and anyone scanning) reaches every lab. */}
+      <section id="every-lab" aria-labelledby="all-labs" className="section scroll-mt-40 border-t border-white/[0.07]">
         <div className="container-site">
           <h2 id="all-labs" className="font-display text-display-sm">Every lab, by subject</h2>
           <div className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -277,43 +355,6 @@ export default async function LabHubPage() {
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------- workbench teaser */}
-      <section className="pb-16 md:pb-24">
-        <div className="container-site">
-          <Reveal distance="lg">
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#241c1d] via-[#1a1617] to-[#121011] p-7 sm:p-10">
-              <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-red/20 blur-3xl" />
-              <div className="relative grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-300">New · Engineering Workbench</p>
-                  <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">One complete system. Eight GATE subjects.</h2>
-                  <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/65">
-                    A full ECE receiver and a full EE drive - eight stages each, from device physics to control - that you
-                    can tune, break and repair. Find the faulty stage, hit design targets, then sit a timed exam of official
-                    GATE questions with the GATE calculator.
-                  </p>
-                  <div className="mt-5 flex flex-wrap gap-2.5">
-                    <Link href="/lab/ece-workbench" className="btn-primary btn-sm">
-                      ECE: Radio receiver →
-                    </Link>
-                    <Link href="/lab/ee-workbench" className="inline-flex items-center rounded-full bg-white px-4 py-2 text-sm font-bold text-charcoal transition-transform hover:-translate-y-0.5">
-                      EE: Variable-speed drive →
-                    </Link>
-                  </div>
-                </div>
-                <ul className="grid grid-cols-2 gap-2.5">
-                  {["Fault Lab call-outs", "Timed GATE exam mode", "Official PYQs per stage", "Your lab report"].map((t) => (
-                    <li key={t} className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white/85">
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </Reveal>
         </div>
       </section>
 
@@ -340,7 +381,7 @@ export default async function LabHubPage() {
       </section>
 
       {/* ------------------------------------------------------------- FAQ */}
-      <section aria-labelledby="lab-faq" className="section">
+      <section id="faq" aria-labelledby="lab-faq" className="section scroll-mt-40 border-t border-white/[0.07]">
         <div className="container-site grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
             <p className="eyebrow">
