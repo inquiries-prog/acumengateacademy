@@ -20,7 +20,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 const FAQ: { q: string; a: string }[] = [
   {
     q: "What is the Acumen Concept Lab?",
-    a: "A set of free, interactive simulators for GATE topics that are hard to picture from a textbook - root locus, Bode and Nyquist plots, convolution, sampling, the hydraulic jump and more. You change the inputs and watch the result respond, with every formula worked out using your numbers. Each lab also has the theory, common GATE traps and official previous-year questions on that topic.",
+    a: "A set of free, interactive simulators for GATE topics that are hard to picture from a textbook - root locus, Bode and Nyquist plots, convolution, sampling, the hydraulic jump, levelling and more. You change the inputs and watch the result respond, with every formula worked out using your numbers. Each lab also has the theory, common GATE traps and official previous-year questions on that topic.",
   },
   {
     q: "Is it free? Do I need to sign up?",
@@ -28,7 +28,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Which GATE papers does it cover?",
-    a: "Right now Electrical (EE), Electronics & Communication (EC) and Civil (CE): control systems, signals and systems, electronics, machines, power systems and open-channel flow. More topics are being added - you can suggest one on WhatsApp.",
+    a: "Right now Electrical (EE), Electronics & Communication (EC) and Civil (CE): control systems, signals and systems, electronics, machines, power systems, open-channel flow and surveying (levelling). More topics are being added - you can suggest one on WhatsApp.",
   },
   {
     q: "Are the previous-year questions real GATE questions?",

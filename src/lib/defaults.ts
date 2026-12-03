@@ -1114,7 +1114,7 @@ export const pageSeo: PageSeo[] = [
     path: "/lab",
     meta_title: "Free GATE Simulators & PYQs: Concept Lab | Acumen Gate Academy",
     meta_description:
-      "Free interactive GATE simulators: root locus, Bode & Nyquist, step response, convolution, Fourier series, sampling, hydraulic jump and full EE/EC workbenches - each with official GATE previous-year questions.",
+      "Free interactive GATE simulators: root locus, Bode & Nyquist, step response, convolution, Fourier series, sampling, hydraulic jump, levelling and full EE/EC workbenches - each with official GATE previous-year questions.",
   },
   {
     path: "/results",

@@ -9,6 +9,7 @@ import LabPyqs from "@/components/lab/LabPyqs";
 import LabRunner from "@/components/lab/LabRunner";
 import LabShare from "@/components/lab/LabShare";
 import HydraulicJumpTheory from "@/components/lab/hydraulic-jump/HydraulicJumpTheory";
+import LevellingTheory from "@/components/lab/levelling/LevellingTheory";
 import StepResponseTheory from "@/components/lab/step-response/StepResponseTheory";
 import RootLocusTheory from "@/components/lab/root-locus/RootLocusTheory";
 import BodeNyquistTheory from "@/components/lab/bode-nyquist/BodeNyquistTheory";
@@ -70,6 +71,7 @@ const THEORY: Record<string, () => React.ReactNode> = {
   "bode-nyquist": () => <BodeNyquistTheory />,
   "root-locus": () => <RootLocusTheory />,
   "hydraulic-jump": () => <HydraulicJumpTheory />,
+  "profile-levelling": () => <LevellingTheory />,
   "second-order-step-response": () => <StepResponseTheory />,
 };
 

@@ -15,6 +15,7 @@ function wave(period: number) {
 export default function LabArt({ slug, subject }: { slug: string; subject: string }) {
   const bySlug: Record<string, string> = {
     "hydraulic-jump": "jump",
+    "profile-levelling": "level",
     "root-locus": "locus",
     "bode-nyquist": "bode",
     "fourier-series": "fourier",
@@ -144,6 +145,27 @@ export default function LabArt({ slug, subject }: { slug: string; subject: strin
           <path d="M146 92 l6 -6 m0 0 l-6 -6 m6 6 h-14" stroke="#FCD34D" strokeWidth="2" />
           <circle cx="292" cy="40" r="11" fill="rgba(110,231,183,0.2)" stroke="#6EE7B7" strokeWidth="2" />
           <path d="M287 40 l4 4 l7 -8" stroke="#6EE7B7" strokeWidth="2.4" />
+        </g>
+      )}
+      {kind === "level" && (
+        <g>
+          <path d="M0 112 L60 120 L110 104 L160 96 L210 104 L260 88 L320 84 L320 150 L0 150 Z" fill="#3a3027" />
+          <path className="la-d" pathLength={1} d="M0 112 L60 120 L110 104 L160 96 L210 104 L260 88 L320 84" fill="none" stroke="#C9B38A" strokeWidth="2" />
+          <path d="M0 116 L320 92" stroke="#FCD34D" strokeWidth="1.3" strokeDasharray="6 5" opacity="0.8" />
+          <path d="M136 96 L130 60 M136 96 L142 60 M136 96 L136 60" stroke="#F59E0B" strokeWidth="2" />
+          <rect x="124" y="52" width="24" height="8" rx="3" fill="#FCD34D" />
+          <path className="la-d" pathLength={1} d="M148 56 H258" stroke="#FF6B6F" strokeWidth="1.6" strokeDasharray="5 4" />
+          {[[60, 120], [260, 88]].map(([x, y]) => (
+            <g key={x}>
+              <rect x={x - 3} y={y - 62} width="6" height="62" fill="#f6f3ea" />
+              {[0, 1, 2, 3, 4, 5].map((k) => (
+                <rect key={k} x={x - 3} y={y - 60 + k * 10} width="6" height="4" fill={k % 2 ? "#111" : "#d32626"} />
+              ))}
+            </g>
+          ))}
+          <circle cx="258" cy="56" r="3.5" fill="#FF6B6F">
+            <animate attributeName="r" values="3;5;3" dur="1.6s" repeatCount="indefinite" />
+          </circle>
         </g>
       )}
       {kind === "generic" && <circle cx="160" cy="75" r="30" fill="none" stroke="#FF6B6F" strokeWidth="2" />}

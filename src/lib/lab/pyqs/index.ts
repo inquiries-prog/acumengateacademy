@@ -9,10 +9,12 @@ import { BODE_NYQUIST_PYQS } from "./bode-nyquist";
 import { ROOT_LOCUS_PYQS } from "./root-locus";
 import { HYDRAULIC_JUMP_PYQS } from "./hydraulic-jump";
 import { STEP_RESPONSE_PYQS } from "./step-response";
+import { LEVELLING_PYQS } from "./profile-levelling";
 
 /** Previous-year questions for each lab, by lab slug. */
 export const PYQS: Record<string, Pyq[]> = {
   "hydraulic-jump": HYDRAULIC_JUMP_PYQS,
+  "profile-levelling": LEVELLING_PYQS,
   "second-order-step-response": STEP_RESPONSE_PYQS,
   "root-locus": ROOT_LOCUS_PYQS,
   "bode-nyquist": BODE_NYQUIST_PYQS,

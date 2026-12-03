@@ -20,6 +20,7 @@ function Loading() {
 }
 
 const SIMULATORS: Record<string, React.ComponentType> = {
+  "profile-levelling": dynamic(() => import("./levelling/LevellingLab"), { ssr: false, loading: Loading }),
   "hydraulic-jump": dynamic(() => import("./hydraulic-jump/HydraulicJumpLab"), { ssr: false, loading: Loading }),
   "second-order-step-response": dynamic(() => import("./step-response/StepResponseLab"), { ssr: false, loading: Loading }),
   "root-locus": dynamic(() => import("./root-locus/RootLocusLab"), { ssr: false, loading: Loading }),

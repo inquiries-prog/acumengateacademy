@@ -68,6 +68,27 @@ export const LABS: LabDef[] = [
     ],
   },
   {
+    slug: "profile-levelling",
+    status: "live",
+    subject: "Surveying (Geomatics)",
+    branches: ["CE"],
+    title: "Profile Levelling & Level Book",
+    tagline: "Sight the staff, book the readings and reduce the levels - then see the cut and fill.",
+    intro:
+      "A road alignment with pegs every 20 m, a dumpy level and a staff. Tap a peg to sight it through the telescope, then reduce the level book by the height-of-instrument or rise-and-fall method with the GATE arithmetic checks live - including change points, an inverted staff under a culvert, a smudged field book and two official GATE field books. Finish with the longitudinal section and the earthwork.",
+    course: "gate-civil",
+    keywords: ["profile levelling", "level book", "height of instrument method", "rise and fall method", "inverted staff", "reduced level calculation"],
+    level: "beginner",
+    minutes: 15,
+    terms: ["levelling", "leveling", "surveying", "geomatics", "dumpy level", "back sight", "fore sight", "intermediate sight", "bs", "fs", "is", "hi", "rl", "reduced level", "benchmark", "change point", "collimation", "reciprocal levelling", "cut and fill", "earthwork", "longitudinal section", "l-section", "staff"],
+    explore: [
+      "Back, intermediate and fore sights, and what the HI is",
+      "Change points: how the level is carried from one setup to the next",
+      "HI vs rise & fall, and the arithmetic checks GATE expects",
+      "Inverted staff readings, missing readings, and cut & fill from the profile",
+    ],
+  },
+  {
     slug: "second-order-step-response",
     status: "live",
     subject: "Control Systems",
@@ -263,6 +284,12 @@ export const labDef = (slug: string) => LABS.find((l) => l.slug === slug);
  * topic: how the PYQ section names the topic ("GATE EE & EC questions on ...").
  */
 export const LAB_SEO: Record<string, { title: string; description: string; topic: string }> = {
+  "profile-levelling": {
+    title: "Profile Levelling Simulator: Level Book, HI & Rise and Fall (GATE CE)",
+    description:
+      "Free interactive levelling simulator: sight a dumpy level, book BS, IS and FS readings, reduce RLs by the HI or rise & fall method with the arithmetic checks, handle change points and inverted staff - with official GATE CE questions.",
+    topic: "levelling",
+  },
   "hydraulic-jump": {
     title: "Hydraulic Jump Simulator & Sequent Depth Calculator (GATE CE)",
     description:
@@ -334,6 +361,7 @@ export const LAB_SEO: Record<string, { title: string; description: string; topic
  */
 const SYLLABUS_LABS: { branch: string; match: RegExp; labs: string[] }[] = [
   { branch: "CE", match: /hydraulic|open.?channel/i, labs: ["hydraulic-jump"] },
+  { branch: "CE", match: /survey|geomatic/i, labs: ["profile-levelling"] },
   { branch: "EE", match: /control/i, labs: ["second-order-step-response", "root-locus", "bode-nyquist"] },
   { branch: "EE", match: /signal/i, labs: ["convolution", "fourier-series", "sampling-aliasing"] },
   { branch: "EE", match: /analog|electronic(?!.*measure)/i, labs: ["hardware-missions"] },
