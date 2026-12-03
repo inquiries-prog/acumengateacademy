@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PedagogyIcon } from "@/components/art/Icons";
 import BranchArt from "@/components/courses/BranchArt";
+import ConceptLabBand from "@/components/courses/ConceptLabBand";
 import CoursesExplorer from "@/components/courses/CoursesExplorer";
 import CoursesHeroActions from "@/components/courses/CoursesHeroActions";
 import { SyllabusDownloadGrid } from "@/components/courses/SyllabusDownload";
@@ -14,6 +15,7 @@ import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import {
   getBatchesForBranchCode,
+  getConceptLabs,
   getCourses,
   getFaqs,
   getPageSeo,
@@ -44,7 +46,19 @@ export async function generateMetadata(): Promise<Metadata> {
  * and the Results page.)
  */
 export default async function CoursesPage() {
-  const [courses, pedagogy, faqs] = await Promise.all([getCourses(), getPedagogyPoints(), getFaqs()]);
+  const [courses, pedagogy, faqs, labs] = await Promise.all([getCourses(), getPedagogyPoints(), getFaqs(), getConceptLabs()]);
+  // One lab per branch first (so every branch with labs is represented), beginner ones first.
+  const liveLabs = labs.filter((l) => l.status === "live");
+  const rank = { beginner: 0, intermediate: 1, advanced: 2 } as const;
+  const sortedLabs = [...liveLabs].sort((a, b) => rank[a.level] - rank[b.level]);
+  const seenBranches = new Set<string>();
+  const firstPerBranch = sortedLabs.filter((l) => {
+    const key = l.branches.join(",");
+    if (seenBranches.has(key)) return false;
+    seenBranches.add(key);
+    return true;
+  });
+  const featuredLabs = [...firstPerBranch, ...sortedLabs.filter((l) => !firstPerBranch.includes(l))];
 
   const gateCourses = courses.filter((c) => c.category === "gate");
   const govtCourses = courses.filter((c) => c.category !== "gate");
@@ -172,6 +186,15 @@ export default async function CoursesPage() {
               <GovtJobsBand courses={govtCourses} />
             </div>
           )}
+
+          {/* Concept Lab: a supporting "try a topic first", below the courses themselves. */}
+          <div className="mt-16">
+            <ConceptLabBand
+              labs={featuredLabs}
+              heading="Try a topic before you join a batch"
+              lede="Free interactive simulators for GATE EE, EC and CE topics, each with official previous-year questions. It's how we teach: make the idea visible first, then practise the questions until they're fast."
+            />
+          </div>
 
           {/* The official syllabus for every paper, straight from the source. */}
           <div id="syllabus-downloads" className="mt-16 scroll-mt-32 rounded-3xl border border-line bg-offwhite p-6 sm:p-8">

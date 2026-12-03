@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { LabListing } from "@/lib/content";
-import { LAB_BRANCHES, LAB_LEVELS, type LabLevel } from "@/lib/labs";
+import { LAB_BRANCHES, LAB_LEVELS, labKind, type LabLevel } from "@/lib/labs";
+import KindBadge from "./KindBadge";
 import Reveal from "@/components/ui/Reveal";
 import LabArt from "./LabArt";
 
@@ -326,6 +327,7 @@ export default function LabHub({ labs }: { labs: LabListing[] }) {
 function Meta({ lab }: { lab: LabListing }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
+      <KindBadge kind={labKind(lab.slug)} />
       <LevelBadge level={lab.level} />
       <span className="text-[11px] font-semibold text-white/50">⏱ {lab.minutes} min</span>
       {lab.gate_note && <span className="text-[11px] font-semibold text-amber-200/80">★ {lab.gate_note}</span>}

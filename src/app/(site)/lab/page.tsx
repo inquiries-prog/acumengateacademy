@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import DemoCtaBand from "@/components/courses/DemoCtaBand";
 import LabHeroVisual from "@/components/lab/LabHeroVisual";
+import KindBadge from "@/components/lab/KindBadge";
 import LabHub from "@/components/lab/LabHub";
 import WhatsAppLink from "@/components/site/WhatsAppLink";
 import Reveal from "@/components/ui/Reveal";
 import { getConceptLabs, getPageSeo, type LabListing as LabListingLike } from "@/lib/content";
-import { LAB_SEO } from "@/lib/labs";
+import { LAB_KINDS, LAB_SEO, labKind, type LabKind } from "@/lib/labs";
 import { PYQS } from "@/lib/lab/pyqs";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -44,10 +45,10 @@ const FAQ: { q: string; a: string }[] = [
 
 /** Groups for the always-visible list of every lab (what Google crawls from the hub). */
 function groupLabs(labs: LabListingLike[]) {
-  const system = (l: LabListingLike) => l.slug.includes("workbench") || l.slug === "hardware-missions";
   const groups = new Map<string, LabListingLike[]>();
   for (const l of labs.filter((x) => x.status === "live")) {
-    const key = system(l) ? "Connected systems (several subjects)" : l.subject;
+    const kind = labKind(l.slug);
+    const key = kind === "lab" ? l.subject : LAB_KINDS[kind].plural;
     groups.set(key, [...(groups.get(key) ?? []), l]);
   }
   return [...groups.entries()];
@@ -176,6 +177,70 @@ export default async function LabHubPage() {
               </div>
             </Reveal>
           ))}
+        </div>
+      </section>
+
+      {/* ------------------------------------------- what's what in here */}
+      <section aria-labelledby="lab-kinds" className="section">
+        <div className="container-site">
+          <div className="max-w-2xl">
+            <p className="eyebrow">
+              <span className="h-1.5 w-1.5 rounded-full bg-red" aria-hidden="true" />
+              New here?
+            </p>
+            <h2 id="lab-kinds" className="mt-5 font-display text-display-sm">Lab, mission or workbench?</h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-white/60">
+              The Concept Lab has three kinds of simulator. They all use the same GATE formulas you learn in class - they
+              differ in how much they cover at once.
+            </p>
+          </div>
+          <div className="mt-9 grid gap-4 lg:grid-cols-3">
+            {(Object.keys(LAB_KINDS) as LabKind[]).map((k, i) => {
+              const kind = LAB_KINDS[k];
+              const examples = labs.filter((l) => l.status === "live" && labKind(l.slug) === k);
+              return (
+                <Reveal key={k} delay={i * 90} className="h-full">
+                  <div className="flex h-full flex-col rounded-3xl bg-[var(--lab-surface)] p-6 ring-1 ring-white/10">
+                    <div className="flex items-center justify-between gap-3">
+                      <KindBadge kind={k} className="px-3 py-1 text-[11px]" />
+                      <span className="text-xs font-semibold text-white/45">⏱ {kind.time}</span>
+                    </div>
+                    <h3 className="mt-4 font-display text-xl font-bold">{kind.short}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-white/65">{kind.what}</p>
+                    <ul className="mt-4 space-y-1.5 text-sm text-white/80">
+                      {kind.gets.map((g) => (
+                        <li key={g} className="flex gap-2">
+                          <span className="text-red" aria-hidden="true">✓</span>
+                          {g}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-4 rounded-xl bg-white/[0.04] px-3.5 py-2.5 text-[13px] leading-snug text-white/60">
+                      <b className="text-white/85">Best for:</b> {kind.best}
+                    </p>
+                    {examples.length > 0 && (
+                      <p className="mt-auto pt-4 text-[13px] text-white/50">
+                        Try:{" "}
+                        {examples.slice(0, 3).map((l, j) => (
+                          <span key={l.slug}>
+                            {j > 0 && " · "}
+                            <Link href={`/lab/${l.slug}`} className="font-bold text-red hover:underline">
+                              {l.title.split(":")[0]}
+                            </Link>
+                          </span>
+                        ))}
+                      </p>
+                    )}
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+          <p className="mt-6 text-sm text-white/50">
+            <b className="text-white/75">Using it with your coaching:</b> open the topic lab after the class on that topic,
+            and the workbench exam when you revise. The labs show the idea; your mentor teaches you to solve GATE questions
+            on it fast.
+          </p>
         </div>
       </section>
 
@@ -345,3 +410,4 @@ export default async function LabHubPage() {
     </>
   );
 }
+

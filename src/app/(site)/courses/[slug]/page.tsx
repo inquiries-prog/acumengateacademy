@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import FaqAccordion from "@/components/about/FaqAccordion";
 import BatchList from "@/components/courses/BatchList";
 import BranchArt from "@/components/courses/BranchArt";
+import ConceptLabBand from "@/components/courses/ConceptLabBand";
 import CourseCard from "@/components/courses/CourseCard";
 import CourseHeroActions from "@/components/courses/CourseHeroActions";
 import CourseHeroCard from "@/components/courses/CourseHeroCard";
@@ -99,6 +100,13 @@ export default async function CoursePage({ params }: Params) {
   const branch = branches.find((b) => b.code === course.branch_code) ?? null;
   const branchOption = branch ? `${branch.name} (${branch.code})` : undefined;
   const isGate = course.category === "gate";
+  // Concept Lab simulators for this branch, beginner ones first.
+  const levelRank = { beginner: 0, intermediate: 1, advanced: 2 } as const;
+  const branchLabs = isGate
+    ? labs
+        .filter((l) => l.status === "live" && l.branches.includes(course.branch_code))
+        .sort((a, b) => levelRank[a.level] - levelRank[b.level])
+    : [];
   // Syllabus subjects that have a Concept Lab simulator (only live, visible labs).
   const liveLabs = new Map(labs.filter((l) => l.status === "live").map((l) => [l.slug, l]));
   const labLinks: Record<string, { slug: string; title: string }[]> = isGate
@@ -415,6 +423,15 @@ export default async function CoursePage({ params }: Params) {
             </Reveal>
             <SyllabusAccordion subjects={subjects} labLinks={labLinks} />
           </div>
+          {branchLabs.length > 0 && (
+            <div className="container-site mt-12">
+              <ConceptLabBand
+                labs={branchLabs}
+                heading={`See GATE ${course.branch_code} topics move - free`}
+                lede={`${branchLabs.length} interactive simulator${branchLabs.length === 1 ? "" : "s"} built on this syllabus. Try one to get the picture; in class, our mentors teach you how GATE asks it and how to solve it fast.`}
+              />
+            </div>
+          )}
         </section>
       )}
 

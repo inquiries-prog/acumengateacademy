@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import DemoCtaBand from "@/components/courses/DemoCtaBand";
+import KindBadge from "@/components/lab/KindBadge";
 import LabArt from "@/components/lab/LabArt";
 import { LevelBadge } from "@/components/lab/LabHub";
 import LabPyqs from "@/components/lab/LabPyqs";
@@ -18,7 +19,7 @@ import MissionsTheory from "@/components/lab/missions/MissionsTheory";
 import { EceWorkbenchTheory, EeWorkbenchTheory } from "@/components/lab/workbench/WorkbenchTheory";
 import Reveal from "@/components/ui/Reveal";
 import { getConceptLab, getConceptLabs, getCourses, getPageSeo } from "@/lib/content";
-import { LAB_SEO, LABS } from "@/lib/labs";
+import { LAB_KINDS, LAB_SEO, LABS, labKind } from "@/lib/labs";
 import { joinBranches, pyqSummary } from "@/lib/lab/pyq";
 import { PYQS } from "@/lib/lab/pyqs";
 
@@ -160,12 +161,19 @@ export default async function LabPage({ params }: Params) {
             </div>
             <h1 className="mt-5 text-display-lg">{lab.title}</h1>
             <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+              <KindBadge kind={labKind(lab.slug)} className="text-[11px]" />
               <LevelBadge level={lab.level} className="text-[11px]" />
               <span className="font-semibold text-white/55">⏱ About {lab.minutes} minutes</span>
               {lab.gate_note && <span className="font-semibold text-amber-200/85">★ {lab.gate_note}</span>}
             </div>
             <p className="mt-4 text-lg font-semibold leading-snug text-white/85">{lab.tagline}</p>
             {lab.intro && <p className="lede mt-3">{lab.intro}</p>}
+            <p className="mt-3 text-[13px] text-white/45">
+              <b className="text-white/65">{LAB_KINDS[labKind(lab.slug)].label}:</b> {LAB_KINDS[labKind(lab.slug)].short}{" "}
+              <Link href="/lab#lab-kinds" className="font-semibold text-white/60 underline underline-offset-2 hover:text-white">
+                What&apos;s the difference?
+              </Link>
+            </p>
             <div className="mt-5">
               <LabShare title={lab.title} path={`/lab/${lab.slug}`} />
             </div>

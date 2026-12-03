@@ -351,3 +351,48 @@ const SYLLABUS_LABS: { branch: string; match: RegExp; labs: string[] }[] = [
 export function labsForSyllabusSubject(branch: string, subject: string): string[] {
   return [...new Set(SYLLABUS_LABS.filter((r) => r.branch === branch && r.match.test(subject)).flatMap((r) => r.labs))];
 }
+
+/**
+ * The three kinds of thing in the Concept Lab, explained in plain words on the
+ * hub and on each lab page - students kept asking what a "workbench" is.
+ */
+export type LabKind = "lab" | "mission" | "workbench";
+
+export const LAB_KINDS: Record<
+  LabKind,
+  { label: string; plural: string; short: string; what: string; time: string; best: string; gets: string[] }
+> = {
+  lab: {
+    label: "Topic lab",
+    plural: "Topic labs",
+    short: "One GATE topic, made visible.",
+    what: "A single topic you can play with: move a slider and the graph, the poles or the water surface respond instantly, with the formula worked out using your numbers.",
+    time: "10-20 min",
+    best: "Right after the class on that topic, or when a concept won't click.",
+    gets: ["Live simulator with a guided tour", "Theory and common GATE traps", "Official GATE PYQs on that topic"],
+  },
+  mission: {
+    label: "Hardware mission",
+    plural: "Hardware missions",
+    short: "A real device that starts broken.",
+    what: "A real piece of hardware - a drone, an ECG monitor - with faults in its circuit. Use GATE formulas to repair each stage until every spec passes.",
+    time: "about 25 min",
+    best: "When you know the basics and want to see why they matter.",
+    gets: ["Several subjects in one device", "Stage-by-stage repair with formulas", "A mission report you can download"],
+  },
+  workbench: {
+    label: "Engineering workbench",
+    plural: "Engineering workbenches",
+    short: "A complete system covering eight GATE subjects.",
+    what: "A whole system - a radio receiver for EC, a motor drive for EE - built from eight stages, each one a GATE subject. Change one stage and watch the effect travel down the chain.",
+    time: "40 min or more",
+    best: "Revision: seeing how the subjects connect, then testing yourself.",
+    gets: ["Fault-finding call-outs", "Design challenges", "Timed GATE exam with the virtual calculator"],
+  },
+};
+
+export function labKind(slug: string): LabKind {
+  if (slug.includes("workbench")) return "workbench";
+  if (slug === "hardware-missions") return "mission";
+  return "lab";
+}
