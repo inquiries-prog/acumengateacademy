@@ -33,6 +33,7 @@ import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import {
   getBatchesForBranchCode,
+  getConceptLabs,
   getBranches,
   getCourse,
   getCourses,
@@ -43,6 +44,7 @@ import {
 } from "@/lib/content";
 import { DEMO_VIDEO_ID, DEMO_VIDEO_START } from "@/lib/defaults";
 import { GPSC_FAQS } from "@/lib/gpsc";
+import { labsForSyllabusSubject } from "@/lib/labs";
 import { govtExamContent } from "@/lib/govt-exam-content";
 import { govtExamFor } from "@/lib/govt-exams";
 import type { Faq } from "@/lib/types";
@@ -83,7 +85,7 @@ export default async function CoursePage({ params }: Params) {
   const course = await getCourse(slug);
   if (!course) notFound();
 
-  const [subjects, batches, branches, mentors, faqs, pedagogy, allCourses] = await Promise.all([
+  const [subjects, batches, branches, mentors, faqs, pedagogy, allCourses, labs] = await Promise.all([
     getCourseSubjects(course.id),
     getBatchesForBranchCode(course.branch_code),
     getBranches(),
@@ -91,11 +93,27 @@ export default async function CoursePage({ params }: Params) {
     getFaqs(),
     getPedagogyPoints(),
     getCourses(),
+    getConceptLabs(),
   ]);
 
   const branch = branches.find((b) => b.code === course.branch_code) ?? null;
   const branchOption = branch ? `${branch.name} (${branch.code})` : undefined;
   const isGate = course.category === "gate";
+  // Syllabus subjects that have a Concept Lab simulator (only live, visible labs).
+  const liveLabs = new Map(labs.filter((l) => l.status === "live").map((l) => [l.slug, l]));
+  const labLinks: Record<string, { slug: string; title: string }[]> = isGate
+    ? Object.fromEntries(
+        subjects
+          .map((sub) => [
+            sub.id,
+            labsForSyllabusSubject(course.branch_code, sub.subject)
+              .map((slug) => liveLabs.get(slug))
+              .filter((l): l is NonNullable<typeof l> => Boolean(l))
+              .map((l) => ({ slug: l.slug, title: l.title })),
+          ] as const)
+          .filter(([, list]) => list.length > 0),
+      )
+    : {};
   const exam = isGate ? null : govtExamFor(course);
   // GPSC has its own sections; SSC JE and RRB JE share the generic ones.
   const isGpsc = exam?.key === "gpsc";
@@ -395,7 +413,7 @@ export default async function CoursePage({ params }: Params) {
                 <SyllabusDownloadCard url={course.syllabus_pdf_url} paper={course.title} />
               )}
             </Reveal>
-            <SyllabusAccordion subjects={subjects} />
+            <SyllabusAccordion subjects={subjects} labLinks={labLinks} />
           </div>
         </section>
       )}

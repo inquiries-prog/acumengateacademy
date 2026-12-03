@@ -251,3 +251,103 @@ export const LAB_BRANCHES: { code: string; label: string }[] = [
 ];
 
 export const labDef = (slug: string) => LABS.find((l) => l.slug === slug);
+
+/**
+ * How each lab presents itself to Google and on shared links. Written for
+ * what students actually type ("root locus plotter online", "bode plot
+ * gain margin"), not our own name for the page - the on-page title stays
+ * the friendlier lab.title. A row in the admin's "Page titles for Google"
+ * (page_seo, path /lab/<slug>) overrides these.
+ *
+ * title: the "| Acumen Gate Academy" suffix is added by the site template.
+ * topic: how the PYQ section names the topic ("GATE EE & EC questions on ...").
+ */
+export const LAB_SEO: Record<string, { title: string; description: string; topic: string }> = {
+  "hydraulic-jump": {
+    title: "Hydraulic Jump Simulator & Sequent Depth Calculator (GATE CE)",
+    description:
+      "Free interactive hydraulic jump simulator: set discharge, Manning's n and bed slopes, and see critical and normal depth, GVF profiles (M1-S3), sequent depth and energy loss - with official GATE CE questions.",
+    topic: "open-channel flow and the hydraulic jump",
+  },
+  "second-order-step-response": {
+    title: "Second-Order Step Response Simulator: Damping, Overshoot (GATE)",
+    description:
+      "Change ζ and ωn and watch the step response, poles, peak overshoot, rise, peak and settling time update live. Free GATE EE/EC control systems tool with official previous-year questions.",
+    topic: "second-order systems",
+  },
+  "root-locus": {
+    title: "Root Locus Plotter Online: Interactive Tool with GATE PYQs",
+    description:
+      "Free online root locus plotter: place poles and zeros, drag the gain and see asymptotes, breakaway points and jω-axis crossings worked out step by step. With official GATE EE/EC questions.",
+    topic: "root locus",
+  },
+  "bode-nyquist": {
+    title: "Bode & Nyquist Plot Simulator: Gain and Phase Margin (GATE)",
+    description:
+      "Interactive Bode and Nyquist plots: build a transfer function, read gain and phase margin, crossover frequencies and stability as you change it. Free GATE EE/EC tool with official PYQs.",
+    topic: "Bode plots, Nyquist and stability margins",
+  },
+  convolution: {
+    title: "Graphical Convolution Visualizer: Flip, Shift, Multiply (GATE)",
+    description:
+      "See convolution happen: flip the impulse response, slide it across the input and watch the shaded overlap area build y(t) point by point. Free GATE EC/EE signals tool with official PYQs.",
+    topic: "convolution",
+  },
+  "fourier-series": {
+    title: "Fourier Series & Gibbs Phenomenon Visualizer (GATE EC/EE)",
+    description:
+      "Add harmonics one by one and watch square, triangle, sawtooth and rectified waves form, with the line spectrum and the Gibbs overshoot that never goes away. Free interactive GATE signals tool with official PYQs.",
+    topic: "Fourier series",
+  },
+  "sampling-aliasing": {
+    title: "Sampling & Aliasing Simulator: Nyquist Rate Explained (GATE)",
+    description:
+      "Change the signal and sampling frequency and watch aliasing appear in time and in the spectrum. Nyquist rate, folding and reconstruction made visible - free GATE EC/EE tool with official PYQs.",
+    topic: "sampling and aliasing",
+  },
+  "hardware-missions": {
+    title: "Drone & ECG Circuit Simulator: Filters, ADC, PD Control (GATE)",
+    description:
+      "Repair two real signal chains - a drone's pitch loop and an ECG front-end - with GATE formulas: diode clippers, RLC filters, aliasing, PD control and notch filters. Free and interactive.",
+    topic: "analog front-ends, filters and control",
+  },
+  "ece-workbench": {
+    title: "GATE EC Practice Simulator: Radio Receiver + PYQ Mock Exam",
+    description:
+      "One radio receiver, eight GATE EC subjects: MOSFETs, amplifiers, ADCs, sampling, BER, Smith chart and PLLs, all connected. Find faults, hit design targets and take a timed exam of official GATE EC questions.",
+    topic: "GATE EC subjects",
+  },
+  "ee-workbench": {
+    title: "GATE EE Practice Simulator: Motor Drive + PYQ Mock Exam",
+    description:
+      "One drive system, eight GATE EE subjects: magnetics, transformers, stability, power electronics, induction motors, measurement and control, all connected. Fault-finding, design targets and a timed exam of official GATE EE questions.",
+    topic: "GATE EE subjects",
+  },
+};
+
+/**
+ * Which labs belong under which syllabus subject on a course page, so the
+ * syllabus links straight to "try it in the Concept Lab". Matched on the
+ * course's branch code and the subject's name (admin-editable, so a pattern,
+ * not an exact string). Only real fits: the hydraulic jump is GATE CE
+ * hydraulics, not ME fluid mechanics.
+ */
+const SYLLABUS_LABS: { branch: string; match: RegExp; labs: string[] }[] = [
+  { branch: "CE", match: /hydraulic|open.?channel/i, labs: ["hydraulic-jump"] },
+  { branch: "EE", match: /control/i, labs: ["second-order-step-response", "root-locus", "bode-nyquist"] },
+  { branch: "EE", match: /signal/i, labs: ["convolution", "fourier-series", "sampling-aliasing"] },
+  { branch: "EE", match: /analog|electronic(?!.*measure)/i, labs: ["hardware-missions"] },
+  {
+    branch: "EE",
+    match: /machine|power system|power electronic|measure|electromagnetic|circuit/i,
+    labs: ["ee-workbench"],
+  },
+  { branch: "EC", match: /control/i, labs: ["second-order-step-response", "root-locus", "bode-nyquist"] },
+  { branch: "EC", match: /signal/i, labs: ["convolution", "fourier-series", "sampling-aliasing"] },
+  { branch: "EC", match: /analog/i, labs: ["hardware-missions", "ece-workbench"] },
+  { branch: "EC", match: /device|digital|communication|electromagnetic/i, labs: ["ece-workbench"] },
+];
+
+export function labsForSyllabusSubject(branch: string, subject: string): string[] {
+  return [...new Set(SYLLABUS_LABS.filter((r) => r.branch === branch && r.match.test(subject)).flatMap((r) => r.labs))];
+}

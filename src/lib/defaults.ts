@@ -1112,9 +1112,9 @@ export const pageSeo: PageSeo[] = [
   },
   {
     path: "/lab",
-    meta_title: "GATE Concept Lab: Free Interactive Simulators | Acumen Gate Academy",
+    meta_title: "Free GATE Simulators & PYQs: Concept Lab | Acumen Gate Academy",
     meta_description:
-      "Free interactive simulators for GATE topics - hydraulic jump, control systems, signals and more. Change the inputs, watch the theory work, and see the formulas with your numbers.",
+      "Free interactive GATE simulators: root locus, Bode & Nyquist, step response, convolution, Fourier series, sampling, hydraulic jump and full EE/EC workbenches - each with official GATE previous-year questions.",
   },
   {
     path: "/results",

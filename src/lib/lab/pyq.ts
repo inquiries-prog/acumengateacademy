@@ -46,3 +46,26 @@ export function answerText(p: Pyq): string {
   const { min, max, unit } = p.answer;
   return `${min === max ? min : `${min} to ${max}`}${unit ? ` ${unit}` : ""}`;
 }
+
+/** The paper a question came from: "GATE 2024 · EC · Q.12" -> "EC". */
+export function pyqBranch(p: Pyq): string {
+  return p.source.split("·")[1]?.trim().split(/\s+/)[0] ?? "";
+}
+
+/**
+ * What a set of questions covers - branches in paper order and the year
+ * span - for headings like "GATE EE & EC questions, 2022-2026".
+ */
+export function pyqSummary(items: Pyq[]): { branches: string[]; from: number; to: number; count: number } {
+  const order = ["EE", "EC", "CE", "ME", "IN", "CS"];
+  const branches = [...new Set(items.map(pyqBranch).filter(Boolean))].sort(
+    (a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99,
+  );
+  const years = items.map((p) => p.year);
+  return { branches, from: Math.min(...years), to: Math.max(...years), count: items.length };
+}
+
+/** "EE & EC", "EE, EC & CE". */
+export function joinBranches(b: string[]): string {
+  return b.length <= 1 ? b.join("") : `${b.slice(0, -1).join(", ")} & ${b[b.length - 1]}`;
+}

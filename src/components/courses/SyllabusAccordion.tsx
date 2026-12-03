@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { CourseSubject } from "@/lib/types";
 import { toLines } from "@/lib/utils";
@@ -20,7 +21,14 @@ function weight(text: string): number {
  * syllabus is crawlable - the closed rows are hidden with `hidden`, not left
  * unrendered.
  */
-export default function SyllabusAccordion({ subjects }: { subjects: CourseSubject[] }) {
+export default function SyllabusAccordion({
+  subjects,
+  labLinks = {},
+}: {
+  subjects: CourseSubject[];
+  /** Concept Lab simulators for a subject, by subject id - "try it" links under its topics. */
+  labLinks?: Record<string, { slug: string; title: string }[]>;
+}) {
   const [open, setOpen] = useState<Set<string>>(() => new Set(subjects[2] ? [subjects[2].id] : []));
   const { ref, inView } = useInView<HTMLDivElement>();
   const maxWeight = Math.max(1, ...subjects.map((s) => weight(s.weightage)));
@@ -83,6 +91,11 @@ export default function SyllabusAccordion({ subjects }: { subjects: CourseSubjec
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-bold leading-snug text-charcoal sm:text-base">
                       {subject.subject}
+                      {labLinks[subject.id]?.length ? (
+                        <span className="ml-2 inline-block translate-y-[-1px] rounded-full bg-charcoal px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-white">
+                          ⚗ Lab
+                        </span>
+                      ) : null}
                     </span>
                     <span className="mt-1.5 flex items-center gap-3">
                       {w > 0 && (
@@ -123,6 +136,20 @@ export default function SyllabusAccordion({ subjects }: { subjects: CourseSubjec
                     </li>
                   ))}
                 </ul>
+                {labLinks[subject.id]?.length ? (
+                  <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-charcoal px-3.5 py-3">
+                    <span className="mr-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white/55">Try it in the Concept Lab</span>
+                    {labLinks[subject.id].map((l) => (
+                      <Link
+                        key={l.slug}
+                        href={`/lab/${l.slug}`}
+                        className="rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-bold text-white ring-1 ring-white/15 transition-colors hover:bg-red"
+                      >
+                        {l.title} →
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             </li>
           );

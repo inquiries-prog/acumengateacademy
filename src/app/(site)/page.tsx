@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Carousel from "@/components/home/Carousel";
+import ConceptLabSection from "@/components/home/ConceptLabSection";
 import CoursesSection from "@/components/home/CoursesSection";
 import Hero from "@/components/home/Hero";
 import StatBand from "@/components/home/StatBand";
@@ -9,6 +10,7 @@ import WhyChooseSection from "@/components/home/WhyChooseSection";
 import FinalCta from "@/components/site/FinalCta";
 import {
   getCarouselImages,
+  getConceptLabs,
   getCourseCards,
   getMentors,
   getPageSeo,
@@ -44,13 +46,14 @@ export async function generateMetadata(): Promise<Metadata> {
  * and lives on the About page instead (SRS 7.2.4).
  */
 export default async function HomePage() {
-  const [settings, carousel, courses, whyChoose, testimonials, mentors] = await Promise.all([
+  const [settings, carousel, courses, whyChoose, testimonials, mentors, labs] = await Promise.all([
     getSiteSettings(),
     getCarouselImages(),
     getCourseCards(),
     getWhyChooseCards(),
     getTestimonials("home"),
     getMentors(),
+    getConceptLabs(),
   ]);
 
   return (
@@ -67,6 +70,9 @@ export default async function HomePage() {
       <WhyChooseSection cards={whyChoose} />
 
       <TestimonialsSection testimonials={testimonials} />
+
+      {/* Concept Lab teaser (client, Dec 2026) - added between the finalised SRS sections, none moved. */}
+      <ConceptLabSection labs={labs} />
 
       <MentorsSection mentors={mentors} />
 

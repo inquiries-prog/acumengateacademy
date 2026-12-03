@@ -6,6 +6,7 @@ import LabArt from "@/components/lab/LabArt";
 import { LevelBadge } from "@/components/lab/LabHub";
 import LabPyqs from "@/components/lab/LabPyqs";
 import LabRunner from "@/components/lab/LabRunner";
+import LabShare from "@/components/lab/LabShare";
 import HydraulicJumpTheory from "@/components/lab/hydraulic-jump/HydraulicJumpTheory";
 import StepResponseTheory from "@/components/lab/step-response/StepResponseTheory";
 import RootLocusTheory from "@/components/lab/root-locus/RootLocusTheory";
@@ -16,9 +17,12 @@ import SamplingAliasingTheory from "@/components/lab/sampling-aliasing/SamplingA
 import MissionsTheory from "@/components/lab/missions/MissionsTheory";
 import { EceWorkbenchTheory, EeWorkbenchTheory } from "@/components/lab/workbench/WorkbenchTheory";
 import Reveal from "@/components/ui/Reveal";
-import { getConceptLab, getConceptLabs, getCourses } from "@/lib/content";
-import { LABS } from "@/lib/labs";
+import { getConceptLab, getConceptLabs, getCourses, getPageSeo } from "@/lib/content";
+import { LAB_SEO, LABS } from "@/lib/labs";
+import { joinBranches, pyqSummary } from "@/lib/lab/pyq";
 import { PYQS } from "@/lib/lab/pyqs";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 /** Content comes from the database; see the note on the homepage. */
 export const revalidate = 300;
@@ -31,13 +35,26 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const lab = await getConceptLab(slug);
+  const [lab, override] = await Promise.all([getConceptLab(slug), getPageSeo(`/lab/${slug}`)]);
   if (!lab) return {};
+  // Admin's "Page titles for Google" first, then the search-led copy in labs.ts.
+  const seo = LAB_SEO[lab.slug];
+  const title = override?.meta_title || seo?.title || `${lab.title}: Free Interactive GATE Simulator`;
+  const description = override?.meta_description || seo?.description || `${lab.tagline} ${lab.intro}`.slice(0, 300);
   return {
-    title: `${lab.title}: Free Interactive GATE Simulator`,
-    description: `${lab.tagline} ${lab.intro}`.slice(0, 300),
-    keywords: lab.keywords,
+    // An admin title is written in full (with the brand); ours gets the site's "| Acumen Gate Academy".
+    title: override?.meta_title ? { absolute: override.meta_title } : title,
+    description,
+    keywords: [...lab.keywords, ...lab.terms.slice(0, 8)],
     alternates: { canonical: `/lab/${lab.slug}` },
+    openGraph: {
+      type: "website",
+      url: `/lab/${lab.slug}`,
+      title: `${lab.title} - free GATE simulator`,
+      description,
+      siteName: "Acumen Gate Academy",
+    },
+    twitter: { card: "summary_large_image", title: `${lab.title} - free GATE simulator`, description },
   };
 }
 
@@ -66,20 +83,57 @@ export default async function LabPage({ params }: Params) {
 
   const [all, courses] = await Promise.all([getConceptLabs(), getCourses()]);
   const course = courses.find((c) => c.slug === lab.course);
-  const others = all.filter((l) => l.slug !== lab.slug).slice(0, 3);
+  // Related labs first (same subject, then same branch) - stronger internal links than "the first three".
+  const related = (l: (typeof all)[number]) =>
+    (l.subject === lab.subject ? 2 : 0) + (l.branches.some((b) => lab.branches.includes(b)) ? 1 : 0) + (l.status === "live" ? 1 : 0);
+  const others = all
+    .filter((l) => l.slug !== lab.slug)
+    .map((l, i) => ({ l, i }))
+    .sort((x, y) => related(y.l) - related(x.l) || x.i - y.i)
+    .map(({ l }) => l)
+    .slice(0, 3);
 
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "LearningResource",
-    name: lab.title,
-    description: lab.tagline,
-    learningResourceType: "Simulation",
-    educationalLevel: "Undergraduate engineering (GATE preparation)",
-    teaches: lab.subject,
-    isAccessibleForFree: true,
-    inLanguage: "en",
-    provider: { "@type": "EducationalOrganization", name: "Acumen Gate Academy" },
-  };
+  const url = `${siteUrl}/lab/${lab.slug}`;
+  const pyqs = PYQS[lab.slug] ?? [];
+  const pyq = pyqs.length ? pyqSummary(pyqs) : null;
+  const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "LearningResource",
+      "@id": `${url}#lab`,
+      url,
+      name: lab.title,
+      headline: LAB_SEO[lab.slug]?.title ?? lab.title,
+      description: `${lab.tagline} ${lab.intro}`,
+      learningResourceType: ["Simulation", "Interactive resource", ...(pyq ? ["Practice problems"] : [])],
+      interactivityType: "active",
+      educationalLevel: lab.level[0].toUpperCase() + lab.level.slice(1),
+      audience: { "@type": "EducationalAudience", educationalRole: "student", audienceType: "GATE aspirants" },
+      timeRequired: `PT${lab.minutes}M`,
+      teaches: lab.explore?.length ? lab.explore : [lab.subject],
+      about: lab.subject,
+      keywords: [...lab.keywords, ...lab.terms].join(", "),
+      educationalAlignment: lab.branches.map((b) => ({
+        "@type": "AlignmentObject",
+        alignmentType: "educationalSubject",
+        educationalFramework: "GATE",
+        targetName: `GATE ${b}`,
+      })),
+      isAccessibleForFree: true,
+      inLanguage: "en",
+      provider: { "@type": "EducationalOrganization", name: "Acumen Gate Academy", url: siteUrl },
+      ...(pyq ? { comment: `Includes ${pyq.count} official GATE ${joinBranches(pyq.branches)} questions (${pyq.from}-${pyq.to}) with answers.` } : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Concept Lab", item: `${siteUrl}/lab` },
+        { "@type": "ListItem", position: 3, name: lab.title, item: url },
+      ],
+    },
+  ];
 
   return (
     <>
@@ -112,6 +166,9 @@ export default async function LabPage({ params }: Params) {
             </div>
             <p className="mt-4 text-lg font-semibold leading-snug text-white/85">{lab.tagline}</p>
             {lab.intro && <p className="lede mt-3">{lab.intro}</p>}
+            <div className="mt-5">
+              <LabShare title={lab.title} path={`/lab/${lab.slug}`} />
+            </div>
           </Reveal>
         </div>
       </section>
@@ -125,7 +182,7 @@ export default async function LabPage({ params }: Params) {
         </div>
       </section>
 
-      <LabPyqs lab={lab.slug} items={PYQS[lab.slug] ?? []} />
+      <LabPyqs lab={lab.slug} items={pyqs} topic={LAB_SEO[lab.slug]?.topic} />
 
       {THEORY[lab.slug] && (
         <section className="section border-t border-white/[0.07]">

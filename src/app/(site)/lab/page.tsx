@@ -5,7 +5,53 @@ import LabHeroVisual from "@/components/lab/LabHeroVisual";
 import LabHub from "@/components/lab/LabHub";
 import WhatsAppLink from "@/components/site/WhatsAppLink";
 import Reveal from "@/components/ui/Reveal";
-import { getConceptLabs, getPageSeo } from "@/lib/content";
+import { getConceptLabs, getPageSeo, type LabListing as LabListingLike } from "@/lib/content";
+import { LAB_SEO } from "@/lib/labs";
+import { PYQS } from "@/lib/lab/pyqs";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
+/**
+ * Questions students (and Google) ask about the Concept Lab. Shown on the hub
+ * and sent as FAQPage data, so the wording must stay true to how the lab works.
+ */
+const FAQ: { q: string; a: string }[] = [
+  {
+    q: "What is the Acumen Concept Lab?",
+    a: "A set of free, interactive simulators for GATE topics that are hard to picture from a textbook - root locus, Bode and Nyquist plots, convolution, sampling, the hydraulic jump and more. You change the inputs and watch the result respond, with every formula worked out using your numbers. Each lab also has the theory, common GATE traps and official previous-year questions on that topic.",
+  },
+  {
+    q: "Is it free? Do I need to sign up?",
+    a: "Yes, it's free and there's no sign-up to use the simulators, the theory and the previous-year questions - including the official answer and the first step of each solution. A few extras (the full step-by-step solutions, the GATE exam mode, the fault lab and the downloadable lab report) unlock when you enter your name and phone number. There is no payment.",
+  },
+  {
+    q: "Which GATE papers does it cover?",
+    a: "Right now Electrical (EE), Electronics & Communication (EC) and Civil (CE): control systems, signals and systems, electronics, machines, power systems and open-channel flow. More topics are being added - you can suggest one on WhatsApp.",
+  },
+  {
+    q: "Are the previous-year questions real GATE questions?",
+    a: "Yes. They are taken from the official GATE 2022-2026 question papers and answer keys published by the organising IIT, and every answer has been re-solved and checked against the official key. Randomised questions in the workbench exam mode are clearly labelled \"Practice\" so they're never confused with real papers.",
+  },
+  {
+    q: "Where should I start?",
+    a: "Pick your level when you open the Concept Lab. If you're new to a subject, start with a Beginner lab such as Second-Order Step Response or Sampling & Aliasing; if you're revising, the Engineering Workbenches join eight GATE subjects into one system and end with a timed exam.",
+  },
+  {
+    q: "Does it work on a phone?",
+    a: "Yes - every lab works by touch and re-lays itself out for a phone screen. A laptop with a mouse or trackpad gives you the most room for the plots.",
+  },
+];
+
+/** Groups for the always-visible list of every lab (what Google crawls from the hub). */
+function groupLabs(labs: LabListingLike[]) {
+  const system = (l: LabListingLike) => l.slug.includes("workbench") || l.slug === "hardware-missions";
+  const groups = new Map<string, LabListingLike[]>();
+  for (const l of labs.filter((x) => x.status === "live")) {
+    const key = system(l) ? "Connected systems (several subjects)" : l.subject;
+    groups.set(key, [...(groups.get(key) ?? []), l]);
+  }
+  return [...groups.entries()];
+}
 
 /** Content comes from the database; see the note on the homepage. */
 export const revalidate = 300;
@@ -16,6 +62,14 @@ export async function generateMetadata(): Promise<Metadata> {
     title: seo?.meta_title ? { absolute: seo.meta_title } : "Concept Lab",
     description: seo?.meta_description,
     alternates: { canonical: "/lab" },
+    openGraph: {
+      type: "website",
+      url: "/lab",
+      title: "Acumen Concept Lab - free interactive GATE simulators",
+      description: seo?.meta_description,
+      siteName: "Acumen Gate Academy",
+    },
+    twitter: { card: "summary_large_image", title: "Acumen Concept Lab - free interactive GATE simulators", description: seo?.meta_description },
   };
 }
 
@@ -132,6 +186,35 @@ export default async function LabHubPage() {
         </div>
       </section>
 
+      {/* ------------------------------------------ every lab, by subject */}
+      {/* Always in the HTML: the interactive hub above shows one level at a
+          time, so this is how Google (and anyone scanning) reaches every lab. */}
+      <section aria-labelledby="all-labs" className="pb-16 md:pb-20">
+        <div className="container-site">
+          <h2 id="all-labs" className="font-display text-display-sm">Every lab, by subject</h2>
+          <div className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+            {groupLabs(labs).map(([subject, list]) => (
+              <div key={subject}>
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-red">{subject}</h3>
+                <ul className="mt-3 space-y-3">
+                  {list.map((l) => (
+                    <li key={l.slug}>
+                      <Link href={`/lab/${l.slug}`} className="group block">
+                        <span className="font-display text-[15px] font-bold text-white group-hover:text-red">{l.title}</span>
+                        <span className="mt-0.5 block text-[13px] leading-snug text-white/50">
+                          GATE {l.branches.join(", ")} · {l.level[0].toUpperCase() + l.level.slice(1)} · {l.minutes} min
+                          {PYQS[l.slug]?.length ? ` · ${PYQS[l.slug].length} PYQs` : ""}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ------------------------------------------------- workbench teaser */}
       <section className="pb-16 md:pb-24">
         <div className="container-site">
@@ -191,7 +274,74 @@ export default async function LabHubPage() {
         </div>
       </section>
 
+      {/* ------------------------------------------------------------- FAQ */}
+      <section aria-labelledby="lab-faq" className="section">
+        <div className="container-site grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          <div>
+            <p className="eyebrow">
+              <span className="h-1.5 w-1.5 rounded-full bg-red" aria-hidden="true" />
+              Questions
+            </p>
+            <h2 id="lab-faq" className="mt-5 font-display text-display-sm">About the Concept Lab</h2>
+          </div>
+          <div className="space-y-2.5">
+            {FAQ.map((f) => (
+              <details key={f.q} className="group rounded-2xl bg-white/[0.04] ring-1 ring-white/10 open:bg-white/[0.06]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-display text-[15px] font-bold text-white [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <span aria-hidden="true" className="text-xl text-red transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="px-5 pb-5 text-[14.5px] leading-relaxed text-white/65">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <DemoCtaBand source="Concept Lab hub" heading="Like learning this way? Try a live class, free." />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            {
+              "@context": "https://schema.org",
+              "@type": "CollectionPage",
+              "@id": `${siteUrl}/lab#page`,
+              url: `${siteUrl}/lab`,
+              name: "Acumen Concept Lab",
+              description: "Free interactive GATE simulators with official previous-year questions.",
+              isAccessibleForFree: true,
+              inLanguage: "en",
+              publisher: { "@type": "EducationalOrganization", name: "Acumen Gate Academy", url: siteUrl },
+              mainEntity: {
+                "@type": "ItemList",
+                itemListElement: labs
+                  .filter((l) => l.status === "live")
+                  .map((l, i) => ({
+                    "@type": "ListItem",
+                    position: i + 1,
+                    url: `${siteUrl}/lab/${l.slug}`,
+                    name: LAB_SEO[l.slug]?.title ?? l.title,
+                  })),
+              },
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+                { "@type": "ListItem", position: 2, name: "Concept Lab", item: `${siteUrl}/lab` },
+              ],
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+            },
+          ]),
+        }}
+      />
     </>
   );
 }
