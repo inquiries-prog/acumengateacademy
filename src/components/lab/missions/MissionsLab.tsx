@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { secondOrderStep } from "@/lib/lab/control";
 import {
   DRONE,
@@ -129,7 +130,7 @@ export default function MissionsLab() {
       {mission === "drone" ? <DroneStages v={drone} set={(p) => setDrone((d) => ({ ...d, ...p }))} /> : <EcgStages v={ecg} set={(p) => setEcg((d) => ({ ...d, ...p }))} />}
 
       {unlock.modal}
-      {report && unlock.unlocked && <Report mission={mission} drone={drone} ecg={ecg} specs={specs} secs={secs} onClose={() => setReport(false)} />}
+      {report && unlock.unlocked && createPortal(<Report mission={mission} drone={drone} ecg={ecg} specs={specs} secs={secs} onClose={() => setReport(false)} />, document.body)}
     </div>
   );
 }
@@ -490,7 +491,7 @@ function Report({
           ["Moving-average taps", `${ecg.M}`],
         ];
   return (
-    <div className="fixed inset-0 z-[90] grid place-items-center overflow-y-auto bg-black/70 p-4 print:static print:block print:bg-white print:p-0" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-[140] grid place-items-center overflow-y-auto bg-black/70 p-4 print:static print:block print:bg-white print:p-0" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"

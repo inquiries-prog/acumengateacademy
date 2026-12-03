@@ -56,7 +56,7 @@ export function niceStep(span: number, target = 6) {
 const fmtTick = (v: number) => {
   if (Math.abs(v) < 1e-9) return "0";
   const a = Math.abs(v);
-  if (a >= 1000 || a < 0.01) return v.toExponential(0).replace("e+", "e");
+  if (a >= 1e5 || a < 0.01) return v.toExponential(0).replace("e+", "e");
   return String(Number(v.toPrecision(3)));
 };
 

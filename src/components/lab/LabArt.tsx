@@ -20,6 +20,8 @@ export default function LabArt({ slug, subject }: { slug: string; subject: strin
     "fourier-series": "fourier",
     "sampling-aliasing": "sampling",
     "hardware-missions": "missions",
+    "ece-workbench": "missions",
+    "ee-workbench": "missions",
   };
   const kind = bySlug[slug] ?? (/control/i.test(subject) ? "control" : /signal/i.test(subject) ? "signal" : "generic");
   return (

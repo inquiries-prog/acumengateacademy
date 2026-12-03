@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import DemoCtaBand from "@/components/courses/DemoCtaBand";
 import LabHeroVisual from "@/components/lab/LabHeroVisual";
@@ -139,18 +140,24 @@ export default async function LabHubPage() {
               <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-red/20 blur-3xl" />
               <div className="relative grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-300">Also in the works</p>
-                  <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
-                    The Engineering Workbench
-                  </h2>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-300">New · Engineering Workbench</p>
+                  <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">One complete system. Eight GATE subjects.</h2>
                   <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/65">
-                    A complete ECE and EE system - eight stages from device physics to control - that you can tune,
-                    break and repair. Find the faulty stage, solve real GATE design problems against the clock, and get
-                    a lab report of everything you did.
+                    A full ECE receiver and a full EE drive - eight stages each, from device physics to control - that you
+                    can tune, break and repair. Find the faulty stage, hit design targets, then sit a timed exam of official
+                    GATE questions with the GATE calculator.
                   </p>
+                  <div className="mt-5 flex flex-wrap gap-2.5">
+                    <Link href="/lab/ece-workbench" className="btn-primary btn-sm">
+                      ECE: Radio receiver →
+                    </Link>
+                    <Link href="/lab/ee-workbench" className="inline-flex items-center rounded-full bg-white px-4 py-2 text-sm font-bold text-charcoal transition-transform hover:-translate-y-0.5">
+                      EE: Variable-speed drive →
+                    </Link>
+                  </div>
                 </div>
                 <ul className="grid grid-cols-2 gap-2.5">
-                  {["Fault-finding missions", "GATE exam mode", "Past-paper problems", "Your lab report"].map((t) => (
+                  {["Fault Lab call-outs", "Timed GATE exam mode", "Official PYQs per stage", "Your lab report"].map((t) => (
                     <li key={t} className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white/85">
                       {t}
                     </li>

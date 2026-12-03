@@ -28,6 +28,8 @@ const SIMULATORS: Record<string, React.ComponentType> = {
   "fourier-series": dynamic(() => import("./fourier-series/FourierSeriesLab"), { ssr: false, loading: Loading }),
   "sampling-aliasing": dynamic(() => import("./sampling-aliasing/SamplingAliasingLab"), { ssr: false, loading: Loading }),
   "hardware-missions": dynamic(() => import("./missions/MissionsLab"), { ssr: false, loading: Loading }),
+  "ece-workbench": dynamic(() => import("./workbench/EceWorkbench"), { ssr: false, loading: Loading }),
+  "ee-workbench": dynamic(() => import("./workbench/EeWorkbench"), { ssr: false, loading: Loading }),
 };
 
 export default function LabRunner({ slug }: { slug: string }) {

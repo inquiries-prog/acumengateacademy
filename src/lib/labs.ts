@@ -193,6 +193,56 @@ LABS.push({
   terms: ["drone", "ecg", "clipper", "clamper", "rlc", "notch", "aliasing", "pd controller", "moving average", "fir", "adc", "mission", "workbench"],
 });
 
+/**
+ * Phase 3: Engineering Workbenches. One connected system per branch, eight
+ * stages, each a GATE subject - a real quantity flows between stages only
+ * where the physics connects them.
+ */
+LABS.push(
+  {
+    slug: "ece-workbench",
+    status: "live",
+    subject: "ECE system workbench",
+    branches: ["EC"],
+    title: "ECE Workbench: Build a Radio Receiver",
+    tagline: "Eight GATE EC subjects, one receiver. Break a stage and watch the fault travel.",
+    intro:
+      "A complete digital radio receiver in eight stages - transistor, amplifier, IF tank, ADC, sampling, modulation, antenna match and carrier PLL. Each stage is a GATE EC subject with its formulas live on screen, and each one feeds the next. Hunt hidden faults, hit design targets, then sit a timed exam of official GATE EC questions with the GATE calculator.",
+    course: "gate-electronics",
+    keywords: ["gate ec simulator", "gate ece practice", "radio receiver simulation", "gate ec pyq", "virtual calculator gate"],
+    explore: [
+      "MOSFET threshold, gm and the common-source amplifier's Q-point",
+      "Resonant tanks, ADC SQNR and setup/hold timing",
+      "Nyquist sampling, raised-cosine bandwidth, BER and Shannon capacity",
+      "Stub matching on the Smith chart and a type-2 PLL's phase margin",
+    ],
+    level: "advanced",
+    minutes: 40,
+    terms: ["workbench", "receiver", "mosfet", "amplifier", "rlc", "adc", "sqnr", "setup time", "sampling", "raised cosine", "ber", "qpsk", "qam", "shannon", "vswr", "stub", "smith chart", "pll", "exam", "calculator", "fault"],
+  },
+  {
+    slug: "ee-workbench",
+    status: "live",
+    subject: "EE system workbench",
+    branches: ["EE"],
+    title: "EE Workbench: Run a Variable-Speed Drive",
+    tagline: "From the grid transformer to the motor's speed loop - eight GATE EE subjects in one system.",
+    intro:
+      "A complete drive system in eight stages: a gapped-core inductor, the distribution transformer, a generator's transient stability, an unbalanced 3-phase load, a rectifier-boost-inverter chain, an induction motor, two-wattmeter metering and a PI speed loop. Each stage is a GATE EE subject and real quantities flow between them. Diagnose faults, meet design targets, then take a timed exam of official GATE EE questions.",
+    course: "gate-electrical",
+    keywords: ["gate ee simulator", "gate electrical practice", "induction motor simulator", "gate ee pyq", "virtual calculator gate"],
+    explore: [
+      "Reluctance, air gaps and saturation in a real inductor",
+      "Transformer regulation and the equal-area criterion",
+      "Neutral shift, controlled rectifiers, boost CCM/DCM and SPWM",
+      "Torque-slip curves, the two-wattmeter method and a PI speed loop",
+    ],
+    level: "advanced",
+    minutes: 40,
+    terms: ["workbench", "drive", "inductor", "reluctance", "transformer", "regulation", "equal area", "stability", "unbalanced", "neutral shift", "rectifier", "boost", "inverter", "spwm", "induction motor", "slip", "wattmeter", "ct", "pi controller", "exam", "calculator", "fault"],
+  },
+);
+
 export const LAB_BRANCHES: { code: string; label: string }[] = [
   { code: "CE", label: "Civil" },
   { code: "EE", label: "Electrical" },
