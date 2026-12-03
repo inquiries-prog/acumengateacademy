@@ -8,7 +8,7 @@ Or ask Claude to add it to the database for you at launch.
 | Title | Introducing the Acumen Concept Lab: free interactive GATE simulators |
 | Slug | acumen-concept-lab-free-gate-simulators |
 | Category | acumen |
-| Excerpt | See the GATE theory work. Free simulators for control systems, signals, machines and open-channel flow - each with official GATE previous-year questions and answers. |
+| Excerpt | See the GATE theory work. Free simulators for control systems, signals, machines, open-channel flow and surveying - each with official GATE previous-year questions and answers. |
 | Featured | Yes (for the launch week) |
 | Syllabus links | No |
 | Cover image | Leave blank (the post gets its category's cover art), or upload a screenshot of a lab |
@@ -24,6 +24,7 @@ Or ask Claude to add it to the database for you at launch.
 <li><strong>Control systems</strong> - <a href="/lab/second-order-step-response">Second-Order Step Response</a>, <a href="/lab/root-locus">Root Locus Explorer</a> and <a href="/lab/bode-nyquist">Bode &amp; Nyquist Plots</a></li>
 <li><strong>Signals and systems</strong> - <a href="/lab/convolution">Graphical Convolution</a>, <a href="/lab/fourier-series">Fourier Series &amp; the Gibbs phenomenon</a> and <a href="/lab/sampling-aliasing">Sampling &amp; Aliasing</a></li>
 <li><strong>Fluid mechanics (Civil)</strong> - <a href="/lab/hydraulic-jump">Hydraulic Jump &amp; Open-Channel Flow</a></li>
+<li><strong>Surveying (Civil)</strong> - <a href="/lab/profile-levelling">Profile Levelling &amp; Level Book</a>: sight a dumpy level, reduce a level book by the HI and rise &amp; fall methods, and work out the cut and fill</li>
 <li><strong>Connected systems</strong> - <a href="/lab/hardware-missions">Hardware Missions</a> (a drone and an ECG to repair), and two Engineering Workbenches that join eight GATE subjects into one system: an <a href="/lab/ece-workbench">ECE radio receiver</a> and an <a href="/lab/ee-workbench">EE variable-speed drive</a></li>
 </ul>
 
