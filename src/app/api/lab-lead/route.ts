@@ -69,7 +69,7 @@ export async function POST(request: Request) {
   const sent = await sendStudentMessage(phone, {
     kind: "lab",
     params: [full_name, what],
-    text: `Hi ${full_name}, you've unlocked ${what} in the Acumen Concept Lab. Keep exploring: acumengateacademy.com/lab`,
+    text: `Hi ${full_name}, this confirms that you have unlocked ${what} in the Acumen Concept Lab on this device. You can open it again at https://acumengateacademy.com/lab`,
   });
   if (supabase && rowId) {
     const id = rowId;
