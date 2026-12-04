@@ -143,9 +143,6 @@ export default function Hero() {
               {settings.hero_tagline}
             </p>
 
-            {/* The free Concept Lab, one tap from the top of the page (client, Dec 2026). */}
-            <HeroLabCapsule delay={taglineDelay + 120} />
-
             <RankStrip delay={ranksDelay} className="mt-6 lg:mt-7" />
 
             {/* Phone only: the primary action, above the fold. */}
@@ -170,6 +167,10 @@ export default function Hero() {
                 </li>
               ))}
             </ul>
+
+            {/* The free Concept Lab, under the selling points (client, Dec 2026). The list is
+                order-last on desktop, so this is too - it stays directly below it. */}
+            <HeroLabCapsule delay={taglineDelay + 120} className="lg:order-last" />
 
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 lg:mt-8">
               <Reveal variant="pop" delay={ranksDelay + 100}>

@@ -6,11 +6,11 @@ import Link from "next/link";
  * tiny dark "scope" where a step response draws itself - so it reads as a
  * live tool, not another badge. One tap on a phone; fits a 390px screen.
  */
-export default function HeroLabCapsule({ delay = 0 }: { delay?: number }) {
+export default function HeroLabCapsule({ delay = 0, className = "" }: { delay?: number; className?: string }) {
   return (
     <Link
       href="/lab"
-      className="lab-capsule group mt-6 block w-full max-w-[26rem] self-start animate-reveal"
+      className={`lab-capsule group mt-6 block w-full max-w-[26rem] self-start animate-reveal ${className}`}
       style={{ animationDelay: `${delay}ms` }}
       aria-label="New and free: try the Acumen Concept Lab - interactive GATE simulators"
     >
