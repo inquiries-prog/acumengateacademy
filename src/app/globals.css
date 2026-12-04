@@ -837,11 +837,9 @@
   }
 }
 
-/* --- Concept Lab promos on the homepage (Dec 2026) ------------------------
-   .lab-capsule: the hero's link, a white card inside the same turning ring as
-   the header item. .lab-console: the strip under the hero, a dark panel with a
-   slower, softer ring. .lab-trace: a response curve that draws itself. */
-.lab-capsule,
+/* --- Concept Lab strip on the homepage (Dec 2026) --------------------------
+   .lab-console: the strip under the hero, a dark panel in a slow turning
+   red-amber ring (the header item's ring, softer). */
 .lab-console {
   position: relative;
   padding: 1.5px;
@@ -855,30 +853,10 @@
   );
   animation: lab-ring 5s linear infinite;
 }
-.lab-capsule {
-  border-radius: 1.35rem;
-  box-shadow: 0 18px 40px -22px rgba(227, 30, 36, 0.55);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
-}
-.lab-capsule:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 24px 48px -20px rgba(227, 30, 36, 0.7);
-}
 .lab-console {
   border-radius: 2rem;
   animation-duration: 9s;
   box-shadow: 0 40px 90px -40px rgba(227, 30, 36, 0.55);
-}
-.lab-trace {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: lab-trace 3.6s cubic-bezier(0.45, 0, 0.2, 1) infinite;
-}
-@keyframes lab-trace {
-  0% { stroke-dashoffset: 1; opacity: 1; }
-  60% { stroke-dashoffset: 0; opacity: 1; }
-  85% { stroke-dashoffset: 0; opacity: 1; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
 }
 .lab-card-glow {
   background: radial-gradient(120% 90% at 50% 0%, var(--glow, rgba(227, 30, 36, 0.35)), transparent 70%);

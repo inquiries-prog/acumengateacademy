@@ -3,7 +3,6 @@
 import { Fragment } from "react";
 import { RankClimb } from "@/components/art/Scenes";
 import BranchArt from "@/components/courses/BranchArt";
-import HeroLabCapsule from "@/components/home/HeroLabCapsule";
 import HeroQuickCapture from "@/components/home/HeroQuickCapture";
 import PressRow from "@/components/home/PressRow";
 import RankStrip from "@/components/home/RankStrip";
@@ -168,14 +167,12 @@ export default function Hero() {
               ))}
             </ul>
 
-            {/* The free Concept Lab, under the selling points (client, Dec 2026). The list is
-                order-last on desktop, so this is too - it stays directly below it. */}
-            <HeroLabCapsule delay={taglineDelay + 120} className="lg:order-last" />
-
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 lg:mt-8">
-              <Reveal variant="pop" delay={ranksDelay + 100}>
+              {/* Plays on load like the rest of the hero, not on scroll: a scroll reveal left an empty
+                  gap here on short laptop screens, where this row starts near the bottom edge. */}
+              <div className="animate-reveal" style={{ animationDelay: `${ranksDelay + 100}ms` }}>
                 <GoogleRating />
-              </Reveal>
+              </div>
               <a
                 href="#courses"
                 className="inline-flex min-h-12 items-center gap-2 text-[15px] font-semibold text-charcoal underline-offset-4 transition-colors hover:text-red hover:underline"
