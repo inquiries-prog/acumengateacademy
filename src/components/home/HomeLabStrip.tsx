@@ -1,82 +1,126 @@
 import Link from "next/link";
-import KindBadge from "@/components/lab/KindBadge";
 import LabArt from "@/components/lab/LabArt";
 import { FlaskIcon } from "@/components/site/ConceptLabNav";
 import type { LabListing } from "@/lib/content";
-import { labKind } from "@/lib/labs";
+import { labKind, type LabKind } from "@/lib/labs";
 
 /**
- * A slim Concept Lab strip straight under the hero (client, Dec 2026: the
- * homepage section was too far down for students to find it). Built for a
- * phone first: one line of copy, then lab cards that swipe sideways with
- * snap points; on a laptop they sit in a row. Each card is a real link to
- * its lab, so a student is one tap from a simulator.
+ * The Concept Lab "console" straight under the hero (client, Dec 2026: the
+ * homepage section was too far down, and most students are on phones).
+ *
+ * A dark panel floating on the white page inside a slowly turning ring - not
+ * a full-bleed band, which merged into the dark carousel below it. Desktop:
+ * a headline column beside a row of live lab cards. Phone: the headline,
+ * then the cards as a sideways swipe with the next one peeking in, then one
+ * full-width button. Every card is a real link to its lab.
  */
 const FEATURED = ["root-locus", "hydraulic-jump", "profile-levelling", "second-order-step-response", "ee-workbench", "ece-workbench", "convolution"];
+
+const KIND_TINT: Record<LabKind, { glow: string; label: string; text: string }> = {
+  lab: { glow: "rgba(227,30,36,0.38)", label: "Topic lab", text: "text-[#FF8A8D]" },
+  mission: { glow: "rgba(56,189,248,0.32)", label: "Mission", text: "text-sky-300" },
+  workbench: { glow: "rgba(252,211,77,0.30)", label: "Workbench", text: "text-amber-300" },
+};
 
 export default function HomeLabStrip({ labs }: { labs: LabListing[] }) {
   const live = labs.filter((l) => l.status === "live");
   if (live.length === 0) return null;
   const bySlug = new Map(live.map((l) => [l.slug, l]));
-  const shown = [...FEATURED.map((s) => bySlug.get(s)).filter((l): l is LabListing => !!l), ...live.filter((l) => !FEATURED.includes(l.slug))].slice(0, 5);
+  const shown = [
+    ...FEATURED.map((s) => bySlug.get(s)).filter((l): l is LabListing => !!l),
+    ...live.filter((l) => !FEATURED.includes(l.slug)),
+  ].slice(0, 6);
+  const branches = [...new Set(live.flatMap((l) => l.branches))].join(" · ");
 
   return (
-    <section aria-labelledby="lab-strip" data-lab-promo className="relative overflow-hidden bg-[#121011] py-6 text-white sm:py-8">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid-texture opacity-[0.05]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-red/25 blur-3xl" />
+    <section aria-labelledby="lab-strip" data-lab-promo className="relative bg-white pb-12 pt-4 sm:pb-16 sm:pt-6">
+      <div className="container-site">
+        <div className="lab-console">
+          <div className="relative overflow-hidden rounded-[calc(2rem-1.5px)] bg-[#121011] text-white">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid-texture opacity-[0.06]" />
+            <div aria-hidden="true" className="pointer-events-none absolute -left-32 -top-40 h-[26rem] w-[26rem] rounded-full bg-red/25 blur-3xl animate-glow-a" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 right-0 h-[22rem] w-[22rem] rounded-full bg-amber-400/[0.08] blur-3xl" />
 
-      <div className="container-site relative">
-        <div className="flex items-end justify-between gap-4">
-          <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-red">
-              <FlaskIcon className="h-4 w-4 text-white" /> New · Free · Concept Lab
-            </p>
-            <h2 id="lab-strip" className="mt-1.5 font-display text-[1.15rem] font-extrabold leading-snug text-white sm:text-2xl">
-              Try a GATE simulator - no sign-up
-            </h2>
-          </div>
-          <Link
-            href="/lab"
-            className="hidden shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-bold text-charcoal transition-transform hover:-translate-y-0.5 sm:inline-flex"
-          >
-            All {live.length} labs <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-
-        {/* Phone: a sideways swipe with the next card peeking in, so it's clearly scrollable. */}
-        <ul className="no-scrollbar -mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
-          {shown.map((l, i) => (
-            <li key={l.slug} className={`w-[72%] shrink-0 snap-start sm:w-auto ${i >= 3 ? "sm:hidden lg:block" : ""}`}>
-              <Link
-                href={`/lab/${l.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white/[0.06] ring-1 ring-white/10 transition-all hover:-translate-y-0.5 hover:ring-red/50"
-              >
-                <span className="block h-20 overflow-hidden bg-charcoal">
-                  <LabArt slug={l.slug} subject={l.subject} />
-                </span>
-                <span className="flex flex-1 flex-col p-3">
-                  <span className="font-display text-[14px] font-bold leading-snug text-white group-hover:text-red">{l.title}</span>
-                  <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-2 text-[11px] text-white/55">
-                    <KindBadge kind={labKind(l.slug)} className="px-2 text-[9.5px]" />
-                    GATE {l.branches.join(" · ")} · {l.minutes} min
+            <div className="relative grid gap-6 p-5 sm:p-8 lg:grid-cols-[0.78fr_2fr] lg:items-center lg:gap-10 lg:p-10">
+              {/* ------------------------------------------- headline */}
+              <div>
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] py-1 pl-1.5 pr-3 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-white/80 ring-1 ring-white/10">
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-red/90">
+                    <FlaskIcon className="h-3.5 w-3.5 text-white" />
                   </span>
-                </span>
+                  New · Free · Concept Lab
+                </p>
+                <h2 id="lab-strip" className="mt-4 font-display text-[1.6rem] font-extrabold leading-[1.1] tracking-tight text-white sm:text-[2rem]">
+                  See the theory <span className="bg-gradient-to-r from-[#FF5A5F] to-amber-300 bg-clip-text text-transparent">move.</span>
+                </h2>
+                <p className="mt-3 max-w-sm text-[14.5px] leading-relaxed text-white/65">
+                  Drag a slider, watch the graph respond, then solve the real GATE questions on it. No sign-up.
+                </p>
+                <ul className="mt-5 flex flex-wrap gap-2 text-[11.5px] font-bold text-white/80">
+                  <li className="rounded-full bg-white/[0.07] px-3 py-1 ring-1 ring-white/10">{live.length} simulators</li>
+                  <li className="rounded-full bg-white/[0.07] px-3 py-1 ring-1 ring-white/10">GATE {branches}</li>
+                  <li className="rounded-full bg-white/[0.07] px-3 py-1 ring-1 ring-white/10">Official PYQs</li>
+                </ul>
+                <Link
+                  href="/lab"
+                  className="group mt-6 hidden items-center gap-2 rounded-full bg-white py-2.5 pl-5 pr-2.5 text-sm font-bold text-charcoal shadow-lifted transition-transform hover:-translate-y-0.5 lg:inline-flex"
+                >
+                  Explore all {live.length} labs
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-red text-white transition-transform group-hover:translate-x-0.5">→</span>
+                </Link>
+              </div>
+
+              {/* ------------------------------------------- live lab cards */}
+              <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0">
+                {shown.map((l, i) => {
+                  const kind = labKind(l.slug);
+                  const tint = KIND_TINT[kind];
+                  return (
+                    <li key={l.slug} className={`w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-auto ${i >= 3 ? "lg:hidden" : ""}`}>
+                      <Link
+                        href={`/lab/${l.slug}`}
+                        className="group relative flex h-full flex-col overflow-hidden rounded-[1.35rem] bg-white/[0.045] ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-1 hover:bg-white/[0.07] hover:ring-white/25 hover:shadow-[0_24px_50px_-24px_rgba(227,30,36,0.6)]"
+                        style={{ "--glow": tint.glow } as React.CSSProperties}
+                      >
+                        <span className="relative block h-28 overflow-hidden sm:h-32 lg:h-[6.5rem]">
+                          <span aria-hidden="true" className="lab-card-glow absolute inset-0 opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
+                          <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.06]">
+                            <LabArt slug={l.slug} subject={l.subject} />
+                          </span>
+                          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/45 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white/85 backdrop-blur-sm">
+                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red" /> Live
+                          </span>
+                          <span className="absolute right-2.5 top-2.5 rounded-full bg-black/45 px-2 py-0.5 text-[9.5px] font-bold text-white/80 backdrop-blur-sm">
+                            {l.minutes} min
+                          </span>
+                        </span>
+                        <span className="flex flex-1 flex-col gap-1.5 p-3.5">
+                          <span className={`text-[9.5px] font-extrabold uppercase tracking-[0.14em] ${tint.text}`}>
+                            {tint.label} · GATE {l.branches.join(" · ")}
+                          </span>
+                          <span className="font-display text-[15px] font-bold leading-snug text-white">{l.title}</span>
+                          <span className="mt-auto inline-flex items-center gap-1 pt-1 text-[12px] font-bold text-white/55 transition-colors group-hover:text-white">
+                            Open the lab
+                            <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
+                              →
+                            </span>
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <Link
+                href="/lab"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-bold text-charcoal lg:hidden"
+              >
+                Explore all {live.length} labs <span aria-hidden="true">→</span>
               </Link>
-            </li>
-          ))}
-          {/* Phone: the last card in the swipe is the way to every lab. */}
-          <li className="w-[45%] shrink-0 snap-start sm:hidden">
-            <Link
-              href="/lab"
-              className="flex h-full min-h-[150px] flex-col items-center justify-center gap-2 rounded-2xl bg-red text-center text-sm font-bold text-white"
-            >
-              <span aria-hidden="true" className="text-2xl">
-                →
-              </span>
-              See all {live.length} labs
-            </Link>
-          </li>
-        </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
