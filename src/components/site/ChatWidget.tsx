@@ -22,7 +22,7 @@ import { useSiteUI } from "./SiteUI";
  * (SRS 2.2) - do not quietly upgrade this widget.
  */
 
-type Screen = "main" | "offline" | "online" | "govt" | "seminar" | "fallback";
+type Screen = "main" | "offline" | "online" | "govt" | "seminar" | "lab" | "fallback";
 
 export default function ChatWidget() {
   const { chatOpen, setChatOpen, settings, push, openEnquiry, openDemo, courses } = useSiteUI();
@@ -116,8 +116,26 @@ export default function ChatWidget() {
               {govtCourses.length > 0 && (
                 <Option onClick={() => setScreen("govt")}>🏛️ Government job courses</Option>
               )}
+              <Option onClick={() => setScreen("lab")}>🧪 Try the free Concept Lab</Option>
               <Option onClick={() => setScreen("seminar")}>🎓 I attended a seminar</Option>
               <Option onClick={() => setScreen("fallback")}>☎️ Talk to a counsellor</Option>
+            </Options>
+          </>
+        )}
+
+        {screen === "lab" && (
+          <>
+            <Bubble>
+              The Concept Lab is free and needs no sign-up: interactive simulators for GATE topics that are hard to
+              picture - root locus, Bode plots, signals, the hydraulic jump, levelling and full EE/EC workbenches -
+              each with official GATE questions and answers. It works on your phone.
+            </Bubble>
+            <Options>
+              <Option primary onClick={() => goTo("/lab")}>
+                Open the Concept Lab
+              </Option>
+              <Option onClick={() => setScreen("main")}>← Back to menu</Option>
+              <Option onClick={() => setScreen("fallback")}>Something else</Option>
             </Options>
           </>
         )}

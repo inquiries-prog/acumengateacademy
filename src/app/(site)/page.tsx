@@ -3,6 +3,7 @@ import Carousel from "@/components/home/Carousel";
 import ConceptLabSection from "@/components/home/ConceptLabSection";
 import CoursesSection from "@/components/home/CoursesSection";
 import Hero from "@/components/home/Hero";
+import HomeLabStrip from "@/components/home/HomeLabStrip";
 import StatBand from "@/components/home/StatBand";
 import MentorsSection from "@/components/home/MentorsSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
@@ -60,6 +61,9 @@ export default async function HomePage() {
     <>
       <Hero />
 
+      {/* Concept Lab shortcuts right under the hero (client, Dec 2026: most students are on phones and never reached the section below). */}
+      <HomeLabStrip labs={labs} />
+
       <Carousel images={carousel} />
 
       {/* SRS 7.1.3: the only headline number used anywhere on this site. */}
@@ -67,12 +71,12 @@ export default async function HomePage() {
 
       <CoursesSection cards={courses} />
 
+      {/* Concept Lab teaser - moved up to follow the courses at the client's request (Dec 2026); the SRS sections keep their order. */}
+      <ConceptLabSection labs={labs} />
+
       <WhyChooseSection cards={whyChoose} />
 
       <TestimonialsSection testimonials={testimonials} />
-
-      {/* Concept Lab teaser (client, Dec 2026) - added between the finalised SRS sections, none moved. */}
-      <ConceptLabSection labs={labs} />
 
       <MentorsSection mentors={mentors} />
 

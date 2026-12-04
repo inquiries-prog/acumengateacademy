@@ -19,7 +19,7 @@ export default function ConceptLabSection({ labs }: { labs: LabListing[] }) {
   ].slice(0, 4);
 
   return (
-    <section aria-labelledby="home-lab" className="relative overflow-hidden bg-[#121011] text-white">
+    <section aria-labelledby="home-lab" data-lab-promo className="relative overflow-hidden bg-[#121011] text-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid-texture opacity-[0.05]" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[30rem] w-[30rem] rounded-full bg-red/20 blur-3xl" />
 

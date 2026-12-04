@@ -1,5 +1,6 @@
 import AnnouncementBanner from "@/components/site/AnnouncementBanner";
 import ChatWidget from "@/components/site/ChatWidget";
+import LabNudge from "@/components/site/LabNudge";
 import DemoDrawer from "@/components/site/DemoDrawer";
 import { DemoEdgeTab, DemoNudge } from "@/components/site/DemoHooks";
 import Footer from "@/components/site/Footer";
@@ -97,6 +98,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <DemoDrawer />
       <DemoEdgeTab />
       <DemoNudge />
+      <LabNudge />
       <ChatWidget />
       <StickyMobileCta />
 

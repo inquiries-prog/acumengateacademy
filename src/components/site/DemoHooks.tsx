@@ -1,5 +1,6 @@
 "use client";
 
+import { LAB_NUDGE_EVENT } from "./LabNudge";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DEMO_BOOKED_KEY } from "./DemoDrawer";
@@ -81,10 +82,17 @@ export function DemoNudge() {
   const { settings, openDemo, demo, current, chatOpen } = useSiteUI();
   const pathname = usePathname();
   const [show, setShow] = useState(false);
+  // The Concept Lab card shares this corner; wait while it's up.
+  const [labUp, setLabUp] = useState(false);
+  useEffect(() => {
+    const on = (e: Event) => setLabUp(Boolean((e as CustomEvent<{ visible: boolean }>).detail?.visible));
+    window.addEventListener(LAB_NUDGE_EVENT, on);
+    return () => window.removeEventListener(LAB_NUDGE_EVENT, on);
+  }, []);
 
   const enabled = settings.demo_nudge_enabled !== false;
   const seconds = Math.max(5, Number(settings.demo_nudge_seconds) || 25);
-  const busy = demo.open || current !== null || chatOpen;
+  const busy = demo.open || current !== null || chatOpen || labUp;
 
   useEffect(() => {
     if (!enabled || pathname?.startsWith("/enroll")) return;

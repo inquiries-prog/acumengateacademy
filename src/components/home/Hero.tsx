@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Fragment } from "react";
 import { RankClimb } from "@/components/art/Scenes";
 import BranchArt from "@/components/courses/BranchArt";
@@ -141,6 +142,20 @@ export default function Hero() {
             >
               {settings.hero_tagline}
             </p>
+
+            {/* The free Concept Lab, one tap from the top of the page (client, Dec 2026). One line on a phone. */}
+            <Link
+              href="/lab"
+              className="group mt-5 inline-flex max-w-full items-center gap-2 self-start rounded-full bg-charcoal py-1.5 pl-1.5 pr-4 text-[13px] font-semibold text-white shadow-lifted
+                         transition-transform animate-reveal hover:-translate-y-0.5 sm:text-sm"
+              style={{ animationDelay: `${taglineDelay + 120}ms` }}
+            >
+              <span className="shrink-0 rounded-full bg-red px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide">New · Free</span>
+              <span className="truncate">Try our GATE simulators</span>
+              <span aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-0.5">
+                →
+              </span>
+            </Link>
 
             <RankStrip delay={ranksDelay} className="mt-6 lg:mt-7" />
 
