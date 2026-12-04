@@ -137,16 +137,18 @@ export default function CoursesMenu({ active }: { active: boolean }) {
                 ))}
               </ul>
 
-              {/* Government jobs: a tinted panel with white cards, so it reads
-                  as a different kind of course from the GATE rows above. */}
+              {/* Government jobs: a dark charcoal panel with glass cards (client, Dec 2026: darker and more
+                  premium), so it reads as a different kind of course from the white GATE rows above. */}
               {other.length > 0 && (
-                <div className="mt-4 rounded-2xl bg-gradient-to-br from-red/[0.17] via-red/[0.12] to-red/[0.08] p-3 ring-1 ring-red/25">
+                <div className="relative isolate mt-4 overflow-hidden rounded-2xl bg-charcoal bg-dark-sheen p-3 text-white shadow-[0_18px_40px_-20px_rgba(35,31,32,0.7)] ring-1 ring-white/10">
+                  <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 -z-10 h-40 w-40 rounded-full bg-red/30 blur-3xl animate-glow-b" />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 grid-texture opacity-[0.05]" />
                   <div className="flex items-center gap-2 px-1">
                     <span className="grid h-6 w-6 place-items-center rounded-md bg-red text-white shadow-red-glow">
                       <PillarIcon />
                     </span>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-red">Government jobs</p>
-                    <span className="text-[11px] font-medium text-charcoal/60">· State · Central · Railways</span>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF6B6F]">Government jobs</p>
+                    <span className="text-[11px] font-medium text-white/50">· State · Central · Railways</span>
                   </div>
                   <ul className={`mt-2.5 grid gap-2 ${other.length >= 3 ? "grid-cols-3" : "grid-cols-2"}`}>
                     {other.map((c, i) => {
@@ -155,16 +157,16 @@ export default function CoursesMenu({ active }: { active: boolean }) {
                         <li key={c.slug} className="animate-reveal" style={{ animationDelay: `${260 + i * 40}ms` }}>
                           <Link
                             href={`/courses/${c.slug}`}
-                            className="group/gov flex items-center gap-2.5 rounded-xl border border-red/10 bg-white p-2 shadow-chip transition-all duration-200 hover:-translate-y-0.5 hover:border-red/40 hover:shadow-card"
+                            className="group/gov flex items-center gap-2.5 rounded-xl bg-white/[0.06] p-2 ring-1 ring-white/10 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/[0.1] hover:ring-red/50 hover:shadow-[0_12px_28px_-14px_rgba(227,30,36,0.7)]"
                           >
-                            <span className="relative grid h-12 w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-red/[0.06] transition-transform duration-300 ease-smooth group-hover/gov:scale-105">
-                              <BranchArt code={exam.art} className="h-full w-full" animated={false} />
+                            <span className="relative grid h-12 w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-white/[0.06] transition-transform duration-300 ease-smooth group-hover/gov:scale-105">
+                              <BranchArt code={exam.art} tone="dark" className="h-full w-full" animated={false} />
                             </span>
                             <span className="min-w-0">
                               <span className="whitespace-nowrap rounded-md bg-red px-1.5 py-0.5 font-display text-[10px] font-extrabold text-white">
                                 {exam.code}
                               </span>
-                              <span className="mt-1 block text-xs font-semibold leading-tight text-charcoal group-hover/gov:text-red">
+                              <span className="mt-1 block text-xs font-semibold leading-tight text-white/90 group-hover/gov:text-white">
                                 {exam.scope}
                               </span>
                             </span>
@@ -250,7 +252,7 @@ export function MobileCoursesList() {
           <li key={c.slug}>
             <Link
               href={`/courses/${c.slug}`}
-              className="flex items-center gap-2.5 rounded-xl border border-red/25 bg-red/[0.11] px-3 py-2.5 text-sm font-semibold text-charcoal active:bg-red/[0.16]"
+              className="flex items-center gap-2.5 rounded-xl bg-charcoal px-3 py-2.5 text-sm font-semibold text-white ring-1 ring-white/10 active:bg-charcoal/90"
             >
               <span className="whitespace-nowrap rounded-md bg-red px-1.5 py-0.5 font-display text-[10px] font-extrabold text-white">
                 {exam.code}
