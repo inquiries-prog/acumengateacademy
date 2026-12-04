@@ -8,6 +8,7 @@ import StatBand from "@/components/home/StatBand";
 import MentorsSection from "@/components/home/MentorsSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
 import WhyChooseSection from "@/components/home/WhyChooseSection";
+import CursorGlow from "@/components/ui/CursorGlow";
 import FinalCta from "@/components/site/FinalCta";
 import {
   getCarouselImages,
@@ -71,10 +72,15 @@ export default async function HomePage() {
 
       <CoursesSection cards={courses} />
 
-      {/* Concept Lab teaser - moved up to follow the courses at the client's request (Dec 2026); the SRS sections keep their order. */}
-      <ConceptLabSection labs={labs} />
+      {/* The lab section and "Why Acumen" are both dark and run into each other, so one cursor glow
+          spans the pair - a glow per section was cut off at the boundary and showed as a line. */}
+      <div className="relative isolate overflow-hidden">
+        {/* Concept Lab teaser - moved up to follow the courses at the client's request (Dec 2026); the SRS sections keep their order. */}
+        <ConceptLabSection labs={labs} />
 
-      <WhyChooseSection cards={whyChoose} />
+        <WhyChooseSection cards={whyChoose} cursorGlow={false} />
+        <CursorGlow className="mix-blend-screen" />
+      </div>
 
       <TestimonialsSection testimonials={testimonials} />
 

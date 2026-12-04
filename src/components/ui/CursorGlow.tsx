@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
  * per frame moves it. Desktop only (hover + fine pointer) and hidden below
  * `lg` regardless, so phones never pay for it.
  */
-export default function CursorGlow({ size = 840, alpha = 0.18 }: { size?: number; alpha?: number }) {
+export default function CursorGlow({ size = 840, alpha = 0.18, className = "" }: { size?: number; alpha?: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -60,7 +60,7 @@ export default function CursorGlow({ size = 840, alpha = 0.18 }: { size?: number
     <span
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute left-0 top-0 z-0 hidden rounded-full opacity-0 transition-opacity duration-500 lg:block"
+      className={`pointer-events-none absolute left-0 top-0 z-0 hidden rounded-full opacity-0 transition-opacity duration-500 lg:block ${className}`}
       style={{
         width: size,
         height: size,

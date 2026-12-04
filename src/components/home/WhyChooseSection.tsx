@@ -26,14 +26,15 @@ import type { WhyChooseCard } from "@/lib/types";
  * chosen by position with a fallback, because the card text is
  * admin-editable and may be reworded or reordered at any time.
  */
-export default function WhyChooseSection({ cards }: { cards: WhyChooseCard[] }) {
+/** `cursorGlow={false}` when the page puts one glow across this section and its neighbour. */
+export default function WhyChooseSection({ cards, cursorGlow = true }: { cards: WhyChooseCard[]; cursorGlow?: boolean }) {
   return (
     <section className="relative overflow-hidden bg-charcoal bg-dark-sheen">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid-texture opacity-[0.05]" />
       <Parallax speed={0.18} className="pointer-events-none absolute inset-x-0 -inset-y-1/4">
         <AmbientGlow tone="dark" />
       </Parallax>
-      <CursorGlow />
+      {cursorGlow && <CursorGlow />}
 
       <div className="container-site relative py-16 md:py-24 lg:py-28">
         <SectionHeading
