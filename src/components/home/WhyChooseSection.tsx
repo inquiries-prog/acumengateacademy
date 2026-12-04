@@ -1,7 +1,6 @@
 import { WhyIcon } from "@/components/art/Icons";
 import ComparisonTable from "@/components/home/ComparisonTable";
 import AmbientGlow from "@/components/ui/AmbientGlow";
-import CursorGlow from "@/components/ui/CursorGlow";
 import Parallax from "@/components/ui/Parallax";
 import Rail from "@/components/ui/Rail";
 import Reveal from "@/components/ui/Reveal";
@@ -26,15 +25,13 @@ import type { WhyChooseCard } from "@/lib/types";
  * chosen by position with a fallback, because the card text is
  * admin-editable and may be reworded or reordered at any time.
  */
-/** `cursorGlow={false}` when the page puts one glow across this section and its neighbour. */
-export default function WhyChooseSection({ cards, cursorGlow = true }: { cards: WhyChooseCard[]; cursorGlow?: boolean }) {
+export default function WhyChooseSection({ cards }: { cards: WhyChooseCard[] }) {
   return (
     <section className="relative overflow-hidden bg-charcoal bg-dark-sheen">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid-texture opacity-[0.05]" />
       <Parallax speed={0.18} className="pointer-events-none absolute inset-x-0 -inset-y-1/4">
         <AmbientGlow tone="dark" />
       </Parallax>
-      {cursorGlow && <CursorGlow />}
 
       <div className="container-site relative py-16 md:py-24 lg:py-28">
         <SectionHeading
