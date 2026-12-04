@@ -140,13 +140,13 @@ export default function CoursesMenu({ active }: { active: boolean }) {
               {/* Government jobs: a tinted panel with white cards, so it reads
                   as a different kind of course from the GATE rows above. */}
               {other.length > 0 && (
-                <div className="mt-4 rounded-2xl bg-gradient-to-br from-red/[0.07] via-red/[0.03] to-transparent p-3 ring-1 ring-red/15">
+                <div className="mt-4 rounded-2xl bg-gradient-to-br from-red/[0.17] via-red/[0.12] to-red/[0.08] p-3 ring-1 ring-red/25">
                   <div className="flex items-center gap-2 px-1">
                     <span className="grid h-6 w-6 place-items-center rounded-md bg-red text-white shadow-red-glow">
                       <PillarIcon />
                     </span>
                     <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-red">Government jobs</p>
-                    <span className="text-[11px] text-muted">· State · Central · Railways</span>
+                    <span className="text-[11px] font-medium text-charcoal/60">· State · Central · Railways</span>
                   </div>
                   <ul className={`mt-2.5 grid gap-2 ${other.length >= 3 ? "grid-cols-3" : "grid-cols-2"}`}>
                     {other.map((c, i) => {
@@ -250,7 +250,7 @@ export function MobileCoursesList() {
           <li key={c.slug}>
             <Link
               href={`/courses/${c.slug}`}
-              className="flex items-center gap-2.5 rounded-xl border border-red/15 bg-red/[0.04] px-3 py-2.5 text-sm font-semibold text-charcoal active:bg-red/[0.08]"
+              className="flex items-center gap-2.5 rounded-xl border border-red/25 bg-red/[0.11] px-3 py-2.5 text-sm font-semibold text-charcoal active:bg-red/[0.16]"
             >
               <span className="whitespace-nowrap rounded-md bg-red px-1.5 py-0.5 font-display text-[10px] font-extrabold text-white">
                 {exam.code}

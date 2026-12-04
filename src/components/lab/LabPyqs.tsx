@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { answerText, isCorrect, joinBranches, pyqSummary, type Pyq } from "@/lib/lab/pyq";
+import LabDemoButton from "./LabDemoButton";
 import { useLabUnlock } from "./LabUnlock";
 
 /**
@@ -16,9 +17,22 @@ import { useLabUnlock } from "./LabUnlock";
 
 export const LAB_LOAD_EVENT = "acumen-lab-load";
 
-export default function LabPyqs({ lab, items, topic }: { lab: string; items: Pyq[]; topic?: string }) {
+export default function LabPyqs({
+  lab,
+  items,
+  topic,
+  demoBranch,
+}: {
+  lab: string;
+  items: Pyq[];
+  topic?: string;
+  /** The lab's branch as a demo-form option, so "try a free class" opens with it picked. */
+  demoBranch?: string;
+}) {
   const { unlocked, request, modal } = useLabUnlock(lab, "solutions");
   const [filter, setFilter] = useState<"all" | "1" | "2">("all");
+  // First checked attempt per question: right or wrong, and the time taken against GATE's pace.
+  const [results, setResults] = useState<Record<string, { correct: boolean; secs: number; marks: number }>>({});
   if (items.length === 0) return null;
   const sum = pyqSummary(items);
   const span = sum.from === sum.to ? String(sum.from) : `${sum.from}–${sum.to}`;
@@ -63,9 +77,17 @@ export default function LabPyqs({ lab, items, topic }: { lab: string; items: Pyq
 
         <ol className="mt-8 grid gap-4 lg:grid-cols-2">
           {shown.map((p) => (
-            <PyqCard key={p.id} p={p} unlocked={unlocked} onUnlock={request} />
+            <PyqCard
+              key={p.id}
+              p={p}
+              unlocked={unlocked}
+              onUnlock={request}
+              onResult={(correct, secs) => setResults((r) => (r[p.id] ? r : { ...r, [p.id]: { correct, secs, marks: p.marks } }))}
+            />
           ))}
         </ol>
+        <ScoreCard results={results} total={items.length} lab={lab} demoBranch={demoBranch} />
+
         <p className="mt-6 text-xs text-white/40">
           Questions and answer keys: official GATE papers, gate2027.iitm.ac.in. Solutions by Acumen faculty.
         </p>
@@ -75,7 +97,44 @@ export default function LabPyqs({ lab, items, topic }: { lab: string; items: Pyq
   );
 }
 
-function PyqCard({ p, unlocked, onUnlock }: { p: Pyq; unlocked: boolean; onUnlock: () => void }) {
+/** GATE pace: 180 minutes for 100 marks, so about 1.8 minutes per mark. */
+const SECS_PER_MARK = 108;
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+
+function PyqCard({
+  p,
+  unlocked,
+  onUnlock,
+  onResult,
+}: {
+  p: Pyq;
+  unlocked: boolean;
+  onUnlock: () => void;
+  onResult: (correct: boolean, secs: number) => void;
+}) {
+  // The clock starts when the question is mostly on screen (so reading time counts, as in the exam),
+  // or at the student's first move if that comes first.
+  const started = useRef<number | null>(null);
+  const cardRef = useRef<HTMLLIElement>(null);
+  const [took, setTook] = useState<number | null>(null);
+  const start = () => {
+    if (started.current === null) started.current = Date.now();
+  };
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          start();
+          io.disconnect();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const [picked, setPicked] = useState<string[]>([]);
   const [value, setValue] = useState("");
   const [checked, setChecked] = useState(false);
@@ -85,6 +144,7 @@ function PyqCard({ p, unlocked, onUnlock }: { p: Pyq; unlocked: boolean; onUnloc
   const correct = checked && isCorrect(p, response);
 
   function toggle(k: string) {
+    start();
     setChecked(false);
     setPicked((cur) => (p.type === "MSQ" ? (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]) : [k]));
   }
@@ -96,7 +156,7 @@ function PyqCard({ p, unlocked, onUnlock }: { p: Pyq; unlocked: boolean; onUnloc
   }
 
   return (
-    <li className="flex flex-col rounded-3xl bg-[var(--lab-surface)] p-5 ring-1 ring-white/10 sm:p-6">
+    <li ref={cardRef} className="flex flex-col rounded-3xl bg-[var(--lab-surface)] p-5 ring-1 ring-white/10 sm:p-6">
       <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
         <span className="rounded-full bg-red/15 px-2.5 py-1 text-[#FF8A8D] ring-1 ring-red/25">{p.source}</span>
         <span className="rounded-full bg-white/[0.07] px-2.5 py-1 text-white/70">{p.type}</span>
@@ -141,6 +201,7 @@ function PyqCard({ p, unlocked, onUnlock }: { p: Pyq; unlocked: boolean; onUnloc
           <input
             value={value}
             onChange={(e) => {
+              start();
               setValue(e.target.value);
               setChecked(false);
             }}
@@ -156,7 +217,14 @@ function PyqCard({ p, unlocked, onUnlock }: { p: Pyq; unlocked: boolean; onUnloc
         <button
           type="button"
           disabled={response === null || (p.type === "NAT" && Number.isNaN(response as number))}
-          onClick={() => setChecked(true)}
+          onClick={() => {
+            setChecked(true);
+            if (took === null && started.current !== null) {
+              const secs = (Date.now() - started.current) / 1000;
+              setTook(secs);
+              onResult(isCorrect(p, response), secs);
+            }
+          }}
           className="rounded-xl bg-white px-4 py-2 text-sm font-bold text-charcoal transition-opacity disabled:opacity-35"
         >
           Check answer
@@ -183,6 +251,12 @@ function PyqCard({ p, unlocked, onUnlock }: { p: Pyq; unlocked: boolean; onUnloc
           }`}
         >
           {correct ? "Correct! " : "Not quite. "}Official answer key: {answerText(p)}
+          {took !== null && (
+            <span className="mt-1 block text-[12px] font-medium text-white/55">
+              ⏱ First try in {mmss(took)} (from when the question came on screen) · GATE pace for a {p.marks}-mark question is about {mmss(p.marks * SECS_PER_MARK)}
+              {took > p.marks * SECS_PER_MARK ? " - over time." : " - inside it."}
+            </span>
+          )}
         </p>
       )}
 
@@ -218,5 +292,63 @@ function PyqCard({ p, unlocked, onUnlock }: { p: Pyq; unlocked: boolean; onUnloc
         </ol>
       )}
     </li>
+  );
+}
+
+/**
+ * The running score under the questions, with a quiet word about class once
+ * the student has tried a few: the ones they missed, or the speed, is what
+ * the batch is for. Never shown before the first attempt.
+ */
+function ScoreCard({
+  results,
+  total,
+  lab,
+  demoBranch,
+}: {
+  results: Record<string, { correct: boolean; secs: number; marks: number }>;
+  total: number;
+  lab: string;
+  demoBranch?: string;
+}) {
+  const done = Object.values(results);
+  if (done.length === 0) return null;
+  const right = done.filter((r) => r.correct).length;
+  const slow = done.filter((r) => r.secs > r.marks * SECS_PER_MARK).length;
+  const message =
+    done.length < 2
+      ? "Keep going - the score builds as you answer."
+      : right < done.length
+        ? "The ones you missed are exactly the patterns our mentors drill in class - each GATE question type, and the fast way to it."
+        : slow > 0
+          ? "All correct - but the exam is also a race. Getting these inside GATE pace, every time, is what class practice is for."
+          : "All correct and inside GATE pace. A free class will show you how far the rest of the syllabus goes the same way.";
+
+  return (
+    <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-[var(--lab-surface)] p-5 ring-1 ring-white/10 animate-reveal sm:flex-row sm:items-center sm:p-6">
+      <div className="flex shrink-0 items-center gap-4">
+        <div className="grid h-16 w-16 place-items-center rounded-2xl bg-black/30 ring-1 ring-white/10">
+          <span className="font-display text-xl font-extrabold text-white">
+            {right}
+            <span className="text-sm text-white/45">/{done.length}</span>
+          </span>
+        </div>
+        <div className="sm:hidden">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Your score</p>
+          <p className="text-sm text-white/70">
+            {done.length} of {total} tried
+          </p>
+        </div>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="hidden text-[11px] font-bold uppercase tracking-[0.14em] text-white/45 sm:block">
+          Your score · {done.length} of {total} tried{slow > 0 ? ` · ${slow} over GATE pace` : ""}
+        </p>
+        <p className="mt-1 text-[14.5px] leading-relaxed text-white/75">{message}</p>
+      </div>
+      {done.length >= 2 && (
+        <LabDemoButton source={`Concept Lab PYQs: ${lab}`} branch={demoBranch} className="shrink-0" />
+      )}
+    </div>
   );
 }

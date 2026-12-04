@@ -376,6 +376,27 @@ const SYLLABUS_LABS: { branch: string; match: RegExp; labs: string[] }[] = [
   { branch: "EC", match: /device|digital|communication|electromagnetic/i, labs: ["ece-workbench"] },
 ];
 
+/**
+ * Where each lab sits in its course's GATE syllabus, for the "where this sits
+ * in GATE" panel on the lab page: which subject row (matched on the subject's
+ * name, admin-editable so a pattern) and which of its topic lines the lab
+ * actually covers. Only honest matches - a topic is ticked only if the lab
+ * really teaches it.
+ */
+export const LAB_SYLLABUS: Record<string, { subject: RegExp; topics: RegExp }> = {
+  "hydraulic-jump": { subject: /hydraulic|open.?channel/i, topics: /hydraulic jump|gradually varied|water surface/i },
+  "profile-levelling": { subject: /geomatic|survey/i, topics: /levelling/i },
+  "second-order-step-response": { subject: /control/i, topics: /transient/i },
+  "root-locus": { subject: /control/i, topics: /root.?loc/i },
+  "bode-nyquist": { subject: /control/i, topics: /bode|nyquist/i },
+  convolution: { subject: /signal/i, topics: /linear time invariant|convolution/i },
+  "fourier-series": { subject: /signal/i, topics: /fourier series/i },
+  "sampling-aliasing": { subject: /signal/i, topics: /sampling/i },
+  "hardware-missions": { subject: /analog/i, topics: /op-amp|amplifiers?:|active filters/i },
+  "ee-workbench": { subject: /machine/i, topics: /induction machines|dc machines/i },
+  "ece-workbench": { subject: /communication/i, topics: /am and fm|superheterodyne/i },
+};
+
 export function labsForSyllabusSubject(branch: string, subject: string): string[] {
   return [...new Set(SYLLABUS_LABS.filter((r) => r.branch === branch && r.match.test(subject)).flatMap((r) => r.labs))];
 }

@@ -53,7 +53,9 @@ export default function LabFrame({
   formulas: ReactNode;
 }) {
   const [step, setStep] = useState<number | null>(null);
+  const [finished, setFinished] = useState(false);
   const go = (i: number | null) => {
+    if (i === null && step === tour.length - 1) setFinished(true);
     setStep(i);
     if (i !== null && tour[i].preset) onPreset(tour[i].preset!);
     onTourStep?.(i);
@@ -125,7 +127,23 @@ export default function LabFrame({
               </button>
             )}
           </div>
-          {step === null ? (
+          {step === null && finished ? (
+            <div className="animate-reveal">
+              <p className="mt-2 font-display text-lg font-bold text-white">Tour done - you&apos;ve got the idea ✓</p>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-white/75">
+                Now see how GATE actually asks it. The official questions below are timed against GATE pace - the real test of
+                whether it&apos;s stuck.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <a href="#pyqs" className="btn-primary btn-sm">
+                  Try the GATE questions ↓
+                </a>
+                <button type="button" onClick={() => go(0)} className="text-xs font-semibold text-white/55 hover:text-white">
+                  Replay the tour
+                </button>
+              </div>
+            </div>
+          ) : step === null ? (
             <>
               <p className="mt-2 text-[13px] leading-relaxed text-white/75">
                 {tour.length} short steps, from the basics to the case GATE likes to test. Each step sets the lab up for you.
