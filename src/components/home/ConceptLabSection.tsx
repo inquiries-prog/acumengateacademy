@@ -30,6 +30,16 @@ export default function ConceptLabSection({ labs }: { labs: LabListing[] }) {
   return (
     <section aria-labelledby="home-lab" data-lab-promo className="relative isolate overflow-hidden bg-[#121011] text-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid-texture opacity-[0.05]" />
+      {/* The section below ("Why Acumen") opens on charcoal with a light sheen and a red glow at its
+          top-left. Fade into exactly that, so the two dark sections run together instead of meeting at a seam. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-72 bg-[linear-gradient(180deg,rgba(35,31,32,0)_0%,#2c2829_100%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-72 bg-[radial-gradient(70%_100%_at_12%_100%,rgba(227,30,36,0.2),transparent_60%)]"
+      />
       <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-10 -z-10 h-[32rem] w-[32rem] rounded-full bg-red/20 blur-3xl animate-glow-a" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 bottom-0 -z-10 h-[28rem] w-[28rem] rounded-full bg-amber-400/[0.07] blur-3xl" />
 
