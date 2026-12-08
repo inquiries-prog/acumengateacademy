@@ -27,6 +27,7 @@ export function Field({
         help={field.help}
         folder={folder}
         required={field.required}
+        crop={field.crop}
       />
     );
   }

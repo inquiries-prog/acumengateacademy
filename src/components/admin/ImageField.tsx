@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import ImageCropper, { type CropHint } from "./ImageCropper";
 
 export const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/avif,image/gif";
 
@@ -21,6 +22,11 @@ export async function uploadAdminImage(file: File, folder: string): Promise<stri
  * Shows the current image with a "Replace" control - drag-and-drop or file
  * picker - and never exposes a URL box. The URL is carried in a hidden input so
  * the surrounding form saves it without the client ever seeing it.
+ *
+ * A picked file opens the crop editor first (ImageCropper), starting on the
+ * shape the site shows this image in (`crop`); an image already uploaded can
+ * be re-cropped with "Crop / adjust". GIFs skip the editor (a canvas would
+ * flatten the animation).
  */
 export default function ImageField({
   name,
@@ -29,6 +35,7 @@ export default function ImageField({
   help,
   folder = "general",
   required = false,
+  crop,
 }: {
   name: string;
   label: string;
@@ -36,12 +43,33 @@ export default function ImageField({
   help?: string;
   folder?: string;
   required?: boolean;
+  /** The frame the site shows this image in - the crop editor starts on it. */
+  crop?: CropHint;
 }) {
   const [url, setUrl] = useState(value ?? "");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // What the crop editor is working on: a newly picked file, or the current image.
+  const [editing, setEditing] = useState<{ source: string; file?: File } | null>(null);
+
+  // Free the object URL of a picked file once the editor closes.
+  useEffect(() => {
+    const src = editing?.file ? editing.source : null;
+    return () => {
+      if (src) URL.revokeObjectURL(src);
+    };
+  }, [editing]);
+
+  function pick(file: File) {
+    setError(null);
+    if (file.type === "image/gif") {
+      void upload(file);
+      return;
+    }
+    setEditing({ source: URL.createObjectURL(file), file });
+  }
 
   async function upload(file: File) {
     setError(null);
@@ -59,7 +87,7 @@ export default function ImageField({
     e.preventDefault();
     setDragging(false);
     const file = e.dataTransfer.files?.[0];
-    if (file) void upload(file);
+    if (file) pick(file);
   }
 
   return (
@@ -103,6 +131,11 @@ export default function ImageField({
               {uploading ? "Uploading…" : url ? "Replace image" : "Choose image"}
             </button>
             {url && !uploading && (
+              <button type="button" onClick={() => setEditing({ source: url })} className="btn-ghost">
+                Crop / adjust
+              </button>
+            )}
+            {url && !uploading && (
               <button
                 type="button"
                 onClick={() => setUrl("")}
@@ -114,6 +147,7 @@ export default function ImageField({
           </div>
           <p className="mt-2 text-xs text-muted">
             {help ?? "Drag an image here, or choose a file. JPG, PNG or WebP, up to 8 MB."}
+            {crop && <span className="mt-0.5 block">Shown on the site as a {crop.label.toLowerCase()} - you can frame it after choosing.</span>}
           </p>
           {error && (
             <p className="mt-1.5 text-xs font-semibold text-red" role="alert">
@@ -130,10 +164,33 @@ export default function ImageField({
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];
-          if (file) void upload(file);
+          if (file) pick(file);
           e.target.value = "";
         }}
       />
+
+      {editing && (
+        <ImageCropper
+          source={editing.source}
+          fileName={editing.file?.name ?? (url.split("/").pop() || "image")}
+          fileType={editing.file?.type ?? (/\.png($|\?)/i.test(url) ? "image/png" : "image/jpeg")}
+          hint={crop}
+          onCancel={() => setEditing(null)}
+          onSkip={
+            editing.file
+              ? () => {
+                  const f = editing.file!;
+                  setEditing(null);
+                  void upload(f);
+                }
+              : undefined
+          }
+          onDone={(f) => {
+            setEditing(null);
+            void upload(f);
+          }}
+        />
+      )}
     </div>
   );
 }

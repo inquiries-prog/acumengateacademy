@@ -386,6 +386,7 @@ function EntryFields({ entry }: { entry?: ResultEntry }) {
         label="Student photo"
         value={entry?.image_url ?? ""}
         folder="results"
+        crop={{ aspect: 1, label: "Round results photo" }}
       />
 
       <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-white p-3.5">

@@ -40,6 +40,8 @@ export interface FieldDef {
   optionsFrom?: { table: string; value: string; label: string; orderBy?: string };
   /** A longtext edited in the Word-style editor (formatting and photos), stored as HTML. */
   richText?: boolean;
+  /** For an image: the frame the site shows it in, so the crop editor starts on that shape. */
+  crop?: { aspect: number; label: string };
 }
 
 export interface CollectionDef {
@@ -152,7 +154,7 @@ export const collections: CollectionDef[] = [
       { name: "title", label: "Card title", type: "text", required: true },
       { name: "banner_label", label: "Small label on the photo", type: "text" },
       { name: "description", label: "Description", type: "textarea", required: true },
-      { name: "image_url", label: "Photo", type: "image" },
+      { name: "image_url", label: "Photo", type: "image", crop: { aspect: 16 / 10, label: "Course card" } },
       altField,
       { name: "button_label", label: "Button text", type: "text" },
       {
@@ -225,6 +227,7 @@ export const collections: CollectionDef[] = [
         name: "image_url",
         label: "Card photo",
         type: "image",
+        crop: { aspect: 16 / 10, label: "Course card" },
         help: "Optional. Without a photo, the card shows the branch's illustration.",
       },
       altField,
@@ -293,7 +296,7 @@ export const collections: CollectionDef[] = [
       { name: "name", label: "Name", type: "text", required: true },
       { name: "title", label: "Title", type: "text", placeholder: "Lead Mentor" },
       { name: "bio", label: "Short bio", type: "textarea", required: true },
-      { name: "image_url", label: "Photo", type: "image" },
+      { name: "image_url", label: "Photo", type: "image", crop: { aspect: 4 / 3, label: "Mentor card" } },
       altField,
       visibleField,
       sortField,
@@ -332,7 +335,7 @@ export const collections: CollectionDef[] = [
           { value: "video", label: "Video testimonial" },
         ],
       },
-      { name: "image_url", label: "Photo (or video thumbnail)", type: "image" },
+      { name: "image_url", label: "Photo (or video thumbnail)", type: "image", crop: { aspect: 4 / 3, label: "Testimonial card" } },
       altField,
       {
         name: "video_id",
@@ -390,6 +393,7 @@ export const collections: CollectionDef[] = [
         name: "cover_url",
         label: "Cover image",
         type: "image",
+        crop: { aspect: 16 / 9, label: "News cover" },
         help: "Optional. Without one, the post gets its category's illustrated cover.",
       },
       {
