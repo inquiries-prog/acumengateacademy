@@ -50,7 +50,8 @@ export default function MentorsSection({ mentors }: { mentors: Mentor[] }) {
                   placeholderLabel="Faculty photo"
                   placeholder={{ kind: "person", name: m.name }}
                   sizes="(max-width: 640px) 85vw, (max-width: 1024px) 50vw, 33vw"
-                  className="transition-transform duration-500 ease-smooth group-hover:scale-105"
+                  /* Portrait photos in a 4:3 frame: anchor near the top so the face, not the torso, stays in view. */
+                  className="object-[50%_8%] transition-transform duration-500 ease-smooth group-hover:scale-105"
                 />
                 {m.image_url && (
                   <div
