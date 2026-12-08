@@ -28,7 +28,8 @@ export default function MentorsSection({ mentors }: { mentors: Mentor[] }) {
         <Rail
           as="ul"
           className="mt-10 sm:mt-14"
-          grid="sm:grid-cols-2 lg:grid-cols-3"
+          /* Four mentors sit in one row on a laptop rather than leaving one alone on a second row. */
+          grid={mentors.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3"}
           hint="Swipe to see all mentors"
         >
           {mentors.map((m, i) => (
