@@ -220,6 +220,9 @@ export default async function AdminDashboard({ searchParams }: { searchParams: S
             <Panel title="Top cities">
               <BarList items={ga.cities} />
             </Panel>
+            <Panel title="New vs returning" hint="Returning = this phone or browser has been on the site before." className="lg:col-span-3">
+              <Audience a={ga.audience} />
+            </Panel>
           </div>
         ) : (
           <NeedsGa />
@@ -435,6 +438,24 @@ function buildInsights(d: Dashboard): Insight[] {
         text: `1 in ${Math.max(1, Math.round(ga.visitors / d.leads.total))} visitors left their details.`,
       });
     }
+    const au = ga.audience;
+    const auTotal = au.newUsers + au.returning;
+    if (au.returning > 0 && auTotal >= 10) {
+      out.push({
+        tone: "info",
+        icon: "users",
+        text: `${pct(au.returning, auTotal)}% of visitors (${fmt(au.returning)}) came back for another look.`,
+      });
+      const rRate = au.returning > 0 ? au.returningLeads / au.returning : 0;
+      const nRate = au.newUsers > 0 ? au.newLeads / au.newUsers : 0;
+      if (au.returningLeads + au.newLeads >= 3 && nRate > 0 && rRate / nRate >= 1.5) {
+        out.push({
+          tone: "good",
+          icon: "funnel",
+          text: `Returning visitors are ${(rRate / nRate).toFixed(1)}× more likely to leave their details than first-timers, so reminders that bring people back (WhatsApp, Instagram) pay off.`,
+        });
+      }
+    }
     const lab = ga.labs[0];
     if (lab && lab.views > 0) {
       out.push({ tone: "good", icon: "flask", text: `“${lab.title}” is the most-opened Concept Lab (${fmt(lab.views)} views).`, href: "#labs", cta: "All labs" });
@@ -510,6 +531,38 @@ function Mini({ icon, label, value }: { icon: IconName; label: string; value: nu
       <div>
         <p className="font-display text-lg font-bold leading-none tabular-nums text-charcoal">{fmt(value)}</p>
         <p className="mt-0.5 text-[11px] text-muted">{label}</p>
+      </div>
+    </div>
+  );
+}
+
+function Audience({ a }: { a: { newUsers: number; returning: number; returningPrev: number; returningLeads: number; newLeads: number } }) {
+  const total = a.newUsers + a.returning;
+  if (total === 0) return <Empty>Nothing yet in this period.</Empty>;
+  const rate = (leads: number, users: number) => (users > 0 ? `${((leads / users) * 100).toFixed(1)}%` : "—");
+  return (
+    <div className="grid gap-5 sm:grid-cols-2 sm:items-center">
+      <SegmentBar
+        items={[
+          { label: "New visitors", value: a.newUsers },
+          { label: "Returning visitors", value: a.returning },
+        ].filter((x) => x.value > 0)}
+      />
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="rounded-xl bg-offwhite px-3 py-2.5">
+          <p className="text-[11px] text-muted">Came back</p>
+          <p className="mt-0.5 flex items-center gap-2 font-display text-xl font-bold tabular-nums text-charcoal">
+            {fmt(a.returning)} <Delta now={a.returning} before={a.returningPrev} />
+          </p>
+        </div>
+        <div className="rounded-xl bg-offwhite px-3 py-2.5">
+          <p className="text-[11px] text-muted">Left details</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-body">
+            <b className="text-charcoal">{rate(a.returningLeads, a.returning)}</b> of returning
+            <br />
+            <b className="text-charcoal">{rate(a.newLeads, a.newUsers)}</b> of new
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -82,6 +82,8 @@ export interface Dashboard {
         leadChannels: Named[];
         labs: { slug: string; title: string; views: number; visitors: number; tours: number; pyqs: number }[];
         labHubViews: number;
+        /** New vs returning visitors (same browser/device seen before). */
+        audience: { newUsers: number; returning: number; returningPrev: number; returningLeads: number; newLeads: number };
         live: { users: number; pages: Named[] };
         courses: { path: string; title: string; views: number; enrollClicks: number }[];
       };
@@ -296,6 +298,8 @@ export async function getDashboard(range: Range): Promise<Dashboard> {
       labEvents,
       coursePages,
       courseEnroll,
+      nvr,
+      nvrLeads,
     ] = await runReports(range, [
       { metrics: ["activeUsers", "sessions", "screenPageViews", "engagementRate", "userEngagementDuration"] },
       { dimensions: ["date"], metrics: ["activeUsers"], orderBy: { dimension: "date" }, limit: 120 },
@@ -311,9 +315,11 @@ export async function getDashboard(range: Range): Promise<Dashboard> {
       { dimensions: ["pagePath", "eventName"], metrics: ["eventCount"], events: [GA_EVENTS.labTourDone, GA_EVENTS.labPyqAttempt], pathPrefix: "/lab/", limit: 200 },
       { dimensions: ["pagePath", "pageTitle"], metrics: ["screenPageViews"], pathPrefix: "/courses", orderBy: { metric: "screenPageViews" }, limit: 30 },
       { dimensions: ["pagePath"], metrics: ["eventCount"], events: [GA_EVENTS.openEnroll], pathPrefix: "/courses", limit: 60 },
+      { dimensions: ["newVsReturning"], metrics: ["activeUsers"] },
+      { dimensions: ["newVsReturning"], metrics: ["activeUsers"], events: LEAD_EVENTS },
     ]);
-    const [[prevTotals], live] = await Promise.all([
-      runReports(range, [{ metrics: ["activeUsers"] }], range),
+    const [[prevTotals, prevNvr], live] = await Promise.all([
+      runReports(range, [{ metrics: ["activeUsers"] }, { dimensions: ["newVsReturning"], metrics: ["activeUsers"] }], range),
       runRealtime().catch(() => ({ users: 0, pages: [] as ReportRow[] })),
     ]);
 
@@ -390,6 +396,13 @@ export async function getDashboard(range: Range): Promise<Dashboard> {
         .map(([slug, v]) => ({ slug, title: labTitle(slug), ...v }))
         .sort((a, b) => b.views - a.views),
       labHubViews,
+      audience: {
+        newUsers: pickNvr(nvr, "new"),
+        returning: pickNvr(nvr, "returning"),
+        returningPrev: pickNvr(prevNvr, "returning"),
+        newLeads: pickNvr(nvrLeads, "new"),
+        returningLeads: pickNvr(nvrLeads, "returning"),
+      },
       live: {
         users: live.users,
         pages: live.pages.map((r) => ({
@@ -406,4 +419,9 @@ export async function getDashboard(range: Range): Promise<Dashboard> {
     dash.ga = { status: "error", message: err instanceof Error ? err.message : String(err) };
   }
   return dash;
+}
+
+/** Users for "new" or "returning" from a newVsReturning report. */
+function pickNvr(rows: ReportRow[], key: "new" | "returning"): number {
+  return rows.filter((r) => r.d[0] === key).reduce((a, r) => a + r.m[0], 0);
 }
