@@ -3,33 +3,71 @@ import type { Named } from "@/lib/analytics/dashboard";
 
 /**
  * Building blocks for the admin dashboard. Server components with no client
- * JavaScript: hover tooltips are plain CSS, so the dashboard stays light.
+ * JavaScript except the traffic chart (TrafficChart.tsx).
  *
- * Charts use one hue (the brand red) for the main measure and charcoal for
- * leads. Every bar also carries its number in text, so nothing depends on
- * colour alone.
+ * Colour: brand red is the one accent (visitors, the main measure); charcoal
+ * carries leads. Every bar and segment also shows its number in text, so
+ * nothing depends on colour alone.
  */
 
 const nf = new Intl.NumberFormat("en-IN");
 export const fmt = (n: number) => nf.format(Math.round(n));
 
+/* ------------------------------------------------------------------ icons */
+
+const ICONS = {
+  eye: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
+  users: "M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1 M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z M21 19v-1a4 4 0 0 0-3-3.9 M15.5 3.2a3.5 3.5 0 0 1 0 6.6",
+  funnel: "M3 4h18l-7 8.5V19l-4 2v-8.5L3 4Z",
+  phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z",
+  flask: "M9 3h6 M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3 M7.5 15h9",
+  book: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z M4 19a2 2 0 0 1 2-2h13",
+  bolt: "M13 2 4 14h7l-1 8 9-12h-7l1-8Z",
+  spark: "M12 3v4 M12 17v4 M3 12h4 M17 12h4 M5.6 5.6l2.8 2.8 M15.6 15.6l2.8 2.8 M5.6 18.4l2.8-2.8 M15.6 8.4l2.8-2.8",
+  doc: "M7 3h7l5 5v13H7V3Z M14 3v5h5 M10 13h6 M10 17h6",
+  arrow: "M5 12h14 M13 6l6 6-6 6",
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+export function Icon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
+
+/* --------------------------------------------------------------- layout */
+
 export function Section({
+  id,
+  icon,
   title,
   note,
   children,
   action,
 }: {
+  id?: string;
+  icon?: IconName;
   title: string;
   note?: string;
   children: React.ReactNode;
   action?: React.ReactNode;
 }) {
   return (
-    <section>
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-muted">{title}</h2>
-          {note && <p className="mt-0.5 text-xs text-body">{note}</p>}
+    <section id={id} className="scroll-mt-6">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="flex items-start gap-3">
+          {icon && (
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-red shadow-chip ring-1 ring-line">
+              <Icon name={icon} className="h-[18px] w-[18px]" />
+            </span>
+          )}
+          <div>
+            <h2 className="font-display text-lg font-bold leading-tight text-charcoal">{title}</h2>
+            {note && <p className="mt-0.5 text-[13px] text-body">{note}</p>}
+          </div>
         </div>
         {action}
       </div>
@@ -38,26 +76,109 @@ export function Section({
   );
 }
 
-export function Panel({ title, children, className = "" }: { title?: string; children: React.ReactNode; className?: string }) {
+export function Panel({
+  title,
+  hint,
+  children,
+  className = "",
+}: {
+  title?: string;
+  hint?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div className={`card p-4 sm:p-5 ${className}`}>
-      {title && <h3 className="mb-3 text-sm font-bold text-charcoal">{title}</h3>}
+    <div className={`rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5 ${className}`}>
+      {title && (
+        <div className="mb-4">
+          <h3 className="text-sm font-bold text-charcoal">{title}</h3>
+          {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
+        </div>
+      )}
       {children}
     </div>
   );
 }
 
+/* ---------------------------------------------------------------- stats */
+
 /** Change vs the previous period of the same length. */
-export function Delta({ now, before }: { now: number; before: number }) {
+export function Delta({ now, before, dark = false }: { now: number; before: number; dark?: boolean }) {
   if (before === 0 && now === 0) return null;
-  if (before === 0) return <span className="text-[11px] font-semibold text-green-700">new</span>;
+  const base = "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-bold";
+  if (before === 0)
+    return <span className={`${base} ${dark ? "bg-emerald-400/15 text-emerald-300" : "bg-green-50 text-green-700"}`}>new</span>;
   const pct = Math.round(((now - before) / before) * 100);
-  if (pct === 0) return <span className="text-[11px] font-semibold text-muted">same as before</span>;
+  if (pct === 0) return <span className={`${base} ${dark ? "bg-white/10 text-white/70" : "bg-offwhite text-muted"}`}>±0%</span>;
   const up = pct > 0;
+  const tone = up
+    ? dark
+      ? "bg-emerald-400/15 text-emerald-300"
+      : "bg-green-50 text-green-700"
+    : dark
+      ? "bg-red/25 text-[#FF9EA1]"
+      : "bg-red/10 text-red-dark";
   return (
-    <span className={`text-[11px] font-semibold ${up ? "text-green-700" : "text-red-dark"}`}>
-      {up ? "▲" : "▼"} {Math.abs(pct)}% <span className="font-normal text-muted">vs previous</span>
+    <span className={`${base} ${tone}`} title="Compared with the previous period of the same length">
+      {up ? "↑" : "↓"} {Math.abs(pct)}%
     </span>
+  );
+}
+
+/** A tiny trend line for a headline tile. */
+export function Sparkline({ values, className = "" }: { values: number[]; className?: string }) {
+  if (values.length < 2 || values.every((v) => v === 0)) {
+    return <div className={`h-9 border-b border-dashed border-white/15 ${className}`} />;
+  }
+  const max = Math.max(...values);
+  const W = 120;
+  const H = 36;
+  const pts = values.map((v, i) => `${((i / (values.length - 1)) * W).toFixed(1)},${(H - 2 - (v / max) * (H - 6)).toFixed(1)}`);
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={`h-9 w-full ${className}`} aria-hidden="true">
+      <polyline points={`0,${H} ${pts.join(" ")} ${W},${H}`} fill="currentColor" opacity="0.14" />
+      <polyline points={pts.join(" ")} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+/** Headline number on the dark header panel. */
+export function HeroStat({
+  label,
+  value,
+  sub,
+  delta,
+  trend,
+  tone = "red",
+  href,
+}: {
+  label: string;
+  value: string;
+  sub?: React.ReactNode;
+  delta?: React.ReactNode;
+  trend?: number[];
+  tone?: "red" | "white";
+  href?: string;
+}) {
+  const body = (
+    <>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/55">{label}</p>
+        {delta}
+      </div>
+      <p className="mt-1.5 font-display text-[2rem] font-bold leading-none tabular-nums text-white">{value}</p>
+      <p className="mt-1.5 min-h-4 text-xs text-white/55">{sub}</p>
+      {trend && <Sparkline values={trend} className={`mt-2 ${tone === "red" ? "text-red" : "text-white/80"}`} />}
+    </>
+  );
+  const cls =
+    "block rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10 backdrop-blur-sm transition-colors";
+  return href ? (
+    <Link href={href} className={`${cls} hover:bg-white/[0.1]`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
   );
 }
 
@@ -65,92 +186,33 @@ export function StatTile({
   label,
   value,
   hint,
-  delta,
   href,
+  accent = false,
 }: {
   label: string;
   value: string;
   hint?: React.ReactNode;
-  delta?: React.ReactNode;
   href?: string;
+  accent?: boolean;
 }) {
   const body = (
     <>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className="mt-1 font-display text-3xl font-bold tabular-nums text-charcoal">{value}</p>
-      <div className="mt-1 min-h-4 space-x-1.5 text-xs text-body">
-        {delta}
-        {hint && <span>{hint}</span>}
-      </div>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">{label}</p>
+      <p className={`mt-1 font-display text-2xl font-bold tabular-nums ${accent ? "text-red" : "text-charcoal"}`}>{value}</p>
+      {hint && <p className="mt-0.5 text-xs text-body">{hint}</p>}
     </>
   );
+  const cls = "block rounded-2xl border border-line bg-white p-4 shadow-card";
   return href ? (
-    <Link href={href} className="card block p-4 transition-shadow hover:shadow-md">
+    <Link href={href} className={`${cls} transition-shadow hover:shadow-card-hover`}>
       {body}
     </Link>
   ) : (
-    <div className="card p-4">{body}</div>
+    <div className={cls}>{body}</div>
   );
 }
 
-function shortDay(iso: string) {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
-}
-
-/**
- * One measure per day as thin bars, with a CSS tooltip on hover/focus.
- * Small multiples (visitors above, leads below) instead of one dual-axis chart.
- */
-export function DayBars({
-  days,
-  values,
-  label,
-  tone = "red",
-  height = 120,
-}: {
-  days: string[];
-  values: number[];
-  label: string;
-  tone?: "red" | "charcoal";
-  height?: number;
-}) {
-  const max = Math.max(1, ...values);
-  const total = values.reduce((a, b) => a + b, 0);
-  const bar = tone === "red" ? "bg-red" : "bg-charcoal";
-  return (
-    <div>
-      <div className="mb-2 flex items-baseline justify-between gap-2">
-        <p className="text-xs font-semibold text-charcoal">{label}</p>
-        <p className="text-xs tabular-nums text-muted">
-          {fmt(total)} total · best day {fmt(Math.max(0, ...values))}
-        </p>
-      </div>
-      <div className="relative" style={{ height }}>
-        {/* Recessive guide lines at the top and middle. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-line" />
-        <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-line" />
-        <div className="absolute inset-0 flex items-end gap-[2px] border-b border-line">
-          {values.map((v, i) => (
-            <div key={days[i]} tabIndex={0} className="group relative flex h-full flex-1 items-end outline-none">
-              <div
-                className={`w-full rounded-t-[3px] ${bar} transition-opacity group-hover:opacity-80`}
-                style={{ height: v > 0 ? `max(2px, ${(v / max) * 100}%)` : 0 }}
-              />
-              <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-charcoal px-2 py-1 text-[11px] font-semibold text-white shadow-lg group-hover:block group-focus:block">
-                {shortDay(days[i])}: {fmt(v)}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="mt-1 flex justify-between text-[10px] text-muted">
-        <span>{shortDay(days[0])}</span>
-        {days.length > 2 && <span>{shortDay(days[Math.floor(days.length / 2)])}</span>}
-        <span>{shortDay(days[days.length - 1])}</span>
-      </div>
-    </div>
-  );
-}
+/* --------------------------------------------------------------- charts */
 
 /** Ranked horizontal bars: label, bar, number (and share of total). */
 export function BarList({
@@ -164,27 +226,32 @@ export function BarList({
   tone?: "red" | "charcoal";
   showShare?: boolean;
 }) {
-  if (items.length === 0) return <p className="py-3 text-sm text-muted">{empty}</p>;
+  if (items.length === 0) return <Empty>{empty}</Empty>;
   const max = Math.max(1, ...items.map((i) => i.value));
   const total = items.reduce((a, b) => a + b.value, 0);
-  const bar = tone === "red" ? "bg-red/75" : "bg-charcoal/70";
+  const bar = tone === "red" ? "bg-gradient-to-r from-red/60 to-red" : "bg-gradient-to-r from-charcoal/50 to-charcoal/85";
   return (
-    <ul className="space-y-2.5">
-      {items.map((it) => (
+    <ul className="space-y-3">
+      {items.map((it, i) => (
         <li key={it.label + (it.sub ?? "")} title={`${it.label}: ${fmt(it.value)}`}>
           <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="min-w-0 truncate text-charcoal">
-              {it.label}
-              {it.sub && <span className="ml-1.5 text-xs text-muted">{it.sub}</span>}
+            <span className="flex min-w-0 items-baseline gap-2">
+              <span className="w-4 shrink-0 text-right text-[11px] font-semibold tabular-nums text-muted">{i + 1}</span>
+              <span className="min-w-0 truncate text-charcoal">
+                {it.label}
+                {it.sub && <span className="ml-1.5 text-xs text-muted">{it.sub}</span>}
+              </span>
             </span>
-            <span className="shrink-0 tabular-nums text-charcoal">
-              <b>{fmt(it.value)}</b>
+            <span className="shrink-0 tabular-nums">
+              <b className="text-charcoal">{fmt(it.value)}</b>
               {showShare && total > 0 && (
-                <span className="ml-1.5 text-xs text-muted">{Math.round((it.value / total) * 100)}%</span>
+                <span className="ml-1.5 inline-block w-8 text-right text-xs text-muted">
+                  {Math.round((it.value / total) * 100)}%
+                </span>
               )}
             </span>
           </div>
-          <div className="mt-1 h-1.5 rounded-full bg-offwhite">
+          <div className="ml-6 mt-1.5 h-1.5 rounded-full bg-offwhite">
             <div className={`h-1.5 rounded-full ${bar}`} style={{ width: `${Math.max(2, (it.value / max) * 100)}%` }} />
           </div>
         </li>
@@ -193,41 +260,87 @@ export function BarList({
   );
 }
 
-/** Visitors -> engaged with a form -> left their details. */
-export function Funnel({ steps }: { steps: { label: string; value: number; note?: string }[] }) {
+/** One bar split into parts (e.g. phone / laptop / tablet), labelled below. */
+export function SegmentBar({ items }: { items: Named[] }) {
+  const total = items.reduce((a, b) => a + b.value, 0);
+  if (total === 0) return <Empty>Nothing yet in this period.</Empty>;
+  const tones = ["bg-red", "bg-charcoal", "bg-[#B8B4AF]", "bg-[#DCD8D3]"];
+  const dots = ["bg-red", "bg-charcoal", "bg-[#B8B4AF]", "bg-[#DCD8D3]"];
+  return (
+    <div>
+      <div className="flex h-3.5 gap-[2px] overflow-hidden rounded-full">
+        {items.slice(0, 4).map((it, i) => (
+          <div
+            key={it.label}
+            className={`${tones[i]} first:rounded-l-full last:rounded-r-full`}
+            style={{ width: `${(it.value / total) * 100}%` }}
+            title={`${it.label}: ${fmt(it.value)}`}
+          />
+        ))}
+      </div>
+      <ul className="mt-4 space-y-2.5">
+        {items.slice(0, 4).map((it, i) => (
+          <li key={it.label} className="flex items-center justify-between gap-3 text-sm">
+            <span className="flex items-center gap-2 text-charcoal">
+              <span className={`h-2.5 w-2.5 rounded-full ${dots[i]}`} />
+              {it.label}
+            </span>
+            <span className="tabular-nums">
+              <b className="text-charcoal">{Math.round((it.value / total) * 100)}%</b>
+              <span className="ml-1.5 text-xs text-muted">{fmt(it.value)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Visitors -> tried a form -> sent details, as connected steps. */
+export function FunnelSteps({ steps }: { steps: { label: string; value: number; icon: IconName }[] }) {
   const top = Math.max(1, steps[0]?.value ?? 1);
   return (
-    <ol className="space-y-3">
+    <ol className="grid gap-3 sm:grid-cols-3">
       {steps.map((s, i) => {
         const prev = i > 0 ? steps[i - 1].value : 0;
-        const rate = i > 0 && prev > 0 ? Math.round((s.value / prev) * 1000) / 10 : null;
+        const rate = i > 0 && prev > 0 ? (s.value / prev) * 100 : null;
         return (
-          <li key={s.label}>
-            <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="text-charcoal">
-                <span className="mr-2 inline-grid h-5 w-5 place-items-center rounded-full bg-offwhite text-[11px] font-bold text-muted">
-                  {i + 1}
+          <li key={s.label} className="relative">
+            <div className={`h-full rounded-2xl p-4 ${i === steps.length - 1 ? "bg-charcoal text-white" : "bg-offwhite text-charcoal"}`}>
+              <div className="flex items-center justify-between">
+                <span className={`grid h-8 w-8 place-items-center rounded-lg ${i === steps.length - 1 ? "bg-white/10 text-white" : "bg-white text-red shadow-chip"}`}>
+                  <Icon name={s.icon} />
                 </span>
-                {s.label}
-              </span>
-              <span className="tabular-nums">
-                <b className="text-charcoal">{fmt(s.value)}</b>
-                {rate !== null && <span className="ml-1.5 text-xs text-muted">{rate}% of step {i}</span>}
-              </span>
+                <span className={`text-[11px] font-semibold ${i === steps.length - 1 ? "text-white/55" : "text-muted"}`}>
+                  {rate === null ? `Step ${i + 1}` : (
+                    <span className={`rounded-full px-2 py-0.5 font-bold ${i === steps.length - 1 ? "bg-red text-white" : "bg-red/10 text-red"}`}>
+                      {rate < 10 ? rate.toFixed(1) : Math.round(rate)}% of step {i}
+                    </span>
+                  )}
+                </span>
+              </div>
+              <p className="mt-3 font-display text-3xl font-bold tabular-nums">{fmt(s.value)}</p>
+              <p className={`mt-0.5 text-sm ${i === steps.length - 1 ? "text-white/75" : "text-body"}`}>{s.label}</p>
+              <div className={`mt-3 h-1.5 rounded-full ${i === steps.length - 1 ? "bg-white/10" : "bg-white"}`}>
+                <div className="h-1.5 rounded-full bg-red" style={{ width: `${Math.max(2, (s.value / top) * 100)}%` }} />
+              </div>
             </div>
-            <div className="mt-1.5 h-3 rounded-md bg-offwhite">
-              <div
-                className="h-3 rounded-md bg-red"
-                style={{ width: `${Math.max(1.5, (s.value / top) * 100)}%`, opacity: 1 - i * 0.22 }}
-              />
-            </div>
-            {s.note && <p className="mt-1 text-[11px] text-muted">{s.note}</p>}
           </li>
         );
       })}
     </ol>
   );
 }
+
+export function Empty({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="grid place-items-center rounded-xl border border-dashed border-line bg-offwhite/60 px-4 py-6 text-center text-sm text-muted">
+      {children}
+    </div>
+  );
+}
+
+/* ----------------------------------------------------------------- misc */
 
 export function RangeTabs({ range }: { range: number }) {
   const opts = [
@@ -236,14 +349,14 @@ export function RangeTabs({ range }: { range: number }) {
     { v: 90, label: "90 days" },
   ];
   return (
-    <nav aria-label="Time range" className="inline-flex rounded-xl border border-line bg-white p-1">
+    <nav aria-label="Time range" className="inline-flex rounded-xl bg-white/[0.08] p-1 ring-1 ring-white/10">
       {opts.map((o) => (
         <Link
           key={o.v}
           href={`/admin?range=${o.v}`}
           aria-current={o.v === range ? "page" : undefined}
           className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-            o.v === range ? "bg-charcoal text-white" : "text-body hover:text-charcoal"
+            o.v === range ? "bg-white text-charcoal shadow" : "text-white/70 hover:text-white"
           }`}
         >
           {o.label}
