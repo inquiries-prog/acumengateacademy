@@ -50,6 +50,9 @@ export default async function AdminDashboard({ searchParams }: { searchParams: S
   const today = now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
 
   const insights = buildInsights(d);
+  // GA collects instantly (the live strip) but builds daily totals later;
+  // a brand-new property can show 0 for up to a day.
+  const processing = Boolean(ga && ga.visitors === 0);
 
   return (
     <div className="space-y-10">
@@ -93,7 +96,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: S
             </span>
             {ga.live.pages.length > 0 && (
               <span className="flex min-w-0 flex-wrap gap-1.5">
-                {ga.live.pages.slice(0, 4).map((p) => (
+                {ga.live.pages.filter((p) => p.label !== "(other)").slice(0, 4).map((p) => (
                   <span key={p.label} className="max-w-[16rem] truncate rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-white/80">
                     {p.label}
                     {p.value > 1 && <b className="ml-1 text-white">×{p.value}</b>}
@@ -110,7 +113,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: S
             label="Visitors"
             value={ga ? fmt(ga.visitors) : "—"}
             delta={ga ? <Delta dark now={ga.visitors} before={ga.visitorsPrev} /> : undefined}
-            sub={ga ? `${fmt(ga.views)} page views` : "needs Google Analytics"}
+            sub={processing ? "Google is still counting…" : ga ? `${fmt(ga.views)} page views` : "needs Google Analytics"}
             trend={ga?.perDay}
           />
           <HeroStat
@@ -136,6 +139,22 @@ export default async function AdminDashboard({ searchParams }: { searchParams: S
       </header>
 
       <GaNotice d={d} />
+
+      {processing && (
+        <div className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4 text-sm shadow-card">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-offwhite text-red">
+            <Icon name="eye" />
+          </span>
+          <div>
+            <p className="font-semibold text-charcoal">Visits are being recorded; Google is still adding them up</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-body">
+              Google Analytics collects every visit instantly (that&apos;s the live count above), but builds the daily
+              totals later. For a new setup the first totals can take up to 24 hours; after that they update every
+              few hours.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Jump menu */}
       <nav aria-label="Dashboard sections" className="-mt-4 flex gap-2 overflow-x-auto pb-1 text-xs font-semibold [scrollbar-width:none]">
