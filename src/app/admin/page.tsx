@@ -54,6 +54,35 @@ export default async function AdminDashboard({ searchParams }: { searchParams: S
 
       <GaNotice d={d} />
 
+      {ga && (
+        <div className="card flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-sm">
+          <span className="flex items-center gap-2 font-semibold text-charcoal">
+            <span className="relative flex h-2.5 w-2.5">
+              {ga.live.users > 0 && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-60" />
+              )}
+              <span
+                className={`relative inline-flex h-2.5 w-2.5 rounded-full ${ga.live.users > 0 ? "bg-green-600" : "bg-line"}`}
+              />
+            </span>
+            Right now: {fmt(ga.live.users)} visitor{ga.live.users === 1 ? "" : "s"}
+            <span className="font-normal text-muted">(last 30 min)</span>
+          </span>
+          {ga.live.pages.length > 0 && (
+            <span className="min-w-0 truncate text-xs text-body">
+              on{" "}
+              {ga.live.pages.map((p, i) => (
+                <span key={p.label}>
+                  {i > 0 && ", "}
+                  <b className="font-semibold text-charcoal">{p.label}</b>
+                  {p.value > 1 && ` (${p.value})`}
+                </span>
+              ))}
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Headline numbers */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile
@@ -70,7 +99,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: S
         <StatTile
           label="Lead rate"
           value={leadRate === null ? "—" : `${leadRate < 10 ? leadRate.toFixed(1) : Math.round(leadRate)}%`}
-          hint={leadRate === null ? "needs Google Analytics" : "leads ÷ visitors"}
+          hint={!ga ? "needs Google Analytics" : leadRate === null ? "no visitors yet" : "leads ÷ visitors"}
         />
         <StatTile
           label="Paid enrollments"

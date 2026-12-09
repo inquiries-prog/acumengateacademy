@@ -413,6 +413,27 @@ export async function setLeadContacted(
   }
 }
 
+/**
+ * Deletes a lead for good (test entries, spam). Paid enrollments can't be
+ * deleted: they carry a GST invoice number, and invoice records must be kept.
+ */
+export async function deleteLead(
+  table: "general_enquiries" | "seminar_leads" | "demo_registrations" | "enrollments" | "lab_leads",
+  id: string,
+): Promise<ActionResult> {
+  try {
+    await requireAdmin();
+    let query = client().from(table).delete().eq("id", id);
+    if (table === "enrollments") query = query.neq("status", "paid");
+    const { error } = await query;
+    if (error) throw new Error(error.message);
+    revalidatePath("/admin", "layout");
+    return { ok: true, message: "Lead deleted." };
+  } catch (err) {
+    return { ok: false, message: err instanceof Error ? err.message : "Could not delete." };
+  }
+}
+
 export async function saveLeadNotes(
   table: "general_enquiries" | "seminar_leads" | "demo_registrations" | "lab_leads",
   id: string,

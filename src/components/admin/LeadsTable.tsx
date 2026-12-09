@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { saveLeadNotes, setLeadContacted, type ActionResult } from "@/lib/admin/actions";
+import { deleteLead, saveLeadNotes, setLeadContacted, type ActionResult } from "@/lib/admin/actions";
 import { StatusMessage } from "./Fields";
 import { telHref } from "@/lib/utils";
 
@@ -66,6 +66,13 @@ export default function LeadsTable({
   function toggleContacted(id: string, next: boolean) {
     startTransition(async () => {
       setStatus(await setLeadContacted(table, id, next));
+    });
+  }
+
+  function remove(id: string, name: string) {
+    if (!window.confirm(`Delete ${name || "this lead"} for good? This can't be undone.`)) return;
+    startTransition(async () => {
+      setStatus(await deleteLead(table, id));
     });
   }
 
@@ -211,13 +218,22 @@ export default function LeadsTable({
                     </div>
                   </form>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setOpenNotes(id)}
-                    className="mt-2 text-xs font-semibold text-red hover:underline"
-                  >
-                    {String(row.notes ?? "") ? "Edit note" : "+ Add a note"}
-                  </button>
+                  <div className="mt-2 flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setOpenNotes(id)}
+                      className="text-xs font-semibold text-red hover:underline"
+                    >
+                      {String(row.notes ?? "") ? "Edit note" : "+ Add a note"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => remove(id, String(row[nameKey] ?? ""))}
+                      className="text-xs font-semibold text-muted hover:text-red hover:underline"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 )}
               </li>
             );

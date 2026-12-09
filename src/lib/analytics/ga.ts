@@ -176,3 +176,47 @@ export function runReports(days: number, reqs: ReportRequest[], offsetDays = 0):
   value.catch(() => cache.delete(key));
   return value;
 }
+
+const rtCache: { at: number; value: Promise<{ users: number; pages: ReportRow[] }> } = { at: 0, value: Promise.resolve({ users: 0, pages: [] }) };
+
+/**
+ * Visitors in the last 30 minutes and the pages they're on. Realtime data
+ * isn't subject to GA's processing delay, so this works from the first hour.
+ * Cached for one minute.
+ */
+export function runRealtime(): Promise<{ users: number; pages: ReportRow[] }> {
+  if (Date.now() - rtCache.at < 60_000) return rtCache.value;
+  const call = async (body: object) => {
+    const res = await fetch(
+      `https://analyticsdata.googleapis.com/v1beta/properties/${process.env.GA_PROPERTY_ID}:runRealtimeReport`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        cache: "no-store",
+      },
+    );
+    const json = (await res.json()) as {
+      rows?: { dimensionValues?: { value: string }[]; metricValues?: { value: string }[] }[];
+      error?: { message?: string };
+    };
+    if (!res.ok) throw new Error(json.error?.message || `Google Analytics error (${res.status})`);
+    return (json.rows ?? []).map((row) => ({
+      d: (row.dimensionValues ?? []).map((v) => v.value),
+      m: (row.metricValues ?? []).map((v) => Number(v.value) || 0),
+    }));
+  };
+  const value = Promise.all([
+    call({ metrics: [{ name: "activeUsers" }] }),
+    call({
+      dimensions: [{ name: "unifiedScreenName" }],
+      metrics: [{ name: "activeUsers" }],
+      orderBys: [{ metric: { metricName: "activeUsers" }, desc: true }],
+      limit: 6,
+    }),
+  ]).then(([total, pages]) => ({ users: total[0]?.m[0] ?? 0, pages }));
+  rtCache.at = Date.now();
+  rtCache.value = value;
+  value.catch(() => (rtCache.at = 0));
+  return value;
+}

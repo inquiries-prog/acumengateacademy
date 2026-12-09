@@ -1,7 +1,7 @@
 import { getServiceClient } from "@/lib/supabase";
 import { LABS } from "@/lib/labs";
 import { GA_EVENTS } from "@/lib/track";
-import { gaConfigured, runReports, type ReportRow } from "./ga";
+import { gaConfigured, runRealtime, runReports, type ReportRow } from "./ga";
 
 /**
  * Everything the admin dashboard shows, gathered in one place.
@@ -78,6 +78,7 @@ export interface Dashboard {
         leadChannels: Named[];
         labs: { slug: string; title: string; views: number; visitors: number; tours: number; pyqs: number }[];
         labHubViews: number;
+        live: { users: number; pages: Named[] };
         courses: { path: string; title: string; views: number; enrollClicks: number }[];
       };
 }
@@ -307,7 +308,10 @@ export async function getDashboard(range: Range): Promise<Dashboard> {
       { dimensions: ["pagePath", "pageTitle"], metrics: ["screenPageViews"], pathPrefix: "/courses", orderBy: { metric: "screenPageViews" }, limit: 30 },
       { dimensions: ["pagePath"], metrics: ["eventCount"], events: [GA_EVENTS.openEnroll], pathPrefix: "/courses", limit: 60 },
     ]);
-    const [prevTotals] = await runReports(range, [{ metrics: ["activeUsers"] }], range);
+    const [[prevTotals], live] = await Promise.all([
+      runReports(range, [{ metrics: ["activeUsers"] }], range),
+      runRealtime().catch(() => ({ users: 0, pages: [] as ReportRow[] })),
+    ]);
 
     const t = totals[0]?.m ?? [0, 0, 0, 0, 0];
     const dailyMap = new Map(daily.map((r) => [`${r.d[0].slice(0, 4)}-${r.d[0].slice(4, 6)}-${r.d[0].slice(6, 8)}`, r.m[0]]));
@@ -382,6 +386,13 @@ export async function getDashboard(range: Range): Promise<Dashboard> {
         .map(([slug, v]) => ({ slug, title: labTitle(slug), ...v }))
         .sort((a, b) => b.views - a.views),
       labHubViews,
+      live: {
+        users: live.users,
+        pages: live.pages.map((r) => ({
+          label: r.d[0].replace(/\s*\|\s*Acumen Gate Academy\s*$/i, ""),
+          value: r.m[0],
+        })),
+      },
       courses: [...courseMap.entries()]
         .map(([path, v]) => ({ path, title: v.title, views: v.views, enrollClicks: enrollByPath.get(path) ?? 0 }))
         .sort((a, b) => b.views - a.views)

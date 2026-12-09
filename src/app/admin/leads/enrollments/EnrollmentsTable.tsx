@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { StatusMessage } from "@/components/admin/Fields";
-import { setLeadContacted, type ActionResult } from "@/lib/admin/actions";
+import { deleteLead, setLeadContacted, type ActionResult } from "@/lib/admin/actions";
 import { formatRupees } from "@/lib/fees";
 import type { Enrollment, EnrollmentStatus } from "@/lib/types";
 import { telHref } from "@/lib/utils";
@@ -178,6 +178,24 @@ export default function EnrollmentsTable({ rows }: { rows: Enrollment[] }) {
                   )}
                   <Row label="Billing address" value={row.billing_address} />
                 </dl>
+
+                {/* Paid rows carry a GST invoice number, so they can't be deleted. */}
+                {row.status !== "paid" && (
+                  <div className="mt-2 text-right">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!window.confirm(`Delete ${row.full_name || "this entry"} for good? This can't be undone.`)) return;
+                        startTransition(async () => {
+                          setStatus(await deleteLead("enrollments", row.id));
+                        });
+                      }}
+                      className="text-xs font-semibold text-muted hover:text-red hover:underline"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                )}
               </li>
             );
           })}
