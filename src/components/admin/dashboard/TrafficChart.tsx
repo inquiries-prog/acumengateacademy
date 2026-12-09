@@ -60,7 +60,6 @@ export default function TrafficChart({
     ? `M${Math.max(0, pts[0][0] - 6)},${pts[0][1]} L${pts[0][0]},${pts[0][1]}`
     : pts.map(([px, py], k) => `${k === 0 ? "M" : "L"}${px.toFixed(1)},${py.toFixed(1)}`).join(" ");
   const area = pts.length > 1 ? `${line} L${x(n - 1)},${H} L${x(from)},${H} Z` : "";
-  const totalV = vals?.reduce((a, b) => a + b, 0) ?? 0;
   const notTracked = Boolean(visitors && tracked > 0);
   const totalL = leads.reduce((a, b) => a + b, 0);
 
@@ -78,8 +77,9 @@ export default function TrafficChart({
       <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-body">
         {visitors && (
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-red" /> Visitors{" "}
-            <b className="tabular-nums text-charcoal">{nf.format(totalV)}</b>
+            {/* No total here on purpose: adding up daily visitors counts a returning
+                person once per day, so it would disagree with the unique Visitors tile. */}
+            <span className="h-2.5 w-2.5 rounded-full bg-red" /> Visitors per day
           </span>
         )}
         <span className="flex items-center gap-1.5">
