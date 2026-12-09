@@ -3,27 +3,54 @@ import { createSign } from "node:crypto";
 /**
  * Google Analytics 4 Data API, read from the admin dashboard.
  *
- * Auth is a Google Cloud service account that has been added as a "Viewer" on
- * the GA4 property. No SDK: a service account only needs a signed JWT swapped
- * for an access token, which keeps the dependency list as it was.
+ * No SDK; two ways to sign in, whichever env is set:
  *
- * Env:
- *   GA_PROPERTY_ID      numeric property id, e.g. 412345678
- *   GA_CLIENT_EMAIL     the service account's email
- *   GA_PRIVATE_KEY      its private key (the "\n" escapes from the JSON are fine)
+ *  1. A Google account's refresh token (used in production). The account that
+ *     owns the GA property signs in once with scripts/ga-connect.mjs, which
+ *     prints the token. Needed because GA refused to add a service account as
+ *     a user on this Workspace-owned property.
+ *       GA_OAUTH_CLIENT_ID, GA_OAUTH_CLIENT_SECRET, GA_REFRESH_TOKEN
+ *
+ *  2. A service account added as a "Viewer" on the property.
+ *       GA_CLIENT_EMAIL, GA_PRIVATE_KEY (the "\n" escapes from the JSON are fine)
+ *
+ * Both need GA_PROPERTY_ID (numeric, e.g. 568564961).
  *
  * Results are cached in memory for 10 minutes: GA's own numbers lag by a few
  * minutes anyway, and the quota is per property per hour.
  */
 
+function useRefreshToken(): boolean {
+  return Boolean(
+    process.env.GA_OAUTH_CLIENT_ID && process.env.GA_OAUTH_CLIENT_SECRET && process.env.GA_REFRESH_TOKEN,
+  );
+}
+
 export function gaConfigured(): boolean {
-  return Boolean(process.env.GA_PROPERTY_ID && process.env.GA_CLIENT_EMAIL && process.env.GA_PRIVATE_KEY);
+  return Boolean(
+    process.env.GA_PROPERTY_ID &&
+      (useRefreshToken() || (process.env.GA_CLIENT_EMAIL && process.env.GA_PRIVATE_KEY)),
+  );
 }
 
 let token: { value: string; expires: number } | null = null;
 
 async function accessToken(): Promise<string> {
   if (token && token.expires > Date.now() + 60_000) return token.value;
+  if (useRefreshToken()) {
+    const res = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "refresh_token",
+        client_id: process.env.GA_OAUTH_CLIENT_ID!,
+        client_secret: process.env.GA_OAUTH_CLIENT_SECRET!,
+        refresh_token: process.env.GA_REFRESH_TOKEN!,
+      }),
+      cache: "no-store",
+    });
+    return saveToken(res);
+  }
   const email = process.env.GA_CLIENT_EMAIL!;
   const key = process.env.GA_PRIVATE_KEY!.replace(/\\n/g, "\n");
   const now = Math.floor(Date.now() / 1000);
@@ -45,6 +72,10 @@ async function accessToken(): Promise<string> {
     }),
     cache: "no-store",
   });
+  return saveToken(res);
+}
+
+async function saveToken(res: Response): Promise<string> {
   const body = (await res.json()) as { access_token?: string; expires_in?: number; error_description?: string };
   if (!res.ok || !body.access_token) throw new Error(body.error_description || `Google sign-in failed (${res.status})`);
   token = { value: body.access_token, expires: Date.now() + (body.expires_in ?? 3600) * 1000 };

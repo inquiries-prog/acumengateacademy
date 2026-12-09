@@ -7,7 +7,7 @@ come from Google Analytics 4 (GA4). Two parts need setting up:
 1. **The tag:** the website sends visits to GA4. Already done: the measurement ID
    `G-N14ZLNEVRQ` is built into `src/app/(site)/layout.tsx`. `NEXT_PUBLIC_GA_ID` overrides it,
    and `NEXT_PUBLIC_GA_ID=off` turns tracking off.
-2. **The reader:** the admin dashboard reads the numbers back. Needs a service account.
+2. **The reader:** the admin dashboard reads the numbers back with a read-only Google sign-in.
 
 Both are free.
 
@@ -21,30 +21,38 @@ Both are free.
 4. Copy the **Measurement ID** (looks like `G-XXXXXXXXXX`).
 5. **Admin → Property details**: copy the **Property ID** (a number like `412345678`).
 
-## 2. Create the service account (about 5 min)
+## 2. Let the dashboard read GA (current setup, about 10 min)
 
-1. Go to <https://console.cloud.google.com>, then create or pick a project.
-2. **APIs & Services → Library**, search for **Google Analytics Data API**, and click **Enable**.
-3. **IAM & Admin → Service accounts → Create service account.** Name it `dashboard-reader`.
-   Skip the optional roles.
-4. Open the new account. Under **Keys → Add key → Create new key → JSON**, a file downloads.
-5. Back in GA4, go to **Admin → Property access management → + → Add users**. Paste the
-   service account's email (from the JSON, `client_email`) and give it the role **Viewer**.
+GA refused to add a service account as a user on this property (it belongs to the
+acumenhr.in Workspace: "This email doesn't match a Google Account"). So the dashboard
+signs in as the property owner instead, with a read-only refresh token.
+
+Google Cloud project: **acumen-gate-academy** (Google Analytics Data API enabled).
+
+1. **Google Auth Platform → Get started.** App name "Acumen Dashboard", audience
+   **Internal** (only acumenhr.in accounts, no Google review needed, and the token
+   doesn't expire after 7 days the way "External / Testing" tokens do).
+2. **Clients → Create client → Desktop app**, then download the JSON.
+3. Run `node scripts/ga-connect.mjs path/to/client_secret_….json`, sign in as the GA
+   owner (inquiries@acumenhr.in) and click **Allow**. This writes the values to `.env.local`.
 
 ## 3. Add the environment variables
 
-Add these in Hostinger (website → Environment variables), and in `.env.local` for local runs:
+Add these four in Hostinger (website → Environment variables), with the same values as
+`.env.local`, then redeploy:
 
 ```
-GA_PROPERTY_ID=412345678
-GA_CLIENT_EMAIL=dashboard-reader@your-project.iam.gserviceaccount.com
-GA_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----\n"
+GA_PROPERTY_ID=568564961
+GA_OAUTH_CLIENT_ID=…apps.googleusercontent.com
+GA_OAUTH_CLIENT_SECRET=…
+GA_REFRESH_TOKEN=…
 ```
 
-`GA_PRIVATE_KEY` is the `private_key` value from the JSON file, pasted exactly as it is,
-`\n` included. Keep the JSON file private and never commit it.
+Keep them secret and never commit them. To disconnect, remove access for "Acumen Dashboard"
+at <https://myaccount.google.com/permissions>; then re-run step 3 to reconnect.
 
-Redeploy after adding them.
+(The code also accepts a service account, `GA_CLIENT_EMAIL` + `GA_PRIVATE_KEY`, if GA ever
+allows adding one as a Viewer.)
 
 ## What gets tracked
 
@@ -68,4 +76,4 @@ sent to Google.
 - Visitors with ad blockers aren't counted by GA, so the lead totals (from Supabase) are
   the exact ones, and the GA funnel undercounts slightly.
 - If the dashboard shows "Couldn't load Google Analytics", it prints Google's reason. Usually
-  the service account hasn't been added as a Viewer, or the Data API isn't enabled.
+  the refresh token was revoked (re-run `scripts/ga-connect.mjs`) or the Data API was disabled.
