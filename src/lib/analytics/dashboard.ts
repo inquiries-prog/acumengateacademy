@@ -15,6 +15,9 @@ import { gaConfigured, runRealtime, runReports, type ReportRow } from "./ga";
 
 export type Range = 7 | 30 | 90;
 
+/** The day the GA4 tag went live. Earlier days have no data (not zero visits). */
+export const GA_TRACKING_START = "2026-12-09";
+
 export interface Named {
   label: string;
   value: number;
@@ -67,7 +70,8 @@ export interface Dashboard {
         views: number;
         engagedRate: number;
         avgEngagement: number; // seconds per visitor
-        perDay: number[];
+        /** null on days before tracking started: no data, not zero visitors. */
+        perDay: (number | null)[];
         channels: Named[];
         devices: Named[];
         cities: Named[];
@@ -369,10 +373,10 @@ export async function getDashboard(range: Range): Promise<Dashboard> {
       views: t[2],
       engagedRate: t[3],
       avgEngagement: t[0] > 0 ? t[4] / t[0] : 0,
-      perDay: days.map((d) => dailyMap.get(d) ?? 0),
+      perDay: days.map((d) => (d < GA_TRACKING_START ? null : (dailyMap.get(d) ?? 0))),
       channels: named(channels),
       devices: named(devices, (s) => (s === "mobile" ? "Phone" : s === "desktop" ? "Laptop / desktop" : s === "tablet" ? "Tablet" : s)),
-      cities: named(cities).filter((c) => c.label !== "(not set)").slice(0, 8),
+      cities: named(cities, (c) => (!c || c === "(not set)" ? "Unknown" : c)).slice(0, 8),
       pages: pages.map((r) => ({
         label: r.d[1].replace(/\s*\|\s*Acumen Gate Academy\s*$/i, "") || r.d[0],
         sub: r.d[0],

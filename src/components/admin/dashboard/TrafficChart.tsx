@@ -34,8 +34,11 @@ export default function TrafficChart({
   leads,
 }: {
   days: string[];
-  /** null when Google Analytics isn't connected: only the leads strip shows. */
-  visitors: number[] | null;
+  /**
+   * null when Google Analytics isn't connected: only the leads strip shows.
+   * A null day means tracking hadn't started yet; it's shaded, not drawn as 0.
+   */
+  visitors: (number | null)[] | null;
   leads: number[];
 }) {
   const [active, setActive] = useState<number | null>(null);
@@ -43,14 +46,22 @@ export default function TrafficChart({
   const n = days.length;
   const W = 1000;
   const H = 220;
-  const vMax = niceMax(Math.max(0, ...(visitors ?? [0])));
+  const tracked = visitors ? visitors.findIndex((v) => v !== null) : -1;
+  const vals = visitors ? visitors.map((v) => v ?? 0) : null;
+  const vMax = niceMax(Math.max(0, ...(vals ?? [0])));
   const lMax = Math.max(1, ...leads);
   const x = (i: number) => (n === 1 ? W / 2 : (i / (n - 1)) * W);
   const y = (v: number) => H - (v / vMax) * (H - 12);
 
-  const line = visitors ? visitors.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ") : "";
-  const area = visitors ? `${line} L${x(n - 1)},${H} L${x(0)},${H} Z` : "";
-  const totalV = visitors?.reduce((a, b) => a + b, 0) ?? 0;
+  const from = Math.max(0, tracked);
+  const pts = vals && tracked >= 0 ? vals.slice(from).map((v, k) => [x(from + k), y(v)] as const) : [];
+  // A single tracked day still needs a visible mark: draw a short flat stub.
+  const line = pts.length === 1
+    ? `M${Math.max(0, pts[0][0] - 6)},${pts[0][1]} L${pts[0][0]},${pts[0][1]}`
+    : pts.map(([px, py], k) => `${k === 0 ? "M" : "L"}${px.toFixed(1)},${py.toFixed(1)}`).join(" ");
+  const area = pts.length > 1 ? `${line} L${x(n - 1)},${H} L${x(from)},${H} Z` : "";
+  const totalV = vals?.reduce((a, b) => a + b, 0) ?? 0;
+  const notTracked = Boolean(visitors && tracked > 0);
   const totalL = leads.reduce((a, b) => a + b, 0);
 
   function pick(clientX: number, el: HTMLElement) {
@@ -111,18 +122,30 @@ export default function TrafficChart({
               {[0, 0.5, 1].map((t) => (
                 <line key={t} x1="0" x2={W} y1={y(vMax * t)} y2={y(vMax * t)} stroke="#EDEBE9" strokeDasharray={t === 0 ? undefined : "4 6"} vectorEffect="non-scaling-stroke" />
               ))}
-              <path d={area} fill={`url(#fill-${gid})`} />
+              {notTracked && (
+                <rect x="0" y="0" width={x(tracked)} height={H} fill="#F4F2F0" />
+              )}
+              {area && <path d={area} fill={`url(#fill-${gid})`} />}
               <path d={line} fill="none" stroke="#E31E24" strokeWidth="2.25" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
               {a !== null && (
                 <line x1={x(a)} x2={x(a)} y1="0" y2={H} stroke="#231F20" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />
               )}
             </svg>
-            {a !== null && (
+            {notTracked && (
+              <span
+                className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-center text-[11px] font-semibold text-muted"
+                style={{ left: "1.75rem", width: `calc(${x(tracked) / W} * (100% - 1.75rem))` }}
+              >
+                Not tracked yet
+                <span className="block font-normal">Google Analytics started {dayLabel(days[tracked])}</span>
+              </span>
+            )}
+            {a !== null && visitors[a] !== null && (
               <span
                 className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-red shadow"
                 style={{
                   left: `calc(1.75rem + ${tipLeft / 100} * (100% - 1.75rem))`,
-                  top: `${(y(visitors[a]) / H) * 100}%`,
+                  top: `${(y(visitors[a] ?? 0) / H) * 100}%`,
                 }}
               />
             )}
@@ -145,7 +168,7 @@ export default function TrafficChart({
 
         {a !== null && (
           <div
-            className="pointer-events-none absolute -top-3 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-xl bg-charcoal px-3 py-2 text-xs text-white shadow-lifted"
+            className={`pointer-events-none absolute -top-3 z-10 -translate-y-full whitespace-nowrap ${tipLeft > 82 ? "-translate-x-full" : tipLeft < 18 ? "translate-x-0" : "-translate-x-1/2"} rounded-xl bg-charcoal px-3 py-2 text-xs text-white shadow-lifted`}
             style={{
               left: visitors
                 ? `calc(1.75rem + ${tipLeft / 100} * (100% - 1.75rem))`
@@ -156,7 +179,13 @@ export default function TrafficChart({
             {visitors && (
               <p className="mt-0.5 flex items-center gap-1.5 text-white/85">
                 <span className="h-2 w-2 rounded-full bg-red" />
-                <b className="tabular-nums text-white">{nf.format(visitors[a])}</b> visitor{visitors[a] === 1 ? "" : "s"}
+                {visitors[a] === null ? (
+                  <span>not tracked yet</span>
+                ) : (
+                  <>
+                    <b className="tabular-nums text-white">{nf.format(visitors[a] ?? 0)}</b> visitor{visitors[a] === 1 ? "" : "s"}
+                  </>
+                )}
               </p>
             )}
             <p className="flex items-center gap-1.5 text-white/85">

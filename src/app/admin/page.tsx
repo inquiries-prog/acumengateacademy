@@ -114,7 +114,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: S
             value={ga ? fmt(ga.visitors) : "—"}
             delta={ga ? <Delta dark now={ga.visitors} before={ga.visitorsPrev} /> : undefined}
             sub={processing ? "Google is still counting…" : ga ? `${fmt(ga.views)} page views` : "needs Google Analytics"}
-            trend={ga?.perDay}
+            trend={ga?.perDay.filter((v): v is number => v !== null)}
           />
           <HeroStat
             label="Leads"
