@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { LabStat } from "./LabKit";
+import { GA_EVENTS, track } from "@/lib/track";
 
 /**
  * The shared layout of a Concept Lab simulator: presets toolbar, the canvas
@@ -55,7 +56,10 @@ export default function LabFrame({
   const [step, setStep] = useState<number | null>(null);
   const [finished, setFinished] = useState(false);
   const go = (i: number | null) => {
-    if (i === null && step === tour.length - 1) setFinished(true);
+    if (i === null && step === tour.length - 1) {
+      if (!finished) track(GA_EVENTS.labTourDone);
+      setFinished(true);
+    }
     setStep(i);
     if (i !== null && tour[i].preset) onPreset(tour[i].preset!);
     onTourStep?.(i);

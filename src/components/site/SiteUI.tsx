@@ -10,6 +10,7 @@ import type {
   SiteSettings,
   University,
 } from "@/lib/types";
+import { GA_EVENTS, track } from "@/lib/track";
 
 /**
  * Shared interactive state for the whole site.
@@ -107,9 +108,15 @@ export function SiteUIProvider({
   const [chatOpen, setChatOpen] = useState(false);
   const [demo, setDemo] = useState<DemoState>({ open: false, source: "" });
 
-  const push = useCallback((entry: ModalEntry) => setStack((s) => [...s, entry]), []);
+  const push = useCallback((entry: ModalEntry) => {
+    trackOpen(entry);
+    setStack((s) => [...s, entry]);
+  }, []);
   const pop = useCallback(() => setStack((s) => s.slice(0, -1)), []);
-  const replace = useCallback((entry: ModalEntry) => setStack([entry]), []);
+  const replace = useCallback((entry: ModalEntry) => {
+    trackOpen(entry);
+    setStack([entry]);
+  }, []);
   const closeAll = useCallback(() => setStack([]), []);
 
   const openEnquiry = useCallback(
@@ -126,6 +133,7 @@ export function SiteUIProvider({
     setChatOpen(false);
     setStack([]);
     setDemo({ open: true, source, prefill });
+    track(GA_EVENTS.openDemo);
   }, []);
 
   const closeDemo = useCallback(() => setDemo((d) => ({ ...d, open: false })), []);
@@ -177,4 +185,11 @@ export function SiteUIProvider({
   );
 
   return <SiteUIContext.Provider value={value}>{children}</SiteUIContext.Provider>;
+}
+
+/** Counts popup opens in GA4, so the dashboard can show form opens vs leads. */
+function trackOpen(entry: ModalEntry) {
+  if (entry.kind === "enquiry") track(GA_EVENTS.openEnquiry);
+  else if (entry.kind === "seminar") track(GA_EVENTS.openSeminar);
+  else if (entry.kind === "enroll") track(GA_EVENTS.openEnroll);
 }

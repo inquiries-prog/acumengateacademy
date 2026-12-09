@@ -8,6 +8,7 @@ import { useFocusTrap } from "@/lib/useFocusTrap";
 import { daysUntil, displayPhone, telHref } from "@/lib/utils";
 import { useSiteUI } from "./SiteUI";
 import WhatsAppLink from "./WhatsAppLink";
+import { GA_EVENTS, track } from "@/lib/track";
 
 /** Set once a visitor books, so the gentle prompts stop appearing. */
 export const DEMO_BOOKED_KEY = "acumen-demo-booked";
@@ -207,6 +208,7 @@ function DemoForm({
       if (!res.ok || !body.ok) throw new Error(body.error || "Something went wrong.");
       setSmsSent(Boolean(body.smsSent));
       setDone(true);
+      track(GA_EVENTS.leadDemo);
       try {
         localStorage.setItem(DEMO_BOOKED_KEY, "1");
       } catch {

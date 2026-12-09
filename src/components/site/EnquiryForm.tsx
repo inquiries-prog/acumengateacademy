@@ -8,6 +8,7 @@ import FieldIcon, { type FieldIconName } from "@/components/ui/FieldIcons";
 import { useSiteUI } from "./SiteUI";
 import WhatsAppLink from "./WhatsAppLink";
 import { displayPhone, telHref } from "@/lib/utils";
+import { GA_EVENTS, track } from "@/lib/track";
 
 /**
  * The general enquiry form (SRS 8.1), extracted so the popup and the hero share
@@ -116,6 +117,7 @@ export default function EnquiryForm({
       if (!res.ok || !body.ok) throw new Error(body.error || "Something went wrong.");
       setSmsSent(Boolean(body.smsSent));
       setDone(true);
+      track(GA_EVENTS.leadEnquiry);
     } catch (err) {
       setError(
         err instanceof Error

@@ -10,6 +10,7 @@ import { calculateFees, formatRupees } from "@/lib/fees";
 import { preloadCheckoutScript } from "@/lib/razorpay-client";
 import { batchDisplayLabel, formatPrice, isPlaceholder, resolve } from "@/lib/utils";
 import { useSiteUI } from "./SiteUI";
+import { GA_EVENTS, track } from "@/lib/track";
 
 type Step = "details" | "review" | "paying";
 
@@ -122,6 +123,7 @@ export default function EnrollModal({
         throw new Error(body.error || "We couldn't start the payment.");
       }
       window.clearTimeout(t);
+      track(GA_EVENTS.enrollSubmit);
       setProgress(2);
       navigating.current = true;
       if (body.checkoutUrl.startsWith("/")) router.push(body.checkoutUrl);

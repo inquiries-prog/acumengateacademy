@@ -1,147 +1,264 @@
 import Link from "next/link";
-import { countRecent, countRows } from "@/lib/admin/data";
-import { gstDetailsConfigured, getPaymentProvider } from "@/lib/payments";
-import { getMessagingProvider } from "@/lib/messaging";
+import { FORM_META, getDashboard, type Dashboard, type Range } from "@/lib/analytics/dashboard";
+import { GA_EVENTS } from "@/lib/track";
+import {
+  BarList,
+  DayBars,
+  Delta,
+  duration,
+  fmt,
+  Funnel,
+  Panel,
+  RangeTabs,
+  Section,
+  StatTile,
+  timeAgo,
+} from "@/components/admin/dashboard/Widgets";
 
 export const dynamic = "force-dynamic";
+
+type SearchParams = Promise<{ range?: string }>;
 
 /**
  * Admin dashboard (SRS 9.1).
  *
- * Lead counts are the first thing visible on sign-in, because chasing leads is
- * the daily job. Below that, a plain-language checklist of what still has to be
- * supplied before launch (SRS 12) - so those blockers stay visible instead of
- * living only in a document.
+ * Answers, in order: how many people came, what they did, who to call back
+ * now, and which parts of the site (pages, buttons, labs, courses) are
+ * actually bringing students in.
+ *
+ * Leads and payments come from Supabase and are always shown. Visitor numbers
+ * and on-site actions come from Google Analytics 4 once it's connected (see
+ * docs/ANALYTICS.md); until then those panels say so instead of showing zeros.
  */
-export default async function AdminDashboard() {
-  const [
-    enquiries,
-    enquiriesNew,
-    demos,
-    demosNew,
-    seminar,
-    seminarNew,
-    paid,
-    abandoned,
-    galleryCount,
-    resultCount,
-  ] = await Promise.all([
-    countRows("general_enquiries"),
-    countRows("general_enquiries", { contacted: false }),
-    countRows("demo_registrations"),
-    countRows("demo_registrations", { contacted: false }),
-    countRows("seminar_leads"),
-    countRows("seminar_leads", { contacted: false }),
-    countRows("enrollments", { status: "paid" }),
-    countRows("enrollments", { status: "initiated" }),
-    countRows("gallery_images"),
-    countRows("result_entries"),
-  ]);
-
-  const [recentEnquiries, recentDemos] = await Promise.all([
-    countRecent("general_enquiries", 7),
-    countRecent("demo_registrations", 7),
-  ]);
-
-  const payment = getPaymentProvider();
-  const messaging = getMessagingProvider();
-
-  // Launch blockers, checked live rather than from a stale list.
-  const checklist = [
-    {
-      done: payment.isLive,
-      label: "Payment gateway connected",
-      detail: payment.isLive
-        ? `Using ${payment.name}.`
-        : "No gateway chosen yet — online payment can't take real money until this is set up.",
-    },
-    {
-      done: gstDetailsConfigured(),
-      label: "GST details for invoices",
-      detail: gstDetailsConfigured()
-        ? "Business name and GSTIN are set."
-        : "GSTIN and registered business name are missing — invoices can't be issued without them.",
-    },
-    {
-      done: messaging.isLive,
-      label: "WhatsApp confirmations",
-      detail: messaging.isLive
-        ? `Using ${messaging.name}.`
-        : "Not switched on — students aren't receiving WhatsApp confirmations.",
-    },
-    {
-      done: Boolean(process.env.LEAD_NOTIFICATION_EMAIL),
-      label: "Email alerts for new leads",
-      detail: process.env.LEAD_NOTIFICATION_EMAIL
-        ? `Alerts go to ${process.env.LEAD_NOTIFICATION_EMAIL}.`
-        : "No notification email set — new leads are only visible here in the dashboard.",
-    },
-    {
-      done: galleryCount > 0,
-      label: "Result & press images uploaded",
-      detail:
-        galleryCount > 0
-          ? `${galleryCount} image${galleryCount === 1 ? "" : "s"} in the library.`
-          : "The homepage scrolling strip is empty until images are uploaded.",
-    },
-    {
-      done: resultCount > 0,
-      label: "Student results added",
-      detail:
-        resultCount > 0
-          ? `${resultCount} result${resultCount === 1 ? "" : "s"} published.`
-          : "The Results page has no student entries yet.",
-    },
-  ];
-
-  const outstanding = checklist.filter((c) => !c.done).length;
+export default async function AdminDashboard({ searchParams }: { searchParams: SearchParams }) {
+  const { range: r } = await searchParams;
+  const range: Range = r === "7" ? 7 : r === "90" ? 90 : 30;
+  const d = await getDashboard(range);
+  const ga = d.ga.status === "ok" ? d.ga : null;
+  const ev = (name: string) => ga?.events[name] ?? 0;
+  const leadRate = ga && ga.visitors > 0 ? (d.leads.total / ga.visitors) * 100 : null;
 
   return (
-    <div className="space-y-8">
-      <header>
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <p className="mt-1.5 text-sm text-body">
-          {recentEnquiries > 0
-            ? `${recentEnquiries} new enquir${recentEnquiries === 1 ? "y" : "ies"}`
-            : "No new enquiries"}
-          {recentDemos > 0 ? ` and ${recentDemos} free demo booking${recentDemos === 1 ? "" : "s"}` : ""} in the
-          last 7 days.
-        </p>
+    <div className="space-y-9">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Dashboard</h1>
+          <p className="mt-1.5 text-sm text-body">
+            {ga ? `${fmt(ga.visitors)} visitor${ga.visitors === 1 ? "" : "s"} and ` : ""}
+            {fmt(d.leads.total)} lead{d.leads.total === 1 ? "" : "s"} in the last {range} days
+            {d.leads.toCallCount > 0 ? ` · ${d.leads.toCallCount} still to call` : ""}.
+          </p>
+        </div>
+        <RangeTabs range={range} />
       </header>
 
-      <section>
-        <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-muted">Leads</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <StatCard
-            href="/admin/leads/enquiries"
-            label="General enquiries"
-            value={enquiries}
-            badge={enquiriesNew > 0 ? `${enquiriesNew} to call` : undefined}
-          />
-          <StatCard
-            href="/admin/leads/demo"
-            label="Free demo bookings"
-            value={demos}
-            badge={demosNew > 0 ? `${demosNew} to confirm` : undefined}
-          />
-          <StatCard
-            href="/admin/leads/seminar"
-            label="Seminar leads"
-            value={seminar}
-            badge={seminarNew > 0 ? `${seminarNew} to call` : undefined}
-          />
-          <StatCard href="/admin/leads/enrollments" label="Paid enrollments" value={paid} />
-          <StatCard
+      <GaNotice d={d} />
+
+      {/* Headline numbers */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile
+          label="Visitors"
+          value={ga ? fmt(ga.visitors) : "—"}
+          delta={ga ? <Delta now={ga.visitors} before={ga.visitorsPrev} /> : undefined}
+          hint={ga ? undefined : "needs Google Analytics"}
+        />
+        <StatTile
+          label="Leads"
+          value={fmt(d.leads.total)}
+          delta={<Delta now={d.leads.total} before={d.leads.previous} />}
+        />
+        <StatTile
+          label="Lead rate"
+          value={leadRate === null ? "—" : `${leadRate < 10 ? leadRate.toFixed(1) : Math.round(leadRate)}%`}
+          hint={leadRate === null ? "needs Google Analytics" : "leads ÷ visitors"}
+        />
+        <StatTile
+          label="Paid enrollments"
+          value={fmt(d.payments.paid)}
+          hint={d.payments.paidAmount > 0 ? `₹${fmt(d.payments.paidAmount)} collected` : undefined}
+          href="/admin/leads/enrollments"
+        />
+      </div>
+
+      {/* Traffic over time */}
+      <Section title="Day by day" note="Hover or tap a bar to see the day.">
+        <Panel>
+          <div className="space-y-6">
+            {ga ? (
+              <DayBars days={d.days} values={ga.perDay} label="Visitors" />
+            ) : (
+              <p className="text-sm text-muted">The visitors chart appears once Google Analytics is connected.</p>
+            )}
+            <DayBars days={d.days} values={d.leads.perDay} label="Leads (all forms)" tone="charcoal" height={70} />
+          </div>
+        </Panel>
+      </Section>
+
+      {/* Who visits */}
+      <Section title="Who visits" note="Where visitors arrive from, what they use, and where they are.">
+        {ga ? (
+          <div className="grid gap-3 md:grid-cols-3">
+            <Panel title="Arrived from">
+              <BarList items={ga.channels.map((c) => ({ ...c, label: channelName(c.label) }))} />
+            </Panel>
+            <Panel title="Device">
+              <BarList items={ga.devices} />
+            </Panel>
+            <Panel title="City">
+              <BarList items={ga.cities} />
+            </Panel>
+          </div>
+        ) : (
+          <NeedsGa />
+        )}
+        {ga && (
+          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatTile label="Page views" value={fmt(ga.views)} hint={`${fmt(ga.sessions)} visits`} />
+            <StatTile
+              label="Pages per visit"
+              value={ga.sessions > 0 ? (ga.views / ga.sessions).toFixed(1) : "—"}
+            />
+            <StatTile label="Time on site" value={duration(ga.avgEngagement)} hint="per visitor" />
+            <StatTile
+              label="Engaged visits"
+              value={`${Math.round(ga.engagedRate * 100)}%`}
+              hint="stayed 10s+ or clicked"
+            />
+          </div>
+        )}
+      </Section>
+
+      {/* Pages */}
+      <Section title="Most visited pages">
+        {ga ? (
+          <Panel>
+            <BarList items={ga.pages} showShare={false} />
+          </Panel>
+        ) : (
+          <NeedsGa />
+        )}
+      </Section>
+
+      {/* Leads */}
+      <Section title="From visitor to lead" note="How many visitors try a form, how many finish it, and what brings them.">
+        <div className="grid gap-3 md:grid-cols-2">
+          <Panel title="Funnel">
+            {ga ? (
+              <Funnel
+                steps={[
+                  { label: "Visited the site", value: ga.visitors },
+                  { label: "Opened or started a form", value: ga.formUsers },
+                  {
+                    label: "Sent their details",
+                    value: ga.leadUsers,
+                    note: "Counted by Google Analytics, so ad-blocked visitors are missing; the Leads total above is exact.",
+                  },
+                ]}
+              />
+            ) : (
+              <p className="text-sm text-muted">The funnel appears once Google Analytics is connected.</p>
+            )}
+          </Panel>
+          <Panel title="Leads by form">
+            <BarList items={d.leads.byForm} tone="charcoal" />
+            {ga && (
+              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-3 text-sm">
+                <Mini label="WhatsApp taps" value={ev(GA_EVENTS.clickWhatsApp)} />
+                <Mini label="Call taps" value={ev(GA_EVENTS.clickCall)} />
+                <Mini label="Demo panel opened" value={ev(GA_EVENTS.openDemo)} />
+                <Mini label="Enquiry form opened" value={ev(GA_EVENTS.openEnquiry)} />
+              </div>
+            )}
+          </Panel>
+          <Panel title="Buttons that brought leads">
+            <BarList
+              items={d.leads.byButton}
+              tone="charcoal"
+              empty="No enquiries or demo bookings in this period."
+            />
+            <p className="mt-3 text-[11px] text-muted">Enquiries and demo bookings, grouped by where the button was.</p>
+          </Panel>
+          <Panel title="Leads by branch">
+            <BarList items={d.leads.byBranch} tone="charcoal" />
+          </Panel>
+          {ga && (
+            <Panel title="Where leads arrived from" className="md:col-span-2">
+              <BarList
+                items={ga.leadChannels.map((c) => ({ ...c, label: channelName(c.label) }))}
+                tone="charcoal"
+                empty="No leads tracked by Google Analytics yet in this period."
+              />
+            </Panel>
+          )}
+        </div>
+      </Section>
+
+      {/* Follow-up */}
+      <Section
+        title="To call back"
+        note={
+          d.leads.toCallCount > 0
+            ? `${d.leads.toCallCount} lead${d.leads.toCallCount === 1 ? "" : "s"} not marked as contacted yet. Newest first.`
+            : undefined
+        }
+      >
+        <ToCall d={d} />
+      </Section>
+
+      {/* Concept Lab */}
+      <Section title="Concept Lab" note="Which labs students open and how far they go.">
+        <LabTable d={d} />
+      </Section>
+
+      {/* Courses */}
+      <Section title="Courses & batches" note="Interest in each course page, and how many go on to pay.">
+        <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatTile label="Enroll buttons pressed" value={ga ? fmt(ev(GA_EVENTS.openEnroll)) : "—"} />
+          <StatTile label="Payments started" value={fmt(d.payments.started)} href="/admin/leads/enrollments" />
+          <StatTile label="Paid" value={fmt(d.payments.paid)} href="/admin/leads/enrollments" />
+          <StatTile
+            label="Didn't finish paying"
+            value={fmt(d.payments.unfinished)}
+            hint={d.payments.unfinished > 0 ? "worth a call" : undefined}
             href="/admin/leads/enrollments"
-            label="Unfinished payments"
-            value={abandoned}
-            badge={abandoned > 0 ? "follow up" : undefined}
           />
         </div>
-      </section>
+        {ga ? (
+          ga.courses.length > 0 ? (
+            <Panel>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-[11px] uppercase tracking-wide text-muted">
+                    <th className="pb-2 font-semibold">Page</th>
+                    <th className="pb-2 text-right font-semibold">Views</th>
+                    <th className="pb-2 text-right font-semibold">Enroll pressed</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {ga.courses.map((c) => (
+                    <tr key={c.path}>
+                      <td className="py-2 pr-3">
+                        <span className="text-charcoal">{c.title || c.path}</span>
+                        <span className="ml-1.5 text-xs text-muted">{c.path}</span>
+                      </td>
+                      <td className="py-2 text-right tabular-nums font-semibold">{fmt(c.views)}</td>
+                      <td className="py-2 text-right tabular-nums">{fmt(c.enrollClicks)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Panel>
+          ) : (
+            <Panel>
+              <p className="text-sm text-muted">No course page views in this period.</p>
+            </Panel>
+          )
+        ) : (
+          <NeedsGa />
+        )}
+      </Section>
 
-      <section>
-        <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-muted">Quick actions</h2>
+      <Section title="Quick actions">
         <div className="grid gap-2.5 sm:grid-cols-2">
           <QuickLink href="/admin/settings" title="Change the announcement banner" />
           <QuickLink href="/admin/batches" title="Update a batch date or fee" />
@@ -152,61 +269,151 @@ export default async function AdminDashboard() {
           <QuickLink href="/admin/c/gallery" title="Upload result or press images" />
           <QuickLink href="/admin/c/seminar-offers" title="Change a college's seminar offer" />
         </div>
-      </section>
-
-      <section>
-        <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-muted">
-          Before the site goes live
-          {outstanding > 0 && (
-            <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] text-amber-900">
-              {outstanding} outstanding
-            </span>
-          )}
-        </h2>
-        <ul className="card divide-y divide-line">
-          {checklist.map((item) => (
-            <li key={item.label} className="flex items-start gap-3 p-4">
-              <span
-                aria-hidden="true"
-                className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
-                  item.done ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-900"
-                }`}
-              >
-                {item.done ? "✓" : "!"}
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-charcoal">{item.label}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-body">{item.detail}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+      </Section>
     </div>
   );
 }
 
-function StatCard({
-  href,
-  label,
-  value,
-  badge,
-}: {
-  href: string;
-  label: string;
-  value: number;
-  badge?: string;
-}) {
+/** GA4's channel names, in plain words. */
+function channelName(c: string): string {
+  const map: Record<string, string> = {
+    "Organic Search": "Google search",
+    Direct: "Direct / bookmark",
+    "Organic Social": "Social media",
+    Referral: "Other websites",
+    "Paid Search": "Google ads",
+    "Paid Social": "Social media ads",
+    Email: "Email",
+    "Organic Video": "YouTube",
+    Unassigned: "Unknown (often WhatsApp)",
+  };
+  return map[c] ?? c;
+}
+
+function Mini({ label, value }: { label: string; value: number }) {
   return (
-    <Link href={href} className="card p-4 transition-shadow hover:shadow-md">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className="mt-1 text-3xl font-bold text-charcoal">{value}</p>
-      {badge && (
-        <span className="mt-1.5 inline-block rounded bg-red/10 px-2 py-0.5 text-[11px] font-bold text-red">
-          {badge}
-        </span>
+    <div>
+      <p className="text-[11px] text-muted">{label}</p>
+      <p className="font-bold tabular-nums text-charcoal">{fmt(value)}</p>
+    </div>
+  );
+}
+
+function NeedsGa() {
+  return (
+    <div className="card border-dashed p-5 text-sm text-muted">
+      Shows once Google Analytics is connected.
+    </div>
+  );
+}
+
+function GaNotice({ d }: { d: Dashboard }) {
+  if (d.ga.status === "ok") return null;
+  if (d.ga.status === "error") {
+    return (
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+        <p className="font-semibold">Couldn&apos;t load Google Analytics right now.</p>
+        <p className="mt-1 text-xs">Google said: {d.ga.message}</p>
+        <p className="mt-1 text-xs">Lead numbers below are unaffected.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="rounded-2xl border border-line bg-white p-4 text-sm text-body">
+      <p className="font-semibold text-charcoal">Visitor numbers aren&apos;t connected yet</p>
+      <p className="mt-1 text-xs leading-relaxed">
+        Leads and payments below are live. Visitors, pages, devices, the funnel and Concept Lab activity
+        appear once Google Analytics is set up (steps in <code>docs/ANALYTICS.md</code>).
+      </p>
+    </div>
+  );
+}
+
+function ToCall({ d }: { d: Dashboard }) {
+  if (d.leads.toCall.length === 0) {
+    return (
+      <Panel>
+        <p className="text-sm text-muted">Everyone has been contacted. 🎉</p>
+      </Panel>
+    );
+  }
+  return (
+    <ul className="card divide-y divide-line">
+      {d.leads.toCall.map((l) => (
+        <li key={`${l.form}-${l.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-charcoal">
+              {l.name}
+              <a href={`tel:${l.phone.replace(/\s/g, "")}`} className="ml-2 text-xs font-normal text-red hover:underline">
+                {l.phone}
+              </a>
+            </p>
+            <p className="truncate text-xs text-body">
+              <Link href={FORM_META[l.form].href} className="font-semibold text-charcoal hover:text-red">
+                {FORM_META[l.form].label}
+              </Link>
+              {l.detail && ` · ${l.detail}`}
+            </p>
+          </div>
+          <span className="shrink-0 text-xs text-muted">{timeAgo(l.created_at)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function LabTable({ d }: { d: Dashboard }) {
+  const ga = d.ga.status === "ok" ? d.ga : null;
+  const unlocks = Object.values(d.labLeads).reduce((a, b) => a + b, 0);
+  const rows = ga?.labs ?? [];
+  return (
+    <>
+      <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile label="Lab hub views" value={ga ? fmt(ga.labHubViews) : "—"} />
+        <StatTile label="Lab views" value={ga ? fmt(rows.reduce((a, l) => a + l.views, 0)) : "—"} />
+        <StatTile
+          label="GATE questions tried"
+          value={ga ? fmt(rows.reduce((a, l) => a + l.pyqs, 0)) : "—"}
+        />
+        <StatTile label="Unlock leads" value={fmt(unlocks)} href="/admin/leads/lab" />
+      </div>
+      {ga ? (
+        rows.length > 0 ? (
+          <div className="card overflow-x-auto p-4 sm:p-5">
+            <table className="w-full min-w-[520px] text-sm">
+              <thead>
+                <tr className="text-left text-[11px] uppercase tracking-wide text-muted">
+                  <th className="pb-2 font-semibold">Lab</th>
+                  <th className="pb-2 text-right font-semibold">Views</th>
+                  <th className="pb-2 text-right font-semibold">Students</th>
+                  <th className="pb-2 text-right font-semibold">Finished tour</th>
+                  <th className="pb-2 text-right font-semibold">GATE Qs tried</th>
+                  <th className="pb-2 text-right font-semibold">Unlocks</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {rows.map((l) => (
+                  <tr key={l.slug}>
+                    <td className="py-2 pr-3 text-charcoal">{l.title}</td>
+                    <td className="py-2 text-right font-semibold tabular-nums">{fmt(l.views)}</td>
+                    <td className="py-2 text-right tabular-nums">{fmt(l.visitors)}</td>
+                    <td className="py-2 text-right tabular-nums">{fmt(l.tours)}</td>
+                    <td className="py-2 text-right tabular-nums">{fmt(l.pyqs)}</td>
+                    <td className="py-2 text-right tabular-nums">{fmt(d.labLeads[l.slug] ?? 0)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <Panel>
+            <p className="text-sm text-muted">No lab visits in this period.</p>
+          </Panel>
+        )
+      ) : (
+        <NeedsGa />
       )}
-    </Link>
+    </>
   );
 }
 

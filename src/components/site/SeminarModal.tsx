@@ -6,6 +6,7 @@ import { FormIcon } from "@/components/art/Icons";
 import Modal from "@/components/ui/Modal";
 import { Celebration } from "@/components/art/Scenes";
 import { useSiteUI } from "./SiteUI";
+import { GA_EVENTS, track } from "@/lib/track";
 
 /**
  * Seminar-attendee popup (SRS 8.2).
@@ -45,6 +46,7 @@ export default function SeminarModal({ open, onClose }: { open: boolean; onClose
       const body = (await res.json()) as { ok: boolean; offer?: string; error?: string };
       if (!res.ok || !body.ok) throw new Error(body.error || "Something went wrong.");
       setOffer(body.offer ?? "");
+      track(GA_EVENTS.leadSeminar);
     } catch (err) {
       setError(
         err instanceof Error

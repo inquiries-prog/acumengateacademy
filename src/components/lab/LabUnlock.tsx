@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useFocusTrap } from "@/lib/useFocusTrap";
+import { GA_EVENTS, track } from "@/lib/track";
 
 /**
  * Unlocking a Concept Lab extra (step-by-step solutions, lab report, exam
@@ -51,6 +52,7 @@ function record(lab: string, extra: LabExtra, s: Student) {
   })
     .then((r) => {
       if (r.ok) {
+        track(GA_EVENTS.leadLab);
         try {
           window.localStorage.setItem(SEEN, JSON.stringify([...seen, tag]));
         } catch {

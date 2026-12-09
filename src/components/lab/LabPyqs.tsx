@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { answerText, isCorrect, joinBranches, pyqSummary, type Pyq } from "@/lib/lab/pyq";
 import LabDemoButton from "./LabDemoButton";
 import { useLabUnlock } from "./LabUnlock";
+import { GA_EVENTS, track } from "@/lib/track";
 
 /**
  * "GATE questions on this topic" under a lab: real previous-year questions
@@ -223,6 +224,7 @@ function PyqCard({
               const secs = (Date.now() - started.current) / 1000;
               setTook(secs);
               onResult(isCorrect(p, response), secs);
+              track(GA_EVENTS.labPyqAttempt, { correct: isCorrect(p, response) });
             }
           }}
           className="rounded-xl bg-white px-4 py-2 text-sm font-bold text-charcoal transition-opacity disabled:opacity-35"

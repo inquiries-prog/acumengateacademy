@@ -3,8 +3,9 @@
  *
  * Written for Acumen Gate Academy from what this website actually does: the
  * forms it has, the data each one stores, Razorpay for payment, GST invoices,
- * no analytics or advertising trackers. If the site starts collecting
- * something new (an analytics tool, a login, a new form), update this text.
+ * Google Analytics for visit statistics, no advertising trackers. If the site
+ * starts collecting something new (a login, a new form, an ad pixel), update
+ * this text.
  *
  * Format (also used for text pasted in admin):
  *   ## Heading      a section heading
@@ -22,12 +23,13 @@ const EMAIL = "inquiries@acumenhr.in";
 const LEGAL_NAME = "Rohit Suresh Chandorkar";
 const GSTIN = "24ABDPC7956K1ZI";
 const UPDATED = "27 November 2026";
+const PRIVACY_UPDATED = "9 December 2026";
 
 const CONTACT_BLOCK = `- **Email:** ${EMAIL}
 - **Phone:** ${PHONE_DISPLAY} (Monday to Saturday, 10 AM to 7 PM)
 - **Post:** Acumen Gate Academy, ${HEAD_OFFICE_ADDRESS}`;
 
-export const PRIVACY_POLICY = `Last updated: ${UPDATED}
+export const PRIVACY_POLICY = `Last updated: ${PRIVACY_UPDATED}
 
 This policy explains what information Acumen Gate Academy collects through this website, why we collect it, who we share it with and what you can ask us to do with it. We have written it in plain language and kept it specific to what our website actually does.
 
@@ -38,7 +40,7 @@ Acumen Gate Academy is operated by ${LEGAL_NAME}, with its head office at ${HEAD
 - We only ask for what we need to answer your enquiry, book your demo class or enrol you in a batch.
 - We use your details to contact you about Acumen's courses. We do not sell or rent them to anyone.
 - Card, UPI and bank details are entered on Razorpay's secure checkout. They never reach our servers.
-- Our website does not use advertising trackers or analytics cookies.
+- We use Google Analytics to count visits and see which pages help students. We do not use advertising trackers.
 - You can ask us to correct or delete your information at any time.
 
 ## 2. What we collect, and from which form
@@ -66,7 +68,8 @@ Like every website, our hosting provider automatically receives technical inform
 
 We keep this to the minimum the site needs to work:
 
-- **No advertising or analytics cookies.** We do not use Google Analytics, Facebook Pixel or similar tracking tools.
+- **Google Analytics.** We use Google Analytics to understand how the website is used: how many people visit, which pages they read, what kind of device they use, roughly which city they are in, and which buttons they press (for example opening a form or a Concept Lab). It sets its own cookies to tell one visit from the next. These statistics are not linked to your name or phone number, and we do not use them for advertising. Google's privacy policy applies to the data it processes. You can opt out with Google's browser add-on (tools.google.com/dlpage/gaoptout) or by blocking cookies.
+- **No advertising trackers.** We do not use Facebook Pixel, Google Ads remarketing or similar tools.
 - **Small notes in your browser.** If you close the announcement strip at the top of the page, your browser remembers that until you close the tab. If you book a free demo, your browser remembers it so we do not keep inviting you to book again. Neither is sent to us or to anyone else.
 - **Embedded videos.** Demo videos are played through YouTube in its privacy-enhanced mode and only load when you press play. Once a video plays, YouTube's own policies apply.
 - **Payment window.** Razorpay's checkout may set its own cookies to process and secure your payment.

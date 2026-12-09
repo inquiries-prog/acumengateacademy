@@ -1,6 +1,7 @@
 import AnnouncementBanner from "@/components/site/AnnouncementBanner";
 import ChatWidget from "@/components/site/ChatWidget";
 import LabNudge from "@/components/site/LabNudge";
+import Analytics from "@/components/site/Analytics";
 import DemoDrawer from "@/components/site/DemoDrawer";
 import { DemoEdgeTab, DemoNudge } from "@/components/site/DemoHooks";
 import Footer from "@/components/site/Footer";
@@ -21,6 +22,8 @@ import {
   getUniversities,
 } from "@/lib/content";
 import { HEAD_OFFICE_ADDRESS, PHONE_DISPLAY } from "@/lib/defaults";
+
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-N14ZLNEVRQ";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -99,6 +102,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <DemoEdgeTab />
       <DemoNudge />
       <LabNudge />
+      {/* The GA4 measurement ID is public (it ships in every page), so it has a default; set NEXT_PUBLIC_GA_ID=off to disable. */}
+      <Analytics gaId={GA_ID === "off" ? undefined : GA_ID} />
       <ChatWidget />
       <StickyMobileCta />
 
