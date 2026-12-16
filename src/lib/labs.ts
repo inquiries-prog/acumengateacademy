@@ -264,6 +264,29 @@ LABS.push(
   },
 );
 
+/** The 3-D structures lab (from the client's "real-world structural physics" demo). */
+LABS.push({
+  slug: "structures-3d",
+  status: "live",
+  subject: "Structures & Geotechnics",
+  branches: ["CE", "ME"],
+  title: "3-D Structures Lab: RC Girder, Triaxial Test, Buckling & Trusses",
+  tagline: "Crack a bridge girder, shear a soil sample, buckle a column and break a truss - in 3-D you can turn.",
+  intro:
+    "Four rotatable 3-D experiments: an RC bridge girder under a moving truck (flexural and shear cracks, IS 456 limit-state checks), the triaxial test with its Mohr circle and slip plane, Euler buckling of an ISMB 250 column with different end conditions, and Warren and Pratt trusses with zero-force members and member removal.",
+  course: "gate-civil",
+  keywords: ["rc beam crack simulation", "triaxial test simulation", "euler buckling simulator", "truss member force calculator", "zero force members"],
+  explore: [
+    "Flexural vs shear cracks, Mcr, Mu and stirrups (IS 456)",
+    "Mohr-Coulomb failure and the 45° + φ/2 slip plane",
+    "Effective length, Euler load and yielding of short columns",
+    "Truss forces, zero-force members and determinacy",
+  ],
+  level: "intermediate",
+  minutes: 20,
+  terms: ["rcc", "reinforced concrete", "flexural crack", "shear crack", "stirrups", "limit state", "is 456", "triaxial", "mohr coulomb", "shear strength", "slip plane", "cohesion", "friction angle", "buckling", "euler", "effective length", "slenderness", "ismb", "truss", "zero force", "method of joints", "warren", "pratt", "determinate", "3d"],
+});
+
 /**
  * Phase 4: Engineering Mathematics, one lab per chapter with its simulators
  * as tabs (src/components/lab/maths). Branch tags follow each branch's
@@ -519,6 +542,12 @@ export const LAB_SEO: Record<string, { title: string; description: string; topic
       "Mean, median, mode and SD on your own data, Bayes' theorem as areas, binomial, Poisson, exponential and normal probabilities, and correlation with both regression lines. Free GATE Engineering Maths lab with official PYQs.",
     topic: "probability and statistics",
   },
+  "structures-3d": {
+    title: "3-D Structures Simulator: RC Beam Cracks, Triaxial, Buckling & Trusses (GATE)",
+    description:
+      "Rotatable 3-D experiments for GATE CE/ME: an RC girder cracking in flexure and shear (IS 456), the triaxial test with Mohr circle and slip plane, Euler buckling of a steel column, and truss member forces with zero-force members. Free, with official GATE PYQs.",
+    topic: "structures and soil strength",
+  },
   "ee-workbench": {
     title: "GATE EE Practice Simulator: Motor Drive + PYQ Mock Exam",
     description:
@@ -556,6 +585,8 @@ const SYLLABUS_LABS: { branch: string; match: RegExp; labs: string[] }[] = [
   { branch: "ME", match: /vibration/i, labs: ["second-order-step-response"] },
   { branch: "CH", match: /process control|instrumentation/i, labs: ["second-order-step-response", "bode-nyquist"] },
   { branch: "CE", match: /engineering mathemat/i, labs: ["fourier-series"] },
+  { branch: "CE", match: /solid mech|structural analysis|concrete|steel struct|geotechn/i, labs: ["structures-3d"] },
+  { branch: "ME", match: /engineering mechanics|mechanics of materials/i, labs: ["structures-3d"] },
   { branch: "ME", match: /engineering mathemat/i, labs: ["fourier-series"] },
   // Engineering Mathematics: each chapter lab under every branch whose syllabus has that chapter.
   ...MATHS_LABS.flatMap((slug) => labDef(slug)!.branches.map((branch) => ({ branch, match: /engineering mathemat/i, labs: [slug] }))),
@@ -580,6 +611,7 @@ export const LAB_SYLLABUS: Record<string, { subject: RegExp; topics: RegExp }> =
   "hardware-missions": { subject: /analog/i, topics: /op-amp|amplifiers?:|active filters/i },
   "ee-workbench": { subject: /machine/i, topics: /induction machines|dc machines/i },
   "ece-workbench": { subject: /communication/i, topics: /am and fm|superheterodyne/i },
+  "structures-3d": { subject: /structural analysis|engineering mechanics/i, topics: /truss/i },
   "linear-algebra": { subject: /engineering mathemat/i, topics: /linear algebra|eigen/i },
   calculus: { subject: /engineering mathemat/i, topics: /calculus|maxima|taylor|improper|multiple integrals/i },
   "differential-equations": { subject: /engineering mathemat/i, topics: /differential equations|pdes?|heat, wave|boundary value/i },

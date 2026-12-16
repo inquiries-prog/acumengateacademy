@@ -34,7 +34,7 @@ const TOUR: TourStep[] = [
   {
     stage: "Basics",
     title: "Each extra term matches one more derivative",
-    body: "Pₙ matches f, f′, f″ … f⁽ⁿ⁾ at a. For eˣ about 0 every coefficient is 1/k!, and four terms already give e ≈ 2.708.",
+    body: "Pₙ matches f, f′, f″ … f⁽ⁿ⁾ at a. For eˣ about 0 every coefficient is 1/k!, and degree 4 (five terms) already gives e ≈ 2.7083 against 2.7183.",
     preset: "exp4",
   },
   {

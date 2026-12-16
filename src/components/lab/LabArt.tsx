@@ -29,6 +29,7 @@ export default function LabArt({ slug, subject }: { slug: string; subject: strin
     "vector-calculus": "vector",
     "complex-analysis": "complex",
     "probability-statistics": "prob",
+    "structures-3d": "struct3d",
   };
   const kind = bySlug[slug] ?? (/control/i.test(subject) ? "control" : /signal/i.test(subject) ? "signal" : "generic");
   return (
@@ -231,6 +232,16 @@ export default function LabArt({ slug, subject }: { slug: string; subject: strin
           <path d="M118 128 L118 70.4 L120 67.6 L122 64.9 L124 62.2 L126 59.5 L128 56.9 L130 54.4 L132 51.9 L134 49.6 L136 47.3 L138 45.2 L140 43.2 L142 41.3 L144 39.6 L146 38.1 L148 36.8 L150 35.7 L152 34.7 L154 34.0 L156 33.4 L158 33.1 L160 33.0 L162 33.1 L164 33.4 L166 34.0 L168 34.7 L170 35.7 L172 36.8 L174 38.1 L176 39.6 L178 41.3 L180 43.2 L182 45.2 L184 47.3 L186 49.6 L188 51.9 L190 54.4 L192 56.9 L194 59.5 L196 62.2 L198 64.9 L200 67.6 L202 70.4 L202 128 Z" fill="rgba(252,211,77,0.35)" />
           <path className="la-d" pathLength={1} d="M20 128 L22 127.6 L24 127.5 L26 127.4 L28 127.3 L30 127.2 L32 127.1 L34 126.9 L36 126.8 L38 126.6 L40 126.4 L42 126.2 L44 125.9 L46 125.6 L48 125.3 L50 124.9 L52 124.5 L54 124.1 L56 123.6 L58 123.0 L60 122.4 L62 121.8 L64 121.0 L66 120.2 L68 119.4 L70 118.4 L72 117.4 L74 116.3 L76 115.1 L78 113.9 L80 112.5 L82 111.1 L84 109.5 L86 107.9 L88 106.1 L90 104.3 L92 102.4 L94 100.4 L96 98.2 L98 96.0 L100 93.8 L102 91.4 L104 88.9 L106 86.4 L108 83.9 L110 81.2 L112 78.6 L114 75.9 L116 73.1 L118 70.4 L120 67.6 L122 64.9 L124 62.2 L126 59.5 L128 56.9 L130 54.4 L132 51.9 L134 49.6 L136 47.3 L138 45.2 L140 43.2 L142 41.3 L144 39.6 L146 38.1 L148 36.8 L150 35.7 L152 34.7 L154 34.0 L156 33.4 L158 33.1 L160 33.0 L162 33.1 L164 33.4 L166 34.0 L168 34.7 L170 35.7 L172 36.8 L174 38.1 L176 39.6 L178 41.3 L180 43.2 L182 45.2 L184 47.3 L186 49.6 L188 51.9 L190 54.4 L192 56.9 L194 59.5 L196 62.2 L198 64.9 L200 67.6 L202 70.4 L204 73.1 L206 75.9 L208 78.6 L210 81.2 L212 83.9 L214 86.4 L216 88.9 L218 91.4 L220 93.8 L222 96.0 L224 98.2 L226 100.4 L228 102.4 L230 104.3 L232 106.1 L234 107.9 L236 109.5 L238 111.1 L240 112.5 L242 113.9 L244 115.1 L246 116.3 L248 117.4 L250 118.4 L252 119.4 L254 120.2 L256 121.0 L258 121.8 L260 122.4 L262 123.0 L264 123.6 L266 124.1 L268 124.5 L270 124.9 L272 125.3 L274 125.6 L276 125.9 L278 126.2 L280 126.4 L282 126.6 L284 126.8 L286 126.9 L288 127.1 L290 127.2 L292 127.3 L294 127.4 L296 127.5 L298 127.6 L300 127.6" stroke="#7CC4FF" strokeWidth="2.2" />
           <path d="M160 30 V128" stroke="#FF6B6F" strokeDasharray="4 4" />
+        </g>
+      )}
+      {kind === "struct3d" && (
+        <g>
+          <path d="M40 112 L60 96 L280 96 L260 112 Z" fill="rgba(124,196,255,0.18)" stroke="rgba(124,196,255,0.5)" />
+          <path d="M40 112 L260 112 L260 124 L40 124 Z" fill="rgba(255,90,95,0.25)" stroke="rgba(255,90,95,0.6)" />
+          <path className="la-d" pathLength={1} d="M60 96 L100 50 L140 96 L180 50 L220 96 L260 50 L280 96" fill="none" stroke="#FCD34D" strokeWidth="2.2" />
+          <path className="la-d" pathLength={1} d="M100 50 L260 50" fill="none" stroke="#7CC4FF" strokeWidth="2.2" />
+          <path d="M150 112 l3 10 M170 112 l2 12 M190 112 l-2 9" stroke="#0b0f17" strokeWidth="2" />
+          <path d="M34 124 l12 14 h-24 Z M266 124 l12 14 h-24 Z" fill="#9aa3b2" />
         </g>
       )}
       {kind === "generic" && <circle cx="160" cy="75" r="30" fill="none" stroke="#FF6B6F" strokeWidth="2" />}

@@ -18,6 +18,7 @@ import FourierSeriesTheory from "@/components/lab/fourier-series/FourierSeriesTh
 import SamplingAliasingTheory from "@/components/lab/sampling-aliasing/SamplingAliasingTheory";
 import MissionsTheory from "@/components/lab/missions/MissionsTheory";
 import { EceWorkbenchTheory, EeWorkbenchTheory } from "@/components/lab/workbench/WorkbenchTheory";
+import StructuresTheory from "@/components/lab/structures/StructuresTheory";
 import {
   CalculusTheory,
   ComplexAnalysisTheory,
@@ -33,7 +34,7 @@ import LabDemoButton from "@/components/lab/LabDemoButton";
 import { getBatchesForBranchCode, getBranches, getConceptLab, getConceptLabs, getCourseSubjects, getCourses, getPageSeo, getSiteSettings } from "@/lib/content";
 import { HERO_RANKS, HERO_RANKS_LABEL } from "@/lib/defaults";
 import { isPlaceholder, resolve } from "@/lib/utils";
-import { LAB_KINDS, LAB_SEO, LAB_SYLLABUS, LABS, MATHS_LABS, gatePaperCode, labKind } from "@/lib/labs";
+import { LAB_KINDS, LAB_SEO, LAB_SYLLABUS, LABS, gatePaperCode, labKind } from "@/lib/labs";
 import { joinBranches, pyqSummary } from "@/lib/lab/pyq";
 import { PYQS } from "@/lib/lab/pyqs";
 
@@ -92,6 +93,7 @@ const THEORY: Record<string, () => React.ReactNode> = {
   "vector-calculus": () => <VectorCalculusTheory />,
   "complex-analysis": () => <ComplexAnalysisTheory />,
   "probability-statistics": () => <ProbabilityTheory />,
+  "structures-3d": () => <StructuresTheory />,
 };
 
 /**
@@ -104,14 +106,16 @@ export default async function LabPage({ params }: Params) {
   if (!lab) notFound();
 
   const [all, courses, settings, branches] = await Promise.all([getConceptLabs(), getCourses(), getSiteSettings(), getBranches()]);
-  // The course(s) a student is pointed to. A lab for one branch has one course; an Engineering
-  // Mathematics chapter serves several branches, so it gets one per branch and shows the visitor's
-  // own (remembered on the device - see LabBranch).
+  // The course(s) a student is pointed to. A lab for one branch has one course; a lab that
+  // several branches share gets one per branch and shows the visitor's own (remembered on the
+  // device - see LabBranch).
   const homeCourse = courses.find((c) => c.slug === lab.course);
-  const targetCourses = MATHS_LABS.includes(lab.slug)
+  const targetCourses = lab.branches.length > 1
     ? lab.branches
         .map((b) => courses.find((c) => c.slug.startsWith("gate-") && gatePaperCode(c.branch_code) === b))
         .filter((c): c is NonNullable<typeof c> => Boolean(c))
+        // The lab's own course first: it's the default before the visitor's branch is known.
+        .sort((a, b) => (b.slug === lab.course ? 1 : 0) - (a.slug === lab.course ? 1 : 0))
     : homeCourse
       ? [homeCourse]
       : [];

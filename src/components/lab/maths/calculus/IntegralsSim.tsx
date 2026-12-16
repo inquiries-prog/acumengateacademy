@@ -141,8 +141,11 @@ function doubleIntegral(region: Region, fn: Integrand, order: Order): number {
   const R = REGIONS[region];
   const f = INTEGRANDS[fn].f;
   if (order === "polar") return simpson((th) => simpson((r) => f(r * Math.cos(th), r * Math.sin(th)) * r, 0, 1, 80), 0, Math.PI / 2, 80);
-  if (order === "dydx") return simpson((x) => { const [lo, hi] = R.ylim(x); return simpson((y) => f(x, y), lo, hi, 60); }, 0, 1, 200);
-  return simpson((y) => { const [lo, hi] = R.xlim(y); return simpson((x) => f(x, y), lo, hi, 60); }, 0, 1, 200);
+  // Outer integral over [0, 1] with u = (1 − cos πs)/2: it clusters points at both ends, where limits like
+  // √y and √(1 − x²) have infinite slope - plain Simpson there is only good to ~4 digits.
+  const outer = (g: (u: number) => number) => simpson((s) => g((1 - Math.cos(Math.PI * s)) / 2) * (Math.PI / 2) * Math.sin(Math.PI * s), 0, 1, 200);
+  if (order === "dydx") return outer((x) => { const [lo, hi] = R.ylim(x); return simpson((y) => f(x, y), lo, hi, 60); });
+  return outer((y) => { const [lo, hi] = R.xlim(y); return simpson((x) => f(x, y), lo, hi, 60); });
 }
 
 export default function IntegralsSim({ tab }: { tab: number }) {

@@ -36,6 +36,7 @@ const SIMULATORS: Record<string, React.ComponentType> = {
   "differential-equations": dynamic(() => import("./maths/differential-equations/DifferentialEquationsLab"), { ssr: false, loading: Loading }),
   "vector-calculus": dynamic(() => import("./maths/vector-calculus/VectorCalculusLab"), { ssr: false, loading: Loading }),
   "complex-analysis": dynamic(() => import("./maths/complex-analysis/ComplexAnalysisLab"), { ssr: false, loading: Loading }),
+  "structures-3d": dynamic(() => import("./structures/StructuresLab"), { ssr: false, loading: Loading }),
   "probability-statistics": dynamic(() => import("./maths/probability/ProbabilityLab"), { ssr: false, loading: Loading }),
 };
 

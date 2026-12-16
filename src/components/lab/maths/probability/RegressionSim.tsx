@@ -62,7 +62,7 @@ const TOUR: TourStep[] = [
   {
     stage: "Core",
     title: "b_yx · b_xy = r²",
-    body: "Multiply the two regression coefficients and you get r². They always have the same sign as r, and r is their geometric mean. If one is 0.8 and the other 0.45, r = ±0.6.",
+    body: "Multiply the two regression coefficients and you get r². They always have the same sign as r, and r is their geometric mean. If one is 0.8 and the other 0.45, r = +√0.36 = +0.6 (positive, like both coefficients).",
     preset: "neg",
   },
   {

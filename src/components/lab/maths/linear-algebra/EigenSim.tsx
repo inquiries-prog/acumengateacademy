@@ -257,8 +257,9 @@ export default function EigenSim({ tab }: { tab: number }) {
           )}
           <p className="mt-2 text-white/50">Same eigenvectors, new eigenvalues:</p>
           <p>
-            A⁻¹ → 1/λ · Aᵏ → λᵏ · A + kI → λ + k · kA → kλ · Aᵀ → same λ
+            A⁻¹ → 1/λ · Aᵏ → λᵏ · A + kI → λ + k · kA → kλ
           </p>
+          <p className="text-white/50">Aᵀ has the same λ but, in general, different eigenvectors</p>
           {eig.kind === "real" && (
             <p className="text-white/60">
               e.g. A² has λ = {fmt(eig.l1 ** 2, 3)}, {fmt(eig.l2 ** 2, 3)}

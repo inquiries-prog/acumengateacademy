@@ -16,6 +16,7 @@ import { DIFFERENTIAL_EQUATIONS_PYQS } from "./differential-equations";
 import { VECTOR_CALCULUS_PYQS } from "./vector-calculus";
 import { COMPLEX_ANALYSIS_PYQS } from "./complex-analysis";
 import { PROBABILITY_PYQS } from "./probability-statistics";
+import { STRUCTURES_PYQS } from "./structures-3d";
 
 /** Previous-year questions for each lab, by lab slug. */
 export const PYQS: Record<string, Pyq[]> = {
@@ -36,4 +37,5 @@ export const PYQS: Record<string, Pyq[]> = {
   "vector-calculus": VECTOR_CALCULUS_PYQS,
   "complex-analysis": COMPLEX_ANALYSIS_PYQS,
   "probability-statistics": PROBABILITY_PYQS,
+  "structures-3d": STRUCTURES_PYQS,
 };
