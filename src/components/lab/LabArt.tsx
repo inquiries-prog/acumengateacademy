@@ -23,6 +23,12 @@ export default function LabArt({ slug, subject }: { slug: string; subject: strin
     "hardware-missions": "missions",
     "ece-workbench": "missions",
     "ee-workbench": "missions",
+    "linear-algebra": "linalg",
+    calculus: "calc",
+    "differential-equations": "ode",
+    "vector-calculus": "vector",
+    "complex-analysis": "complex",
+    "probability-statistics": "prob",
   };
   const kind = bySlug[slug] ?? (/control/i.test(subject) ? "control" : /signal/i.test(subject) ? "signal" : "generic");
   return (
@@ -166,6 +172,65 @@ export default function LabArt({ slug, subject }: { slug: string; subject: strin
           <circle cx="258" cy="56" r="3.5" fill="#FF6B6F">
             <animate attributeName="r" values="3;5;3" dur="1.6s" repeatCount="indefinite" />
           </circle>
+        </g>
+      )}
+      {kind === "linalg" && (
+        <g>
+          {[-3, -2, -1, 0, 1, 2, 3].map((k) => (
+            <g key={k} stroke="rgba(124,196,255,0.2)">
+              <path d={`M${160 + k * 34 - 90} 150 L${160 + k * 34 + 90} 0`} />
+              <path d={`M0 ${75 + k * 26 + 40} L320 ${75 + k * 26 - 40}`} />
+            </g>
+          ))}
+          <path className="la-d" pathLength={1} d="M160 75 L236 33" stroke="#7CC4FF" strokeWidth="2.6" />
+          <path className="la-d" pathLength={1} d="M160 75 L118 25" stroke="#C4B5FD" strokeWidth="2.6" />
+          <path className="la-d" pathLength={1} d="M160 75 L250 118" stroke="#FCD34D" strokeWidth="2.6" strokeDasharray="5 4" />
+          <circle cx="160" cy="75" r="4" fill="#FF6B6F" />
+        </g>
+      )}
+      {kind === "calc" && (
+        <g>
+          <path d="M20 120 H300" stroke="rgba(255,255,255,0.2)" />
+          <path className="la-d" pathLength={1} d="M24 118 C70 20 120 20 150 70 S230 140 296 30" stroke="#FFFFFF" strokeWidth="2" opacity="0.8" />
+          <path className="la-d" pathLength={1} d="M60 92 L270 58" stroke="#7CC4FF" strokeWidth="1.8" strokeDasharray="5 4" />
+          <path className="la-d" pathLength={1} d="M150 88 L262 70" stroke="#6EE7B7" strokeWidth="2" />
+          <circle cx="206" cy="79" r="4" fill="#6EE7B7" />
+          <circle cx="60" cy="92" r="4" fill="#FCD34D" />
+          <circle cx="270" cy="58" r="4" fill="#FCD34D" />
+        </g>
+      )}
+      {kind === "ode" && (
+        <g>
+          <path d="M20 75 H300" stroke="rgba(255,255,255,0.2)" />
+          <path className="la-d" pathLength={1} d="M20 75 L22 27.5 L24 32.7 L26 40.0 L28 49.0 L30 59.1 L32 69.7 L34 80.2 L36 89.8 L38 98.3 L40 105.0 L42 109.7 L44 112.2 L46 112.5 L48 110.6 L50 106.7 L52 101.2 L54 94.5 L56 86.9 L58 79.0 L60 71.1 L62 63.9 L64 57.6 L66 52.6 L68 49.0 L70 47.1 L72 46.9 L74 48.4 L76 51.2 L78 55.4 L80 60.4 L82 66.1 L84 72.0 L86 77.9 L88 83.3 L90 88.0 L92 91.8 L94 94.5 L96 95.9 L98 96.0 L100 95.0 L102 92.8 L104 89.7 L106 85.9 L108 81.7 L110 77.2 L112 72.8 L114 68.8 L116 65.2 L118 62.4 L120 60.4 L122 59.4 L124 59.3 L126 60.0 L128 61.7 L130 64.0 L132 66.8 L134 70.0 L136 73.3 L138 76.6 L140 79.7 L142 82.3 L144 84.4 L146 85.9 L148 86.7 L150 86.8 L152 86.2 L154 85.0 L156 83.3 L158 81.1 L160 78.7 L162 76.2 L164 73.8 L166 71.5 L168 69.5 L170 67.9 L172 66.8 L174 66.2 L176 66.2 L178 66.6 L180 67.5 L182 68.8 L184 70.4 L186 72.2 L188 74.1 L190 75.9 L192 77.6 L194 79.1 L196 80.3 L198 81.1 L200 81.6 L202 81.6 L204 81.3 L206 80.6 L208 79.6 L210 78.4 L212 77.1 L214 75.7 L216 74.3 L218 73.0 L220 71.9 L222 71.0 L224 70.4 L226 70.1 L228 70.0 L230 70.3 L232 70.8 L234 71.5 L236 72.4 L238 73.4 L240 74.5 L242 75.5 L244 76.5 L246 77.3 L248 78.0 L250 78.4 L252 78.7 L254 78.7 L256 78.5 L258 78.1 L260 77.6 L262 76.9 L264 76.2 L266 75.4 L268 74.6 L270 73.9 L272 73.3 L274 72.8 L276 72.4 L278 72.2 L280 72.2 L282 72.4 L284 72.6 L286 73.1 L288 73.6 L290 74.1 L292 74.7 L294 75.3 L296 75.8 L298 76.3 L300 76.7" stroke="#FF6B6F" strokeWidth="2.2" />
+          <path d="M20 25 C110 50 200 66 300 72 M20 125 C110 100 200 84 300 78" stroke="rgba(196,181,253,0.5)" strokeDasharray="4 4" />
+        </g>
+      )}
+      {kind === "vector" && (
+        <g>
+          <path d="M40 25 L46.2 10.2 M40 55 L42.6 39.2 M40 85 L38.7 69.1 M40 115 L34.9 99.8 M40 145 L31.9 131.2 M80 25 L88.5 11.4 M80 55 L83.9 39.5 M80 85 L78.0 69.1 M80 115 L72.8 100.7 M80 145 L69.5 133.0 M120 25 L131.4 15.9 M120 55 L125.3 44.3 M120 85 L117.2 73.8 M120 115 L110.4 105.4 M120 145 L106.1 137.1 M160 25 L172.7 25.0 M160 55 L168.7 55.0 M160 85 L152.7 85.0 M160 115 L148.7 115.0 M160 145 L144.7 145.0 M200 25 L211.4 34.1 M200 55 L205.3 65.7 M200 85 L197.2 96.2 M200 115 L190.4 124.6 M200 145 L186.1 152.9 M240 25 L248.5 38.6 M240 55 L243.9 70.5 M240 85 L238.0 100.9 M240 115 L232.8 129.3 M240 145 L229.5 157.0 M280 25 L286.2 39.8 M280 55 L282.6 70.8 M280 85 L278.7 100.9 M280 115 L274.9 130.2 M280 145 L271.9 158.8" stroke="rgba(124,196,255,0.6)" strokeWidth="1.6" strokeLinecap="round" />
+          <circle className="la-d" pathLength={1} cx="160" cy="75" r="46" fill="none" stroke="#FF6B6F" strokeWidth="2.2" />
+          <g stroke="#FCD34D" strokeWidth="3">
+            <path d="M160 61 V89 M146 75 H174" />
+            <animateTransform attributeName="transform" type="rotate" from="0 160 75" to="-360 160 75" dur="6s" repeatCount="indefinite" />
+          </g>
+        </g>
+      )}
+      {kind === "complex" && (
+        <g>
+          <path d="M20 75 H300 M160 10 V140" stroke="rgba(255,255,255,0.2)" />
+          <circle className="la-d" pathLength={1} cx="160" cy="75" r="52" fill="none" stroke="#7CC4FF" strokeWidth="2.4" />
+          <path d="M140 52 l14 14 m0 -14 l-14 14" stroke="#FF6B6F" strokeWidth="3" />
+          <path d="M238 92 l14 14 m0 -14 l-14 14" stroke="rgba(255,255,255,0.6)" strokeWidth="3" />
+          <path d="M212 70 l-6 10 l10 -2" stroke="#7CC4FF" strokeWidth="2" />
+        </g>
+      )}
+      {kind === "prob" && (
+        <g>
+          <path d="M20 128 H300" stroke="rgba(255,255,255,0.25)" />
+          <path d="M118 128 L118 70.4 L120 67.6 L122 64.9 L124 62.2 L126 59.5 L128 56.9 L130 54.4 L132 51.9 L134 49.6 L136 47.3 L138 45.2 L140 43.2 L142 41.3 L144 39.6 L146 38.1 L148 36.8 L150 35.7 L152 34.7 L154 34.0 L156 33.4 L158 33.1 L160 33.0 L162 33.1 L164 33.4 L166 34.0 L168 34.7 L170 35.7 L172 36.8 L174 38.1 L176 39.6 L178 41.3 L180 43.2 L182 45.2 L184 47.3 L186 49.6 L188 51.9 L190 54.4 L192 56.9 L194 59.5 L196 62.2 L198 64.9 L200 67.6 L202 70.4 L202 128 Z" fill="rgba(252,211,77,0.35)" />
+          <path className="la-d" pathLength={1} d="M20 128 L22 127.6 L24 127.5 L26 127.4 L28 127.3 L30 127.2 L32 127.1 L34 126.9 L36 126.8 L38 126.6 L40 126.4 L42 126.2 L44 125.9 L46 125.6 L48 125.3 L50 124.9 L52 124.5 L54 124.1 L56 123.6 L58 123.0 L60 122.4 L62 121.8 L64 121.0 L66 120.2 L68 119.4 L70 118.4 L72 117.4 L74 116.3 L76 115.1 L78 113.9 L80 112.5 L82 111.1 L84 109.5 L86 107.9 L88 106.1 L90 104.3 L92 102.4 L94 100.4 L96 98.2 L98 96.0 L100 93.8 L102 91.4 L104 88.9 L106 86.4 L108 83.9 L110 81.2 L112 78.6 L114 75.9 L116 73.1 L118 70.4 L120 67.6 L122 64.9 L124 62.2 L126 59.5 L128 56.9 L130 54.4 L132 51.9 L134 49.6 L136 47.3 L138 45.2 L140 43.2 L142 41.3 L144 39.6 L146 38.1 L148 36.8 L150 35.7 L152 34.7 L154 34.0 L156 33.4 L158 33.1 L160 33.0 L162 33.1 L164 33.4 L166 34.0 L168 34.7 L170 35.7 L172 36.8 L174 38.1 L176 39.6 L178 41.3 L180 43.2 L182 45.2 L184 47.3 L186 49.6 L188 51.9 L190 54.4 L192 56.9 L194 59.5 L196 62.2 L198 64.9 L200 67.6 L202 70.4 L204 73.1 L206 75.9 L208 78.6 L210 81.2 L212 83.9 L214 86.4 L216 88.9 L218 91.4 L220 93.8 L222 96.0 L224 98.2 L226 100.4 L228 102.4 L230 104.3 L232 106.1 L234 107.9 L236 109.5 L238 111.1 L240 112.5 L242 113.9 L244 115.1 L246 116.3 L248 117.4 L250 118.4 L252 119.4 L254 120.2 L256 121.0 L258 121.8 L260 122.4 L262 123.0 L264 123.6 L266 124.1 L268 124.5 L270 124.9 L272 125.3 L274 125.6 L276 125.9 L278 126.2 L280 126.4 L282 126.6 L284 126.8 L286 126.9 L288 127.1 L290 127.2 L292 127.3 L294 127.4 L296 127.5 L298 127.6 L300 127.6" stroke="#7CC4FF" strokeWidth="2.2" />
+          <path d="M160 30 V128" stroke="#FF6B6F" strokeDasharray="4 4" />
         </g>
       )}
       {kind === "generic" && <circle cx="160" cy="75" r="30" fill="none" stroke="#FF6B6F" strokeWidth="2" />}

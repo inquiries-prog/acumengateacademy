@@ -57,7 +57,7 @@ export function pyqBranch(p: Pyq): string {
  * span - for headings like "GATE EE & EC questions, 2022-2026".
  */
 export function pyqSummary(items: Pyq[]): { branches: string[]; from: number; to: number; count: number } {
-  const order = ["EE", "EC", "CE", "ME", "IN", "CS"];
+  const order = ["EE", "EC", "CE", "ME", "CH", "IN", "CS"];
   const branches = [...new Set(items.map(pyqBranch).filter(Boolean))].sort(
     (a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99,
   );

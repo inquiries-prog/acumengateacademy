@@ -18,13 +18,22 @@ import FourierSeriesTheory from "@/components/lab/fourier-series/FourierSeriesTh
 import SamplingAliasingTheory from "@/components/lab/sampling-aliasing/SamplingAliasingTheory";
 import MissionsTheory from "@/components/lab/missions/MissionsTheory";
 import { EceWorkbenchTheory, EeWorkbenchTheory } from "@/components/lab/workbench/WorkbenchTheory";
+import {
+  CalculusTheory,
+  ComplexAnalysisTheory,
+  DifferentialEquationsTheory,
+  LinearAlgebraTheory,
+  ProbabilityTheory,
+  VectorCalculusTheory,
+} from "@/components/lab/maths/MathsTheory";
 import Reveal from "@/components/ui/Reveal";
 import LabCourseBridge from "@/components/lab/LabCourseBridge";
+import { BranchPicker, BranchView } from "@/components/lab/LabBranch";
 import LabDemoButton from "@/components/lab/LabDemoButton";
 import { getBatchesForBranchCode, getBranches, getConceptLab, getConceptLabs, getCourseSubjects, getCourses, getPageSeo, getSiteSettings } from "@/lib/content";
 import { HERO_RANKS, HERO_RANKS_LABEL } from "@/lib/defaults";
 import { isPlaceholder, resolve } from "@/lib/utils";
-import { LAB_KINDS, LAB_SEO, LAB_SYLLABUS, LABS, labKind } from "@/lib/labs";
+import { LAB_KINDS, LAB_SEO, LAB_SYLLABUS, LABS, MATHS_LABS, gatePaperCode, labKind } from "@/lib/labs";
 import { joinBranches, pyqSummary } from "@/lib/lab/pyq";
 import { PYQS } from "@/lib/lab/pyqs";
 
@@ -77,6 +86,12 @@ const THEORY: Record<string, () => React.ReactNode> = {
   "hydraulic-jump": () => <HydraulicJumpTheory />,
   "profile-levelling": () => <LevellingTheory />,
   "second-order-step-response": () => <StepResponseTheory />,
+  "linear-algebra": () => <LinearAlgebraTheory />,
+  calculus: () => <CalculusTheory />,
+  "differential-equations": () => <DifferentialEquationsTheory />,
+  "vector-calculus": () => <VectorCalculusTheory />,
+  "complex-analysis": () => <ComplexAnalysisTheory />,
+  "probability-statistics": () => <ProbabilityTheory />,
 };
 
 /**
@@ -89,24 +104,49 @@ export default async function LabPage({ params }: Params) {
   if (!lab) notFound();
 
   const [all, courses, settings, branches] = await Promise.all([getConceptLabs(), getCourses(), getSiteSettings(), getBranches()]);
-  const course = courses.find((c) => c.slug === lab.course);
-
-  // "Where this sits in GATE": the course's own syllabus row for this subject, with the lab's topics ticked.
-  const [subjects, batches] = course
-    ? await Promise.all([getCourseSubjects(course.id), getBatchesForBranchCode(course.branch_code)])
-    : [[], []];
+  // The course(s) a student is pointed to. A lab for one branch has one course; an Engineering
+  // Mathematics chapter serves several branches, so it gets one per branch and shows the visitor's
+  // own (remembered on the device - see LabBranch).
+  const homeCourse = courses.find((c) => c.slug === lab.course);
+  const targetCourses = MATHS_LABS.includes(lab.slug)
+    ? lab.branches
+        .map((b) => courses.find((c) => c.slug.startsWith("gate-") && gatePaperCode(c.branch_code) === b))
+        .filter((c): c is NonNullable<typeof c> => Boolean(c))
+    : homeCourse
+      ? [homeCourse]
+      : [];
   const map = LAB_SYLLABUS[lab.slug];
-  const row = map ? subjects.find((s) => map.subject.test(s.subject)) : undefined;
-  const topics = row
-    ? row.topics
-        .split(/\r?\n/)
-        .map((t) => t.trim())
-        .filter(Boolean)
-        .map((text) => ({ text, covered: map!.topics.test(text) }))
-    : [];
-  const branch = course ? branches.find((b) => b.code === course.branch_code) : undefined;
-  const branchOption = branch ? `${branch.name} (${branch.code})` : undefined;
-  const nextBatch = batches.find((b) => !isPlaceholder(b.start_date));
+  const views = await Promise.all(
+    targetCourses.map(async (c) => {
+      // "Where this sits in GATE": the course's own syllabus row for this subject, with the lab's topics ticked.
+      const [subjects, batches] = await Promise.all([getCourseSubjects(c.id), getBatchesForBranchCode(c.branch_code)]);
+      const row = map ? subjects.find((s) => map.subject.test(s.subject)) : undefined;
+      const topics = row
+        ? row.topics
+            .split(/\r?\n/)
+            .map((t) => t.trim())
+            .filter(Boolean)
+            .map((text) => ({ text, covered: map!.topics.test(text) }))
+        : [];
+      const br = branches.find((b) => b.code === c.branch_code);
+      return {
+        code: gatePaperCode(c.branch_code),
+        course: c,
+        row,
+        topics,
+        branchLabel: br?.name ?? c.title,
+        branchOption: br ? `${br.name} (${br.code})` : undefined,
+        nextBatch: batches.find((b) => !isPlaceholder(b.start_date)),
+      };
+    }),
+  );
+  // The default (first) view also feeds the parts that don't switch: the PYQ and demo-class prefills.
+  const course = views[0]?.course;
+  const branchOption = views[0]?.branchOption;
+  const codes = views.map((v) => v.code);
+  // Demo-form branch per GATE paper, so "try a free class" follows the visitor's branch too.
+  const branchByPaper =
+    views.length > 1 ? Object.fromEntries(views.filter((v) => v.branchOption).map((v) => [v.code, v.branchOption as string])) : undefined;
   // Related labs first (same subject, then same branch) - stronger internal links than "the first three".
   const related = (l: (typeof all)[number]) =>
     (l.subject === lab.subject ? 2 : 0) + (l.branches.some((b) => lab.branches.includes(b)) ? 1 : 0) + (l.status === "live" ? 1 : 0);
@@ -213,33 +253,44 @@ export default async function LabPage({ params }: Params) {
         </div>
       </section>
 
-      {course && row && topics.some((t) => t.covered) && (
-        <LabCourseBridge
-          labTitle={lab.title}
-          subject={row.subject}
-          weightage={row.weightage}
-          topics={topics}
-          course={{ slug: course.slug, title: course.title, code: course.branch_code }}
-          batch={
-            nextBatch
-              ? { label: nextBatch.title || `${nextBatch.mode === "online" ? "Live online" : "Classroom"} batch`, starts: resolve(nextBatch.start_date) }
-              : null
-          }
-          examDate={settings.gate_exam_date}
-          examLabel={settings.gate_exam_label}
-          branchOption={branchOption}
-        />
+      {views.length > 1 && (
+        <div className="container-site pb-2">
+          <BranchPicker options={views.map((v) => ({ code: v.code, label: v.branchLabel }))} />
+        </div>
       )}
+      <BranchView codes={codes}>
+        {views.map(({ code, course: c, row, topics, nextBatch, branchOption: bo }) =>
+          row && topics.some((t) => t.covered) ? (
+            <LabCourseBridge
+              key={code}
+              labTitle={lab.title}
+              subject={row.subject}
+              weightage={row.weightage}
+              topics={topics}
+              course={{ slug: c.slug, title: c.title, code: c.branch_code }}
+              batch={
+                nextBatch
+                  ? { label: nextBatch.title || `${nextBatch.mode === "online" ? "Live online" : "Classroom"} batch`, starts: resolve(nextBatch.start_date) }
+                  : null
+              }
+              examDate={settings.gate_exam_date}
+              examLabel={settings.gate_exam_label}
+              branchOption={bo}
+            />
+          ) : null,
+        )}
+      </BranchView>
 
-      <LabPyqs lab={lab.slug} items={pyqs} topic={LAB_SEO[lab.slug]?.topic} demoBranch={branchOption} />
+      <LabPyqs lab={lab.slug} items={pyqs} topic={LAB_SEO[lab.slug]?.topic} demoBranch={branchOption} demoBranchByPaper={branchByPaper} />
 
       {THEORY[lab.slug] && (
         <section className="section border-t border-white/[0.07]">
           <div className="container-site grid gap-12 lg:grid-cols-[1fr_300px]">
             {THEORY[lab.slug]()}
             <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
-              {course && (
-                <div className="overflow-hidden rounded-3xl bg-[var(--lab-surface)] ring-1 ring-white/10">
+              <BranchView codes={codes}>
+                {views.map(({ code, course: c, branchOption: bo }) => (
+                <div key={code} className="overflow-hidden rounded-3xl bg-[var(--lab-surface)] ring-1 ring-white/10">
                   {/* Proof first: real ranks (the same press-verified list as the homepage), then the course. */}
                   {HERO_RANKS.length > 0 && (
                     <div className="border-b border-white/10 bg-black/20 p-5">
@@ -259,25 +310,26 @@ export default async function LabPage({ params }: Params) {
                   )}
                   <div className="p-5">
                     <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-red">Learn it properly</p>
-                    <Link href={`/courses/${course.slug}`} className="mt-2 block font-display text-lg font-bold text-white hover:text-red">
-                      {course.title}
+                    <Link href={`/courses/${c.slug}`} className="mt-2 block font-display text-lg font-bold text-white hover:text-red">
+                      {c.title}
                     </Link>
                     <p className="mt-1 text-sm text-white/60">Full syllabus, batches and fees.</p>
                     <div className="mt-4 flex flex-col gap-2">
-                      <LabDemoButton source={`Concept Lab sidebar: ${lab.title}`} branch={branchOption} />
-                      <Link href={`/courses/${course.slug}`} className="text-center text-sm font-bold text-white/70 hover:text-white">
+                      <LabDemoButton source={`Concept Lab sidebar: ${lab.title}`} branch={bo} />
+                      <Link href={`/courses/${c.slug}`} className="text-center text-sm font-bold text-white/70 hover:text-white">
                         See the course →
                       </Link>
                     </div>
                   </div>
                 </div>
-              )}
+                ))}
+              </BranchView>
             </aside>
           </div>
         </section>
       )}
 
-      <DemoCtaBand source={`Concept Lab: ${lab.title}`} heading="Want this explained by a mentor? Try a free class." branch={branchOption} />
+      <DemoCtaBand source={`Concept Lab: ${lab.title}`} heading="Want this explained by a mentor? Try a free class." branch={branchOption} branchByPaper={branchByPaper} />
 
       {others.length > 0 && (
         <section className="section">

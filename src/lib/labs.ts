@@ -92,7 +92,7 @@ export const LABS: LabDef[] = [
     slug: "second-order-step-response",
     status: "live",
     subject: "Control Systems",
-    branches: ["EE", "EC"],
+    branches: ["EE", "EC", "ME", "CH"],
     title: "Second-Order Step Response",
     tagline: "Damping ratio, overshoot and settling time - with the poles moving as you tune.",
     intro:
@@ -129,7 +129,7 @@ export const LABS: LabDef[] = [
     slug: "bode-nyquist",
     status: "live",
     subject: "Control Systems",
-    branches: ["EE", "EC"],
+    branches: ["EE", "EC", "CH"],
     title: "Bode & Nyquist Plots",
     tagline: "Gain and phase margins, read straight off the plots.",
     intro:
@@ -161,7 +161,7 @@ export const LABS: LabDef[] = [
     slug: "fourier-series",
     status: "live",
     subject: "Signals & Systems",
-    branches: ["EE", "EC"],
+    branches: ["EE", "EC", "CE", "ME"],
     title: "Fourier Series & Gibbs Phenomenon",
     tagline: "Add harmonics one by one and watch the overshoot that never goes away.",
     intro:
@@ -264,11 +264,150 @@ LABS.push(
   },
 );
 
+/**
+ * Phase 4: Engineering Mathematics, one lab per chapter with its simulators
+ * as tabs (src/components/lab/maths). Branch tags follow each branch's
+ * official GATE 2027 syllabus, chapter by chapter: a branch is listed only
+ * if its Engineering Mathematics section names the chapter's topics (e.g.
+ * Complex Analysis is in EC, EE and ME but only "complex numbers" in CH).
+ * The tab's own blurb says when a simulator goes beyond a branch's list.
+ */
+LABS.push(
+  {
+    slug: "linear-algebra",
+    status: "live",
+    subject: "Engineering Mathematics",
+    branches: ["EC", "EE", "CE", "ME", "CH", "CS"],
+    title: "Linear Algebra: Basis, Rank, Eigenvalues & Ax = b",
+    tagline: "See what a matrix does to the plane - and why det, rank and eigenvalues say what they say.",
+    intro:
+      "Four simulators in one: drag vectors to see span and basis, watch a matrix morph the plane (det, rank, null space), swing a probe until Av lines up with v to find eigenvectors, and classify Ax = b by rank - including the GATE λ-μ problem on a live map.",
+    course: "gate-electronics",
+    keywords: ["eigenvalue calculator visual", "rank of a matrix", "linear algebra simulator", "consistency of linear equations", "rank nullity theorem"],
+    explore: [
+      "Span, basis and linear independence, by dragging vectors",
+      "det as area, rank, column space and null space",
+      "Eigenvalues and eigenvectors as directions that don't turn",
+      "When Ax = b has one, many or no solutions - and the λ-μ question",
+    ],
+    level: "beginner",
+    minutes: 20,
+    terms: ["matrix", "determinant", "eigen", "eigenvector", "trace", "rank", "nullity", "basis", "span", "linear independence", "vector space", "cramer", "rouche capelli", "consistent", "homogeneous", "engineering maths", "linear algebra"],
+  },
+  {
+    slug: "calculus",
+    status: "live",
+    subject: "Engineering Mathematics",
+    branches: ["EC", "EE", "CE", "ME", "CH", "CS"],
+    title: "Calculus: MVT, Maxima & Minima, Integrals & Taylor Series",
+    tagline: "Find the mean-value point, classify a saddle, and watch a Taylor polynomial hug its function.",
+    intro:
+      "Four simulators: the mean value theorems and improper integrals, maxima, minima and saddle points of z = f(x, y) with the rt − s² test, line and double integrals (path independence and changing the order of integration), and Taylor series with their radius of convergence.",
+    course: "gate-electronics",
+    keywords: ["mean value theorem visual", "maxima minima two variables", "saddle point calculator", "taylor series visualizer", "improper integral convergence"],
+    explore: [
+      "Rolle's and Lagrange's theorems, and when they fail",
+      "Improper integrals: the p-test you can see",
+      "Stationary points of f(x, y) and the rt − s² test",
+      "Line integrals, path independence and double integrals",
+    ],
+    level: "beginner",
+    minutes: 20,
+    terms: ["mvt", "rolle", "lagrange", "improper integral", "p test", "partial derivative", "hessian", "saddle point", "stationary point", "line integral", "double integral", "change of order", "taylor", "maclaurin", "radius of convergence", "engineering maths", "calculus"],
+  },
+  {
+    slug: "differential-equations",
+    status: "live",
+    subject: "Engineering Mathematics",
+    branches: ["EC", "EE", "CE", "ME", "CH"],
+    title: "Differential Equations: Euler-Cauchy, CF + PI & the Heat Equation",
+    tagline: "Watch the transient die and the particular integral take over - then let a plucked string ring.",
+    intro:
+      "Three simulators: first-order slope fields and the Euler-Cauchy equation with its three root cases, the complementary function plus particular integral of a forced second-order equation (resonance, beats, the Wronskian), and the heat and wave equations solved by separation of variables.",
+    course: "gate-electronics",
+    keywords: ["euler cauchy equation", "complementary function particular integral", "resonance differential equation", "heat equation simulation", "wave equation separation of variables"],
+    explore: [
+      "Slope fields and solution curves of first-order equations",
+      "Euler-Cauchy: real, repeated and complex indicial roots",
+      "CF + PI, resonance, beats and variation of parameters",
+      "Heat and wave equations mode by mode",
+    ],
+    level: "intermediate",
+    minutes: 20,
+    terms: ["ode", "pde", "slope field", "euler cauchy", "cauchy euler", "indicial equation", "complementary function", "particular integral", "cf", "pi", "variation of parameters", "wronskian", "resonance", "beats", "heat equation", "wave equation", "separation of variables", "boundary value", "initial value", "engineering maths"],
+  },
+  {
+    slug: "vector-calculus",
+    status: "live",
+    subject: "Engineering Mathematics",
+    branches: ["EC", "EE", "CE", "ME", "CH"],
+    title: "Vector Calculus: Gradient, Divergence, Curl & Green-Gauss-Stokes",
+    tagline: "Drop a paddle-wheel in a field to feel the curl, and check Green's and Gauss's theorems numerically.",
+    intro:
+      "Two simulators: a vector-field lab with a paddle-wheel and flux probe you drag around (divergence, curl, gradient, solenoidal and irrotational fields), and the integral theorems - the circulation and flux round a curve compared live with the curl and divergence inside it.",
+    course: "gate-electronics",
+    keywords: ["divergence and curl visualization", "greens theorem calculator", "gauss divergence theorem", "stokes theorem", "solenoidal irrotational field"],
+    explore: [
+      "Gradient, divergence and curl as things you can see",
+      "Solenoidal and irrotational fields, and the two identities",
+      "Green's theorem: circulation = ∬ curl",
+      "Gauss's theorem: flux out = ∬ divergence",
+    ],
+    level: "intermediate",
+    minutes: 15,
+    terms: ["gradient", "divergence", "curl", "del", "nabla", "solenoidal", "irrotational", "conservative field", "directional derivative", "green", "gauss", "stokes", "flux", "circulation", "vector analysis", "engineering maths"],
+  },
+  {
+    slug: "complex-analysis",
+    status: "live",
+    subject: "Engineering Mathematics",
+    branches: ["EC", "EE", "ME"],
+    title: "Complex Analysis: Analytic Functions, Cauchy's Integral & Residues",
+    tagline: "Watch a grid map through f(z), drag a pole across a contour, and see the residue jump.",
+    intro:
+      "Four simulators: analytic functions and the Cauchy-Riemann test with a live mapped grid, Cauchy's integral theorem and formula with a pole you drag in and out of the contour, convergence tests for series, and Laurent series with the residue theorem.",
+    course: "gate-electronics",
+    keywords: ["cauchy riemann equations", "cauchy integral formula", "residue theorem calculator", "laurent series regions", "ratio test convergence"],
+    explore: [
+      "Cauchy-Riemann equations and what analytic means",
+      "Why ∮ f dz = 0 - until a pole gets inside",
+      "Series: geometric, p-series and the ratio test",
+      "Laurent regions and residues at simple poles",
+    ],
+    level: "advanced",
+    minutes: 20,
+    terms: ["complex", "analytic", "holomorphic", "cauchy riemann", "c-r", "conformal", "contour integral", "cauchy integral", "pole", "residue", "laurent", "taylor", "convergence", "ratio test", "p-series", "complex variables", "engineering maths"],
+  },
+  {
+    slug: "probability-statistics",
+    status: "live",
+    subject: "Engineering Mathematics",
+    branches: ["EC", "EE", "CE", "ME", "CH", "CS"],
+    title: "Probability & Statistics: Bayes, Distributions & Regression",
+    tagline: "Tap data in, slide the base rate, shade P(a ≤ X ≤ b) - the GATE formulas, made visible.",
+    intro:
+      "Four simulators: mean, median, mode and standard deviation on data you tap in, conditional probability and Bayes' theorem as areas, the binomial, Poisson, exponential and normal distributions with live interval probabilities, and correlation with both regression lines.",
+    course: "gate-electronics",
+    keywords: ["bayes theorem visual", "normal distribution calculator", "poisson distribution", "regression lines byx bxy", "mean median mode standard deviation"],
+    explore: [
+      "Mean, median, mode and SD - and what an outlier does",
+      "Conditional probability, total probability and Bayes",
+      "Binomial, Poisson, exponential and normal, side by side",
+      "Correlation, r² and the two regression lines",
+    ],
+    level: "beginner",
+    minutes: 20,
+    terms: ["probability", "statistics", "mean", "median", "mode", "standard deviation", "variance", "bayes", "conditional", "total probability", "independent events", "binomial", "poisson", "exponential", "normal", "gaussian", "pdf", "cdf", "pmf", "correlation", "regression", "engineering maths"],
+  },
+);
+
 export const LAB_BRANCHES: { code: string; label: string }[] = [
   { code: "CE", label: "Civil" },
   { code: "EE", label: "Electrical" },
   { code: "EC", label: "Electronics" },
   { code: "ME", label: "Mechanical" },
+  { code: "CH", label: "Chemical" },
+  { code: "CS", label: "Computer Science" },
 ];
 
 export const labDef = (slug: string) => LABS.find((l) => l.slug === slug);
@@ -344,6 +483,42 @@ export const LAB_SEO: Record<string, { title: string; description: string; topic
       "One radio receiver, eight GATE EC subjects: MOSFETs, amplifiers, ADCs, sampling, BER, Smith chart and PLLs, all connected. Find faults, hit design targets and take a timed exam of official GATE EC questions.",
     topic: "GATE EC subjects",
   },
+  "linear-algebra": {
+    title: "Linear Algebra Visualizer: Eigenvalues, Rank & Ax = b (GATE Maths)",
+    description:
+      "See what a matrix does: drag vectors to find a basis, watch det and rank as areas, swing a probe to find eigenvectors, and solve the GATE λ-μ consistency problem on a live map. Free, with official GATE PYQs.",
+    topic: "linear algebra",
+  },
+  calculus: {
+    title: "Calculus Visualizer: MVT, Maxima-Minima, Integrals & Taylor (GATE)",
+    description:
+      "Find the mean-value point, classify saddles with rt − s², test path independence of line integrals, change the order of double integrals and watch Taylor series converge. Free GATE Engineering Maths lab with official PYQs.",
+    topic: "calculus",
+  },
+  "differential-equations": {
+    title: "Differential Equations Simulator: Euler-Cauchy, CF + PI, Heat & Wave (GATE)",
+    description:
+      "Slope fields, Euler-Cauchy roots, complementary function plus particular integral, resonance and the Wronskian, and the heat and wave equations by separation of variables - live. Free with official GATE PYQs.",
+    topic: "differential equations",
+  },
+  "vector-calculus": {
+    title: "Divergence, Curl & Green's Theorem Visualizer (GATE Vector Calculus)",
+    description:
+      "Drag a paddle-wheel through a vector field to see curl and divergence, then check Green's and Gauss's theorems numerically on any circle. Free GATE Engineering Maths lab with official PYQs.",
+    topic: "vector calculus",
+  },
+  "complex-analysis": {
+    title: "Complex Analysis Visualizer: Cauchy-Riemann, Contour Integrals & Residues (GATE)",
+    description:
+      "Map a grid through f(z) and test Cauchy-Riemann, drag a pole across a contour to see Cauchy's formula jump, check series convergence and compute residues with Laurent regions. Free, with official GATE PYQs.",
+    topic: "complex analysis",
+  },
+  "probability-statistics": {
+    title: "Probability & Statistics Simulator: Bayes, Distributions, Regression (GATE)",
+    description:
+      "Mean, median, mode and SD on your own data, Bayes' theorem as areas, binomial, Poisson, exponential and normal probabilities, and correlation with both regression lines. Free GATE Engineering Maths lab with official PYQs.",
+    topic: "probability and statistics",
+  },
   "ee-workbench": {
     title: "GATE EE Practice Simulator: Motor Drive + PYQ Mock Exam",
     description:
@@ -359,6 +534,9 @@ export const LAB_SEO: Record<string, { title: string; description: string; topic
  * not an exact string). Only real fits: the hydraulic jump is GATE CE
  * hydraulics, not ME fluid mechanics.
  */
+/** The Engineering Mathematics chapter labs, in syllabus order. */
+export const MATHS_LABS = ["linear-algebra", "calculus", "differential-equations", "vector-calculus", "complex-analysis", "probability-statistics"];
+
 const SYLLABUS_LABS: { branch: string; match: RegExp; labs: string[] }[] = [
   { branch: "CE", match: /hydraulic|open.?channel/i, labs: ["hydraulic-jump"] },
   { branch: "CE", match: /survey|geomatic/i, labs: ["profile-levelling"] },
@@ -374,6 +552,13 @@ const SYLLABUS_LABS: { branch: string; match: RegExp; labs: string[] }[] = [
   { branch: "EC", match: /signal/i, labs: ["convolution", "fourier-series", "sampling-aliasing"] },
   { branch: "EC", match: /analog/i, labs: ["hardware-missions", "ece-workbench"] },
   { branch: "EC", match: /device|digital|communication|electromagnetic/i, labs: ["ece-workbench"] },
+  // Topics other branches' syllabi share (checked against the official GATE 2027 syllabi).
+  { branch: "ME", match: /vibration/i, labs: ["second-order-step-response"] },
+  { branch: "CH", match: /process control|instrumentation/i, labs: ["second-order-step-response", "bode-nyquist"] },
+  { branch: "CE", match: /engineering mathemat/i, labs: ["fourier-series"] },
+  { branch: "ME", match: /engineering mathemat/i, labs: ["fourier-series"] },
+  // Engineering Mathematics: each chapter lab under every branch whose syllabus has that chapter.
+  ...MATHS_LABS.flatMap((slug) => labDef(slug)!.branches.map((branch) => ({ branch, match: /engineering mathemat/i, labs: [slug] }))),
 ];
 
 /**
@@ -395,10 +580,26 @@ export const LAB_SYLLABUS: Record<string, { subject: RegExp; topics: RegExp }> =
   "hardware-missions": { subject: /analog/i, topics: /op-amp|amplifiers?:|active filters/i },
   "ee-workbench": { subject: /machine/i, topics: /induction machines|dc machines/i },
   "ece-workbench": { subject: /communication/i, topics: /am and fm|superheterodyne/i },
+  "linear-algebra": { subject: /engineering mathemat/i, topics: /linear algebra|eigen/i },
+  calculus: { subject: /engineering mathemat/i, topics: /calculus|maxima|taylor|improper|multiple integrals/i },
+  "differential-equations": { subject: /engineering mathemat/i, topics: /differential equations|pdes?|heat, wave|boundary value/i },
+  "vector-calculus": { subject: /engineering mathemat/i, topics: /gradient|divergence|curl|stokes|green/i },
+  "complex-analysis": { subject: /engineering mathemat/i, topics: /complex/i },
+  "probability-statistics": { subject: /engineering mathemat/i, topics: /probability|random variables|regression|correlation/i },
 };
 
+/**
+ * The GATE paper code for a course's branch code: the labs are tagged with
+ * paper codes (CS, as on the GATE website), while the CS course is stored
+ * as "CSE".
+ */
+export function gatePaperCode(branchCode: string): string {
+  return branchCode === "CSE" ? "CS" : branchCode;
+}
+
 export function labsForSyllabusSubject(branch: string, subject: string): string[] {
-  return [...new Set(SYLLABUS_LABS.filter((r) => r.branch === branch && r.match.test(subject)).flatMap((r) => r.labs))];
+  const code = gatePaperCode(branch);
+  return [...new Set(SYLLABUS_LABS.filter((r) => r.branch === code && r.match.test(subject)).flatMap((r) => r.labs))];
 }
 
 /**

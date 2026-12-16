@@ -10,6 +10,12 @@ import { ROOT_LOCUS_PYQS } from "./root-locus";
 import { HYDRAULIC_JUMP_PYQS } from "./hydraulic-jump";
 import { STEP_RESPONSE_PYQS } from "./step-response";
 import { LEVELLING_PYQS } from "./profile-levelling";
+import { LINEAR_ALGEBRA_PYQS } from "./linear-algebra";
+import { CALCULUS_PYQS } from "./calculus";
+import { DIFFERENTIAL_EQUATIONS_PYQS } from "./differential-equations";
+import { VECTOR_CALCULUS_PYQS } from "./vector-calculus";
+import { COMPLEX_ANALYSIS_PYQS } from "./complex-analysis";
+import { PROBABILITY_PYQS } from "./probability-statistics";
 
 /** Previous-year questions for each lab, by lab slug. */
 export const PYQS: Record<string, Pyq[]> = {
@@ -24,4 +30,10 @@ export const PYQS: Record<string, Pyq[]> = {
   "hardware-missions": MISSIONS_PYQS,
   "ece-workbench": ECE_WORKBENCH_PYQS,
   "ee-workbench": EE_WORKBENCH_PYQS,
+  "linear-algebra": LINEAR_ALGEBRA_PYQS,
+  calculus: CALCULUS_PYQS,
+  "differential-equations": DIFFERENTIAL_EQUATIONS_PYQS,
+  "vector-calculus": VECTOR_CALCULUS_PYQS,
+  "complex-analysis": COMPLEX_ANALYSIS_PYQS,
+  "probability-statistics": PROBABILITY_PYQS,
 };

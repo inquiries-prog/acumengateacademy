@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { answerText, isCorrect, joinBranches, pyqSummary, type Pyq } from "@/lib/lab/pyq";
+import { useBranchOption } from "./LabBranch";
 import LabDemoButton from "./LabDemoButton";
 import { useLabUnlock } from "./LabUnlock";
 import { GA_EVENTS, track } from "@/lib/track";
@@ -22,14 +23,18 @@ export default function LabPyqs({
   lab,
   items,
   topic,
-  demoBranch,
+  demoBranch: fixedDemoBranch,
+  demoBranchByPaper,
 }: {
   lab: string;
   items: Pyq[];
   topic?: string;
   /** The lab's branch as a demo-form option, so "try a free class" opens with it picked. */
   demoBranch?: string;
+  /** Multi-branch labs: the demo-form option per GATE paper code, matched to the visitor's branch. */
+  demoBranchByPaper?: Record<string, string>;
 }) {
+  const demoBranch = useBranchOption(demoBranchByPaper, fixedDemoBranch);
   const { unlocked, request, modal } = useLabUnlock(lab, "solutions");
   const [filter, setFilter] = useState<"all" | "1" | "2">("all");
   // First checked attempt per question: right or wrong, and the time taken against GATE's pace.

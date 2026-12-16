@@ -8,6 +8,7 @@ import Reveal from "@/components/ui/Reveal";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import { GiftIcon } from "@/components/site/DemoHooks";
 import GateCountdown from "./GateCountdown";
+import { useBranchOption } from "@/components/lab/LabBranch";
 
 /**
  * The big "book a free demo class" band, used between sections on the course
@@ -17,14 +18,18 @@ import GateCountdown from "./GateCountdown";
 export default function DemoCtaBand({
   source,
   heading = "See how we teach before you decide.",
-  branch,
+  branch: fixedBranch,
+  branchByPaper,
 }: {
   source: string;
   heading?: string;
   /** Pre-selects the branch in the demo form on a course page. */
   branch?: string;
+  /** Multi-branch labs: the form branch per GATE paper code, picked to match the visitor's branch. */
+  branchByPaper?: Record<string, string>;
 }) {
   const { openDemo, settings } = useSiteUI();
+  const branch = useBranchOption(branchByPaper, fixedBranch);
 
   return (
     <section className="container-site py-12 md:py-16">

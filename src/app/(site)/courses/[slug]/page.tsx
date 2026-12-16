@@ -45,7 +45,8 @@ import {
 } from "@/lib/content";
 import { DEMO_VIDEO_ID, DEMO_VIDEO_START } from "@/lib/defaults";
 import { GPSC_FAQS } from "@/lib/gpsc";
-import { labsForSyllabusSubject } from "@/lib/labs";
+import { gatePaperCode, labsForSyllabusSubject } from "@/lib/labs";
+import { RememberBranch } from "@/components/lab/LabBranch";
 import { govtExamContent } from "@/lib/govt-exam-content";
 import { govtExamFor } from "@/lib/govt-exams";
 import type { Faq } from "@/lib/types";
@@ -104,7 +105,7 @@ export default async function CoursePage({ params }: Params) {
   const levelRank = { beginner: 0, intermediate: 1, advanced: 2 } as const;
   const branchLabs = isGate
     ? labs
-        .filter((l) => l.status === "live" && l.branches.includes(course.branch_code))
+        .filter((l) => l.status === "live" && l.branches.includes(gatePaperCode(course.branch_code)))
         .sort((a, b) => levelRank[a.level] - levelRank[b.level])
     : [];
   // Syllabus subjects that have a Concept Lab simulator (only live, visible labs).
@@ -205,6 +206,8 @@ export default async function CoursePage({ params }: Params) {
 
   return (
     <>
+      {/* The Concept Lab's maths chapters serve several branches: remember this visitor's. */}
+      {isGate && course.branch_code && <RememberBranch code={gatePaperCode(course.branch_code)} />}
       {/* ------------------------------------------------------------ hero */}
       <section className="relative isolate overflow-hidden bg-charcoal bg-dark-sheen text-white">
         <div aria-hidden="true" className="grid-texture pointer-events-none absolute inset-0 opacity-[0.045]" />

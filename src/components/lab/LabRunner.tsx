@@ -31,6 +31,12 @@ const SIMULATORS: Record<string, React.ComponentType> = {
   "hardware-missions": dynamic(() => import("./missions/MissionsLab"), { ssr: false, loading: Loading }),
   "ece-workbench": dynamic(() => import("./workbench/EceWorkbench"), { ssr: false, loading: Loading }),
   "ee-workbench": dynamic(() => import("./workbench/EeWorkbench"), { ssr: false, loading: Loading }),
+  "linear-algebra": dynamic(() => import("./maths/linear-algebra/LinearAlgebraLab"), { ssr: false, loading: Loading }),
+  "calculus": dynamic(() => import("./maths/calculus/CalculusLab"), { ssr: false, loading: Loading }),
+  "differential-equations": dynamic(() => import("./maths/differential-equations/DifferentialEquationsLab"), { ssr: false, loading: Loading }),
+  "vector-calculus": dynamic(() => import("./maths/vector-calculus/VectorCalculusLab"), { ssr: false, loading: Loading }),
+  "complex-analysis": dynamic(() => import("./maths/complex-analysis/ComplexAnalysisLab"), { ssr: false, loading: Loading }),
+  "probability-statistics": dynamic(() => import("./maths/probability/ProbabilityLab"), { ssr: false, loading: Loading }),
 };
 
 export default function LabRunner({ slug }: { slug: string }) {

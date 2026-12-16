@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { LabListing } from "@/lib/content";
 import { LAB_BRANCHES, LAB_LEVELS, labKind, type LabLevel } from "@/lib/labs";
+import { rememberLabBranch } from "./LabBranch";
 import KindBadge from "./KindBadge";
 import Reveal from "@/components/ui/Reveal";
 import LabArt from "./LabArt";
@@ -214,7 +215,10 @@ export default function LabHub({ labs, others = [] }: { labs: LabListing[]; othe
               key={b.code}
               type="button"
               aria-pressed={branch === b.code}
-              onClick={() => setBranch(b.code)}
+              onClick={() => {
+                setBranch(b.code);
+                if (b.code !== "all") rememberLabBranch(b.code);
+              }}
               className={`h-11 shrink-0 rounded-xl px-3.5 text-sm font-bold transition-colors ${
                 branch === b.code ? "bg-red text-white" : "bg-white/[0.06] text-white/75 ring-1 ring-white/10 hover:text-white"
               }`}
@@ -366,10 +370,18 @@ function Meta({ lab }: { lab: LabListing }) {
 }
 
 function BranchTags({ lab }: { lab: LabListing }) {
+  const cls = "rounded-md bg-white/10 px-1.5 py-0.5 font-display text-[10px] font-extrabold text-white ring-1 ring-white/15";
+  // Engineering Maths labs serve up to six branches: one compact chip instead of a row that runs under "New".
+  if (lab.branches.length > 3)
+    return (
+      <span className={cls} title={lab.branches.map((b) => `GATE ${b}`).join(", ")}>
+        GATE {lab.branches.join(" · ")}
+      </span>
+    );
   return (
     <>
       {lab.branches.map((b) => (
-        <span key={b} className="rounded-md bg-white/10 px-1.5 py-0.5 font-display text-[10px] font-extrabold text-white ring-1 ring-white/15">
+        <span key={b} className={cls}>
           GATE {b}
         </span>
       ))}
