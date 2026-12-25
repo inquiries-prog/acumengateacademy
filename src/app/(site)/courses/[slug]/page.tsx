@@ -50,7 +50,7 @@ import { RememberBranch } from "@/components/lab/LabBranch";
 import { govtExamContent } from "@/lib/govt-exam-content";
 import { govtExamFor } from "@/lib/govt-exams";
 import type { Faq } from "@/lib/types";
-import { batchTitle, toLines } from "@/lib/utils";
+import { batchTitle, batchYears, toLines } from "@/lib/utils";
 
 /** Content comes from the database; see the note on the homepage. */
 export const revalidate = 300;
@@ -133,6 +133,8 @@ export default async function CoursePage({ params }: Params) {
   const fromFee = fees.length ? Math.min(...fees) : null;
   const demo = batches.find((b) => b.video_id);
   const modes = Array.from(new Set(batches.map((b) => b.mode)));
+  /** The GATE years this course's batches prepare for, e.g. ["2028", "2029"]. */
+  const targetYears = batchYears(batches).filter(Boolean);
   const code = exam ? exam.code : course.branch_code;
   const art = exam ? exam.art : course.branch_code;
 
@@ -271,12 +273,26 @@ export default async function CoursePage({ params }: Params) {
                       { k: "Subjects", v: subjects.length ? String(subjects.length) : "-" },
                       { k: "Topics", v: String(subjects.reduce((n, s) => n + toLines(s.topics).length, 0) || "-") },
                       { k: "Batches", v: batches.length ? String(batches.length) : "Soon" },
-                      { k: "Duration", v: batches[0]?.duration || "12 months" },
+                      targetYears.length
+                        ? { k: "Target exam", v: `GATE ${targetYears.join(" · ")}` }
+                        : { k: "Duration", v: batches[0]?.duration || "12 months" },
                     ]
                 ).map((f) => (
                   <div key={f.k} className="rounded-2xl bg-white/[0.07] px-4 py-3 ring-1 ring-white/10">
                     <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">{f.k}</dt>
-                    <dd className="mt-1 font-display text-xl font-extrabold text-white">{f.v}</dd>
+                    <dd
+                      className={`mt-1 font-display font-extrabold text-white ${
+                        f.v.length > 12 ? "text-lg leading-tight" : "text-xl"
+                      }`}
+                    >
+                      {f.v.startsWith("GATE ") ? (
+                        <>
+                          GATE <span className="whitespace-nowrap">{f.v.slice(5)}</span>
+                        </>
+                      ) : (
+                        f.v
+                      )}
+                    </dd>
                   </div>
                 ))}
               </dl>

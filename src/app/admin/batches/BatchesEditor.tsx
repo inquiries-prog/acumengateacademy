@@ -205,9 +205,9 @@ export default function BatchesEditor({
                         <div className="grid gap-4 sm:grid-cols-3">
                           <Text
                             name="duration"
-                            label="Duration"
+                            label="Runs until"
                             defaultValue={batch.duration === PLACEHOLDER ? "" : batch.duration}
-                            placeholder="e.g. 12 months"
+                            placeholder="e.g. GATE 2028 (Feb)"
                           />
                           <Text
                             name="medium"

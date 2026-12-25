@@ -111,7 +111,7 @@ export default function BatchList({ batches, branch }: { batches: Batch[]; branc
           const facts = [
             { k: "Starts", v: isPlaceholder(batch.start_date) ? "Call for dates" : resolve(batch.start_date, "Call for dates") },
             { k: "Schedule", v: batch.schedule || "Shared on enquiry" },
-            { k: "Duration", v: resolve(batch.duration, "Call us") },
+            { k: "Runs until", v: resolve(batch.duration, "Call us") },
             { k: "Language", v: batch.medium || "English + Hindi" },
           ];
 
