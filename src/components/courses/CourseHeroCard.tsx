@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSiteUI } from "@/components/site/SiteUI";
 import Magnetic from "@/components/ui/Magnetic";
+import YearSwitch from "./YearSwitch";
 
 import type { Batch, BatchMode } from "@/lib/types";
 import { batchYears, displayPhone, formatPrice, isPlaceholder, telHref } from "@/lib/utils";
@@ -44,23 +45,7 @@ export default function CourseHeroCard({
     <div className="relative overflow-hidden rounded-3xl border border-line bg-white p-6 shadow-lifted animate-reveal sm:p-7">
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-red-sheen" />
 
-      {years.length > 1 && (
-        <div role="group" aria-label="GATE exam year" className="mb-2 flex gap-1.5">
-          {years.map((y) => (
-            <button
-              key={y || "other"}
-              type="button"
-              aria-pressed={year === y}
-              onClick={() => setYear(y)}
-              className={`min-h-9 flex-1 rounded-full border px-3 text-xs font-extrabold transition-all duration-300 ease-smooth ${
-                year === y ? "border-red bg-red text-white" : "border-line bg-white text-charcoal hover:border-red/40"
-              }`}
-            >
-              {y ? `GATE ${y}` : "Other"}
-            </button>
-          ))}
-        </div>
-      )}
+      {years.length > 1 && <YearSwitch years={years} value={year} onChange={setYear} size="sm" className="mb-2.5" />}
 
       {modes.length > 1 && (
         <div role="group" aria-label="Course format" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-offwhite p-1">

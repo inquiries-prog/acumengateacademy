@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useSiteUI } from "@/components/site/SiteUI";
 import WhatsAppLink from "@/components/site/WhatsAppLink";
 import Reveal from "@/components/ui/Reveal";
+import YearSwitch from "./YearSwitch";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import { calculateFees } from "@/lib/fees";
 import type { Batch, Branch } from "@/lib/types";
@@ -65,27 +66,7 @@ export default function BatchList({ batches, branch }: { batches: Batch[]; branc
 
   return (
     <div>
-      {years.length > 1 && (
-        <div
-          role="group"
-          aria-label="GATE exam year"
-          className="mb-4 inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-line bg-offwhite p-1 no-scrollbar"
-        >
-          {years.map((y) => (
-            <button
-              key={y || "other"}
-              type="button"
-              aria-pressed={year === y}
-              onClick={() => setYear(y)}
-              className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-5 text-sm font-extrabold transition-all duration-300 ease-smooth active:scale-95 ${
-                year === y ? "bg-red text-white shadow-lifted" : "text-charcoal hover:bg-white"
-              }`}
-            >
-              {y ? `GATE ${y}` : "Other batches"}
-            </button>
-          ))}
-        </div>
-      )}
+      {years.length > 1 && <YearSwitch years={years} value={year} onChange={setYear} className="mb-5" />}
 
       {modes.length > 1 && (
         <div
