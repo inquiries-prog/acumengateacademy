@@ -109,6 +109,8 @@ export const siteSettings: SiteSettings = {
     "A real live lecture with an Acumen mentor, a doubt-clearing slot, and a study plan for your branch. No fee, no obligation.",
   demo_nudge_enabled: true,
   demo_nudge_seconds: "25",
+  home_demo_video_id: "",
+  home_demo_video_start: "0",
 };
 
 // --- SRS 7.1.4 -------------------------------------------------------------

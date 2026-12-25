@@ -38,6 +38,13 @@ export interface SiteSettings {
   demo_nudge_enabled: boolean;
   /** Seconds on the site before that prompt appears. Stored as text. */
   demo_nudge_seconds: string;
+  /**
+   * YouTube ID for the homepage "Watch a demo class" tile. Blank falls back to
+   * the first offline batch's video. Optional until migration 0012 has run.
+   */
+  home_demo_video_id?: string;
+  /** Seconds into that video to start from. Stored as text. */
+  home_demo_video_start?: string;
 }
 
 export interface GalleryImage {

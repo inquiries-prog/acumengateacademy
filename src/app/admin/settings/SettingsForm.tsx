@@ -123,6 +123,24 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
       </Section>
 
       <Section
+        title="Homepage demo video"
+        description="The 'Watch a demo class' video in the Courses section of the homepage."
+      >
+        <Text
+          name="home_demo_video_id"
+          label="YouTube video"
+          defaultValue={settings.home_demo_video_id ?? ""}
+          help="Paste the whole YouTube address. Leave blank to show the first offline batch's demo video instead (set in Batches)."
+        />
+        <Text
+          name="home_demo_video_start"
+          label="Start at (seconds)"
+          defaultValue={settings.home_demo_video_start ?? "0"}
+          help="Optional. e.g. 90 starts the video at 1:30."
+        />
+      </Section>
+
+      <Section
         title="GATE exam countdown"
         description="The live countdown on the course pages, the courses menu and the free demo panel. Update it each year once the official dates are announced."
       >

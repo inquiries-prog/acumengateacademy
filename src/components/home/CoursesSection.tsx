@@ -33,19 +33,24 @@ import type { CourseCard } from "@/lib/types";
  *
  * Above the cards: the demo-class video and the branch picker. Both live
  * INSIDE this section rather than as sections of their own, because the
- * homepage order is finalised in SRS 7.1. The demo video is whichever the
- * admin has set on the first offline batch, so per-branch uploads take over
- * from the placeholder automatically.
+ * homepage order is finalised in SRS 7.1. The demo video is the one set in
+ * admin -> Settings -> Homepage demo video; if that is blank, whichever the
+ * admin has set on the first offline batch; failing both, the placeholder.
  */
 export default function CoursesSection({ cards }: { cards: CourseCard[] }) {
-  const { openEnquiry, batches } = useSiteUI();
+  const { openEnquiry, batches, settings } = useSiteUI();
   const router = useRouter();
 
+  // Admin -> Settings -> Homepage demo video wins; otherwise the first offline
+  // batch's video; otherwise the built-in placeholder.
+  const homeVideo = settings.home_demo_video_id?.trim();
   const demoBatch = batches.find((b) => b.mode === "offline" && b.video_id);
-  const demo = {
-    id: demoBatch?.video_id || DEMO_VIDEO_ID,
-    start: demoBatch?.video_id ? demoBatch.video_start : DEMO_VIDEO_START,
-  };
+  const demo = homeVideo
+    ? { id: homeVideo, start: Math.max(0, Math.floor(Number(settings.home_demo_video_start) || 0)) }
+    : {
+        id: demoBatch?.video_id || DEMO_VIDEO_ID,
+        start: demoBatch?.video_id ? demoBatch.video_start : DEMO_VIDEO_START,
+      };
 
   function handleClick(card: CourseCard) {
     if (card.action === "batches_offline" || card.action === "batches_online") {

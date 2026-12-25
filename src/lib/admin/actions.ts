@@ -159,7 +159,37 @@ export async function saveSiteSettings(formData: FormData): Promise<ActionResult
       row[key] = formData.get(key) === "on";
     }
 
-    const { error } = await client().from("site_settings").upsert(row, { onConflict: "id" });
+    // Homepage demo video: accept a pasted YouTube link, store just the ID.
+    if (formData.has("home_demo_video_id")) {
+      const raw = String(formData.get("home_demo_video_id") ?? "").trim();
+      const videoId = extractVideoId(raw);
+      if (raw && !videoId) {
+        return {
+          ok: false,
+          message:
+            "The homepage demo video doesn't look like a YouTube link. Paste the full address, e.g. https://www.youtube.com/watch?v=…",
+        };
+      }
+      const start = Number(String(formData.get("home_demo_video_start") ?? "0").trim() || "0");
+      row.home_demo_video_id = videoId;
+      row.home_demo_video_start = String(Number.isFinite(start) && start >= 0 ? Math.floor(start) : 0);
+    }
+
+    let { error } = await client().from("site_settings").upsert(row, { onConflict: "id" });
+    // Migration 0012 not run yet: save everything else rather than nothing.
+    if (error && /home_demo_video/.test(error.message)) {
+      delete row.home_demo_video_id;
+      delete row.home_demo_video_start;
+      ({ error } = await client().from("site_settings").upsert(row, { onConflict: "id" }));
+      if (!error) {
+        refreshSite();
+        return {
+          ok: false,
+          message:
+            "Saved, except the homepage demo video - the database needs migration 0012 (supabase/migrations/0012_home_demo_video.sql) run in Supabase first.",
+        };
+      }
+    }
     if (error) throw new Error(error.message);
 
     refreshSite();
