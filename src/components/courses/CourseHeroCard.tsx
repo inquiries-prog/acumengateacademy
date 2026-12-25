@@ -45,7 +45,7 @@ export default function CourseHeroCard({
     <div className="relative overflow-hidden rounded-3xl border border-line bg-white p-6 shadow-lifted animate-reveal sm:p-7">
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-red-sheen" />
 
-      {years.length > 1 && <YearSwitch years={years} value={year} onChange={setYear} size="sm" className="mb-2.5" />}
+      {years.length > 1 && <YearSwitch years={years} value={year} onChange={setYear} size="sm" className="-mt-1 mb-4" />}
 
       {modes.length > 1 && (
         <div role="group" aria-label="Course format" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-offwhite p-1">
