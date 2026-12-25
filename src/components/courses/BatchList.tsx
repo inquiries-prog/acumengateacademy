@@ -7,7 +7,15 @@ import Reveal from "@/components/ui/Reveal";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import { calculateFees } from "@/lib/fees";
 import type { Batch, Branch } from "@/lib/types";
-import { batchDisplayLabel, formatPrice, isPlaceholder, resolve, whatsappBatchMessage } from "@/lib/utils";
+import {
+  batchDisplayLabel,
+  batchTitle,
+  batchYears,
+  formatPrice,
+  isPlaceholder,
+  resolve,
+  whatsappBatchMessage,
+} from "@/lib/utils";
 
 type Filter = "all" | "offline" | "online";
 
@@ -17,6 +25,10 @@ type Filter = "all" | "offline" | "online";
  * because the question a student is really asking is "which batch suits me",
  * not "which popup do I open".
  *
+ * When a branch runs batches for more than one GATE exam (GATE 2028, GATE
+ * 2029...), a row of year tabs comes first and the format filter works within
+ * the chosen year.
+ *
  * Each batch is a card with the facts that decide it (start date, schedule,
  * duration, language, fee incl. GST) and its actions: Enroll & Pay when online
  * payment is on and a fee is set, otherwise Enquire; plus the free demo, the
@@ -24,9 +36,12 @@ type Filter = "all" | "offline" | "online";
  */
 export default function BatchList({ batches, branch }: { batches: Batch[]; branch: Branch | null }) {
   const { push, openEnquiry, openDemo } = useSiteUI();
-  const modes = Array.from(new Set(batches.map((b) => b.mode)));
+  const years = batchYears(batches);
+  const [year, setYear] = useState<string>(years[0] ?? "");
+  const ofYear = years.length > 1 ? batches.filter((b) => (b.gate_year ?? "") === year) : batches;
+  const modes = Array.from(new Set(ofYear.map((b) => b.mode)));
   const [filter, setFilter] = useState<Filter>("all");
-  const shown = filter === "all" ? batches : batches.filter((b) => b.mode === filter);
+  const shown = filter === "all" || modes.length < 2 ? ofYear : ofYear.filter((b) => b.mode === filter);
   const branchOption = branch ? `${branch.name} (${branch.code})` : undefined;
 
   if (batches.length === 0) {
@@ -50,6 +65,28 @@ export default function BatchList({ batches, branch }: { batches: Batch[]; branc
 
   return (
     <div>
+      {years.length > 1 && (
+        <div
+          role="group"
+          aria-label="GATE exam year"
+          className="mb-4 inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-line bg-offwhite p-1 no-scrollbar"
+        >
+          {years.map((y) => (
+            <button
+              key={y || "other"}
+              type="button"
+              aria-pressed={year === y}
+              onClick={() => setYear(y)}
+              className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-5 text-sm font-extrabold transition-all duration-300 ease-smooth active:scale-95 ${
+                year === y ? "bg-red text-white shadow-lifted" : "text-charcoal hover:bg-white"
+              }`}
+            >
+              {y ? `GATE ${y}` : "Other batches"}
+            </button>
+          ))}
+        </div>
+      )}
+
       {modes.length > 1 && (
         <div
           role="group"
@@ -57,7 +94,7 @@ export default function BatchList({ batches, branch }: { batches: Batch[]; branc
           className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
         >
           {(["all", "offline", "online"] as const).map((f) => {
-            const count = f === "all" ? batches.length : batches.filter((b) => b.mode === f).length;
+            const count = f === "all" ? ofYear.length : ofYear.filter((b) => b.mode === f).length;
             return (
               <button
                 key={f}
@@ -84,12 +121,12 @@ export default function BatchList({ batches, branch }: { batches: Batch[]; branc
         </div>
       )}
 
-      <div key={filter} className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div key={`${year}-${filter}`} className={`${modes.length > 1 ? "mt-6" : "mt-2"} grid gap-4 lg:grid-cols-2`}>
         {shown.map((batch, i) => {
           const label = batchDisplayLabel(batch, branch);
           const breakdown = batch.fees && batch.fees > 0 ? calculateFees(Number(batch.fees)) : null;
           const canEnroll = Boolean(batch.enroll_enabled && breakdown);
-          const title = batch.title || (batch.mode === "offline" ? "Classroom batch" : "Live online batch");
+          const title = batchTitle(batch);
           const facts = [
             { k: "Starts", v: isPlaceholder(batch.start_date) ? "Call for dates" : resolve(batch.start_date, "Call for dates") },
             { k: "Schedule", v: batch.schedule || "Shared on enquiry" },
@@ -112,6 +149,11 @@ export default function BatchList({ batches, branch }: { batches: Batch[]; branc
                   >
                     {batch.mode === "offline" ? "Classroom" : "Live online"}
                   </span>
+                  {batch.gate_year && (
+                    <span className="rounded-full border border-line px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-charcoal">
+                      GATE {batch.gate_year}
+                    </span>
+                  )}
                   {batch.badge && (
                     <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-900">
                       {batch.badge}
@@ -205,7 +247,7 @@ export default function BatchList({ batches, branch }: { batches: Batch[]; branc
                   )}
                   {branch && (
                     <WhatsAppLink
-                      message={whatsappBatchMessage(branch.name, branch.code, batch.mode)}
+                      message={whatsappBatchMessage(branch.name, branch.code, batch.mode, batch.gate_year)}
                       className="inline-flex items-center gap-1.5 font-semibold text-charcoal underline-offset-4 hover:underline"
                     >
                       <span className="whatsapp-badge h-5 w-5">

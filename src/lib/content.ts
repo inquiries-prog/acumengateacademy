@@ -136,10 +136,11 @@ export const getBatches = cache(async (): Promise<Batch[]> =>
     schedule: b.schedule ?? "",
     medium: b.medium ?? "",
     badge: b.badge ?? "",
+    gate_year: String(b.gate_year ?? "").trim(),
   })),
 );
 
-/** Visible batches of one branch, offline first, in display order. */
+/** Visible batches of one branch: earliest GATE year first, then offline first, in display order. */
 export async function getBatchesForBranchCode(code: string): Promise<Batch[]> {
   if (!code) return [];
   const [branches, batches] = await Promise.all([getBranches(), getBatches()]);
@@ -147,9 +148,14 @@ export async function getBatchesForBranchCode(code: string): Promise<Batch[]> {
   if (!branch) return [];
   return batches
     .filter((b) => b.branch_id === branch.id && b.visible)
-    .sort((a, b) =>
-      a.mode === b.mode ? a.sort_order - b.sort_order : a.mode === "offline" ? -1 : 1,
-    );
+    .sort((a, b) => {
+      if (a.gate_year !== b.gate_year) {
+        if (!a.gate_year) return 1;
+        if (!b.gate_year) return -1;
+        return a.gate_year.localeCompare(b.gate_year);
+      }
+      return a.mode === b.mode ? a.sort_order - b.sort_order : a.mode === "offline" ? -1 : 1;
+    });
 }
 
 /**

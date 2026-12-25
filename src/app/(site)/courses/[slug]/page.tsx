@@ -50,7 +50,7 @@ import { RememberBranch } from "@/components/lab/LabBranch";
 import { govtExamContent } from "@/lib/govt-exam-content";
 import { govtExamFor } from "@/lib/govt-exams";
 import type { Faq } from "@/lib/types";
-import { toLines } from "@/lib/utils";
+import { batchTitle, toLines } from "@/lib/utils";
 
 /** Content comes from the database; see the note on the homepage. */
 export const revalidate = 300;
@@ -198,7 +198,7 @@ export default async function CoursePage({ params }: Params) {
       : {}),
     hasCourseInstance: batches.map((b) => ({
       "@type": "CourseInstance",
-      name: b.title || undefined,
+      name: batchTitle(b),
       courseMode: b.mode === "offline" ? "Onsite" : "Online",
       location: b.mode === "offline" ? "Vadodara, Gujarat" : undefined,
     })),

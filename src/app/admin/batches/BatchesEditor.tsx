@@ -31,7 +31,11 @@ export default function BatchesEditor({
 
   const groups = branches.map((branch) => ({
     branch,
-    rows: batches.filter((b) => b.branch_id === branch.id && b.mode === mode),
+    rows: batches
+      .filter((b) => b.branch_id === branch.id && b.mode === mode)
+      .sort((a, b) =>
+        (a.gate_year || "9999").localeCompare(b.gate_year || "9999") || a.sort_order - b.sort_order,
+      ),
   }));
 
   const usingPlaceholders = batches.some(
@@ -65,8 +69,9 @@ export default function BatchesEditor({
         <h1 className="text-2xl font-bold">Batches, dates &amp; fees</h1>
         <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-body">
           Every batch shown under &ldquo;Batches &amp; fees&rdquo; on each branch&apos;s course page. A branch can
-          have more than one batch of each type - for example a weekday and a weekend batch. Students can enroll
-          and pay online for any batch with a fee and online payment switched on.
+          have more than one batch of each type - for example a GATE 2028 and a GATE 2029 batch, or a weekday and
+          a weekend batch. Set each batch&apos;s GATE year and the course page shows a tab per year. Students can
+          enroll and pay online for any batch with a fee and online payment switched on.
         </p>
       </header>
 
@@ -125,7 +130,8 @@ export default function BatchesEditor({
           <ul className="space-y-2.5">
             {rows.map((batch) => {
               const open = openId === batch.id;
-              const label = batch.title || `${branch.code} ${mode === "offline" ? "classroom" : "online"} batch`;
+              const year = batch.gate_year ? `GATE ${batch.gate_year} · ` : "";
+              const label = `${year}${batch.title || `${branch.code} ${mode === "offline" ? "classroom" : "online"} batch`}`;
               const summary = [
                 batch.start_date === PLACEHOLDER || !batch.start_date ? "No start date set" : `Starts ${batch.start_date}`,
                 batch.schedule || null,
@@ -156,13 +162,20 @@ export default function BatchesEditor({
                   {open && (
                     <div className="border-t border-line bg-offwhite/50 p-5">
                       <form action={(fd) => handleSave(batch.id, fd)} className="space-y-4">
-                        <div className="grid gap-4 sm:grid-cols-[1fr,160px]">
+                        <div className="grid gap-4 sm:grid-cols-[130px,1fr,160px]">
+                          <Text
+                            name="gate_year"
+                            label="GATE year"
+                            defaultValue={batch.gate_year ?? ""}
+                            placeholder="e.g. 2028"
+                            help="The exam this batch is for. Course pages get a tab per year."
+                          />
                           <Text
                             name="title"
                             label="Batch name"
                             defaultValue={batch.title ?? ""}
                             placeholder="e.g. Weekend Batch · Vadodara"
-                            help="Shown as the heading of this batch on the course page."
+                            help="Optional. Blank shows e.g. “GATE 2028 · Classroom batch”."
                           />
                           <Text
                             name="badge"

@@ -232,7 +232,13 @@ export async function saveBatch(batchId: string, formData: FormData): Promise<Ac
     const videoStartRaw = String(formData.get("video_start") ?? "0").trim();
     const videoStart = Number(videoStartRaw);
 
+    const gateYear = String(formData.get("gate_year") ?? "").trim();
+    if (gateYear && !/^20\d\d$/.test(gateYear)) {
+      return { ok: false, message: "GATE year should be a year like 2028, or left blank." };
+    }
+
     const row = {
+      gate_year: gateYear,
       title: String(formData.get("title") ?? "").trim(),
       schedule: String(formData.get("schedule") ?? "").trim(),
       medium: String(formData.get("medium") ?? "").trim(),
@@ -249,6 +255,18 @@ export async function saveBatch(batchId: string, formData: FormData): Promise<Ac
     };
 
     const { error } = await client().from("batches").update(row).eq("id", batchId);
+    if (error && /gate_year/.test(error.message)) {
+      // Database without migration 0013: save everything else.
+      const { gate_year: _skip, ...rest } = row;
+      void _skip;
+      const { error: retryError } = await client().from("batches").update(rest).eq("id", batchId);
+      if (retryError) throw new Error(retryError.message);
+      refreshSite();
+      return {
+        ok: false,
+        message: "Saved, except the GATE year - please run database migration 0013 (supabase/migrations/0013_batch_gate_year.sql) first.",
+      };
+    }
     if (error) throw new Error(error.message);
 
     refreshSite();

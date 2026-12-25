@@ -226,6 +226,7 @@ export const batches: Batch[] = branches.flatMap((b, i) =>
     id: `batch-${b.code.toLowerCase()}-${sample.key}`,
     branch_id: b.id,
     mode: sample.mode,
+    gate_year: "",
     title: sample.title,
     start_date: sample.start_date,
     schedule: sample.schedule,

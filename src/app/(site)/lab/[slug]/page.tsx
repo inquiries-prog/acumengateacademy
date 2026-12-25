@@ -33,7 +33,7 @@ import { BranchPicker, BranchView } from "@/components/lab/LabBranch";
 import LabDemoButton from "@/components/lab/LabDemoButton";
 import { getBatchesForBranchCode, getBranches, getConceptLab, getConceptLabs, getCourseSubjects, getCourses, getPageSeo, getSiteSettings } from "@/lib/content";
 import { HERO_RANKS, HERO_RANKS_LABEL } from "@/lib/defaults";
-import { isPlaceholder, resolve } from "@/lib/utils";
+import { batchTitle, isPlaceholder, resolve } from "@/lib/utils";
 import { LAB_KINDS, LAB_SEO, LAB_SYLLABUS, LABS, gatePaperCode, labKind } from "@/lib/labs";
 import { joinBranches, pyqSummary } from "@/lib/lab/pyq";
 import { PYQS } from "@/lib/lab/pyqs";
@@ -274,7 +274,7 @@ export default async function LabPage({ params }: Params) {
               course={{ slug: c.slug, title: c.title, code: c.branch_code }}
               batch={
                 nextBatch
-                  ? { label: nextBatch.title || `${nextBatch.mode === "online" ? "Live online" : "Classroom"} batch`, starts: resolve(nextBatch.start_date) }
+                  ? { label: batchTitle(nextBatch), starts: resolve(nextBatch.start_date) }
                   : null
               }
               examDate={settings.gate_exam_date}

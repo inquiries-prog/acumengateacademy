@@ -45,8 +45,9 @@ export function whatsappHref(number: string, message?: string): string {
     : `https://wa.me/${digits}`;
 }
 
-export function whatsappBatchMessage(branchName: string, code: string, mode: string): string {
-  return `Hi, I'm interested in the ${code} ${mode} batch (${branchName}). Could you share the details?`;
+export function whatsappBatchMessage(branchName: string, code: string, mode: string, gateYear?: string): string {
+  const year = gateYear?.trim() ? `GATE ${gateYear.trim()} ` : "";
+  return `Hi, I'm interested in the ${year}${code} ${mode} batch (${branchName}). Could you share the details?`;
 }
 
 /**
@@ -110,12 +111,29 @@ export function modeLabel(mode: "offline" | "online"): string {
  * sheet, the enrollment record and lead sources, so all three agree.
  */
 export function batchDisplayLabel(
-  batch: { mode: "offline" | "online"; title?: string | null },
+  batch: BatchNaming,
   branch: { name: string; code: string } | null | undefined,
 ): string {
   const course = branch ? `${branch.name} (${branch.code})` : "GATE";
-  const title = (batch.title ?? "").trim() || `${batch.mode === "offline" ? "Offline" : "Online"} batch`;
-  return `${course} - ${title}`;
+  return `${course} - ${batchTitle(batch)}`;
+}
+
+type BatchNaming = { mode: "offline" | "online"; title?: string | null; gate_year?: string | null };
+
+/** "GATE 2028 · Live online batch" - a batch's heading when it has no name of its own. */
+export function batchTitle(batch: BatchNaming): string {
+  const own = (batch.title ?? "").trim();
+  if (own) return own;
+  const kind = batch.mode === "offline" ? "Classroom batch" : "Live online batch";
+  const year = (batch.gate_year ?? "").trim();
+  return year ? `GATE ${year} · ${kind}` : kind;
+}
+
+/** The distinct GATE years of a set of batches, earliest first ("" = no year, last). */
+export function batchYears(batches: { gate_year?: string | null }[]): string[] {
+  return Array.from(new Set(batches.map((b) => (b.gate_year ?? "").trim()))).sort((a, b) =>
+    a === "" ? 1 : b === "" ? -1 : a.localeCompare(b),
+  );
 }
 
 /** Whole days from today until an ISO date, or null if blank/invalid/past. */

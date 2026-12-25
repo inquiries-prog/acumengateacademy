@@ -92,7 +92,9 @@ export interface Batch {
   id: string;
   branch_id: string;
   mode: BatchMode;
-  /** e.g. "Weekday Regular Batch". Blank falls back to "<Mode> batch". */
+  /** The GATE exam this batch prepares for, e.g. "2028". Blank = no year. */
+  gate_year: string;
+  /** e.g. "Weekday Regular Batch". Blank falls back to "GATE <year> <mode> batch". */
   title: string;
   /** e.g. "Mon-Fri, 5:30-8:30 PM". */
   schedule: string;

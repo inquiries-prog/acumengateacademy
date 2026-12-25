@@ -8,7 +8,7 @@ import FieldIcon from "@/components/ui/FieldIcons";
 import Modal from "@/components/ui/Modal";
 import { calculateFees, formatRupees } from "@/lib/fees";
 import { preloadCheckoutScript } from "@/lib/razorpay-client";
-import { batchDisplayLabel, formatPrice, isPlaceholder, resolve } from "@/lib/utils";
+import { batchDisplayLabel, batchTitle, formatPrice, isPlaceholder, resolve } from "@/lib/utils";
 import { useSiteUI } from "./SiteUI";
 import { GA_EVENTS, track } from "@/lib/track";
 
@@ -82,7 +82,7 @@ export default function EnrollModal({
   const batchLabel = batchDisplayLabel(batch, branch);
   const fees = calculateFees(Number(batch.fees ?? 0));
   const code = branch?.code ?? "GATE";
-  const title = batch.title || (batch.mode === "offline" ? "Classroom batch" : "Live online batch");
+  const title = batchTitle(batch);
   const startText = isPlaceholder(batch.start_date)
     ? "Dates on call"
     : `Starts ${resolve(batch.start_date, "soon")}`;
