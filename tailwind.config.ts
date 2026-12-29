@@ -37,8 +37,12 @@ const config: Config = {
       },
       fontFamily: {
         // Display face for headings, text face for everything else.
-        display: ["var(--font-display)", "system-ui", "sans-serif"],
-        sans: ["var(--font-sans)", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        // The var() fallbacks name next/font's own family names. If a build ever
+        // ships HTML and CSS with mismatched font class hashes (seen on Hostinger),
+        // the variable goes undefined; without a fallback the whole declaration is
+        // dropped and text renders in the browser's default serif.
+        display: ['var(--font-display, "Plus Jakarta Sans", "Plus Jakarta Sans Fallback")', "system-ui", "sans-serif"],
+        sans: ['var(--font-sans, "Inter", "Inter Fallback")', "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
       },
       fontSize: {
         // Tighter tracking as type gets larger, the way display type should set.
