@@ -19,7 +19,7 @@ export function announceCoursesMode(mode: Mode) {
 
 const MODES: Array<{ key: Mode; label: string; short: string; hint: string }> = [
   { key: "all", label: "All courses", short: "All", hint: "Every branch, every format" },
-  { key: "offline", label: "Classroom · Vadodara", short: "Classroom", hint: "Small batches, in person" },
+  { key: "offline", label: "Classroom · Vadodara", short: "Classroom", hint: "In person, with mentors who know you" },
   { key: "online", label: "Live online", short: "Online", hint: "Live classes + recordings" },
 ];
 

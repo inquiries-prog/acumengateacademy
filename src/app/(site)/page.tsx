@@ -5,6 +5,7 @@ import CoursesSection from "@/components/home/CoursesSection";
 import Hero from "@/components/home/Hero";
 import HomeLabStrip from "@/components/home/HomeLabStrip";
 import StatBand from "@/components/home/StatBand";
+import InsideAcumenSection from "@/components/home/InsideAcumenSection";
 import MentorsSection from "@/components/home/MentorsSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
 import WhyChooseSection from "@/components/home/WhyChooseSection";
@@ -76,6 +77,9 @@ export default async function HomePage() {
 
       {/* No cursor glow here (client, Dec 2026: removed to keep scrolling light). */}
       <WhyChooseSection cards={whyChoose} />
+
+      {/* Real classroom photos, chosen by the client (Dec 2026): evidence for the section above. */}
+      <InsideAcumenSection />
 
       <TestimonialsSection testimonials={testimonials} />
 

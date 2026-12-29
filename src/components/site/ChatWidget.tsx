@@ -144,7 +144,7 @@ export default function ChatWidget() {
           <>
             <Bubble>
               Our offline GATE batches run at our Vadodara centre across all six branches — ME, CE,
-              CSE, EE, EC and CH — with small batch sizes, a dedicated library, and schedules built
+              CSE, EE, EC and CH — with mentors who know you, a dedicated library, and schedules built
               around your college exams.
             </Bubble>
             <Options>

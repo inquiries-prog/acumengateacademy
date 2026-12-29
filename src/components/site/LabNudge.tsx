@@ -105,7 +105,7 @@ export default function LabNudge() {
           onClick={close}
           tabIndex={visible ? 0 : -1}
           aria-label="Dismiss"
-          className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+          className="absolute right-2 top-2 z-10 grid h-9 w-9 place-items-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
         >
           <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

@@ -31,8 +31,8 @@ interface Row {
 
 const ROWS: Row[] = [
   {
-    feature: "Batch size",
-    acumen: "Small batches — your mentor knows your name",
+    feature: "Your class",
+    acumen: "In person or live, with a mentor who knows your name",
     platform: "Typically thousands of learners per cohort",
     alone: "Just you",
   },

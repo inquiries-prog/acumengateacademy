@@ -68,6 +68,8 @@ const config: Config = {
           "radial-gradient(70% 120% at 12% 0%, rgba(227,30,36,0.22), transparent 55%), linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 60%)",
       },
       keyframes: {
+        // Doubles as the timer for the Inside Acumen photo journey (one step).
+        stepProgress: { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
         marquee: { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } },
         // Same travel, opposite direction, for the counter-scrolling second row.
         marqueeReverse: {
@@ -202,6 +204,7 @@ const config: Config = {
         },
       },
       animation: {
+        "step-progress": "stepProgress 5.5s linear both",
         // Slow + continuous per SRS 7.1.2 - the client explicitly asked for this
         // to be slowed down from a faster earlier version.
         // Slow + continuous per SRS 7.1.2. The two rows run at different speeds

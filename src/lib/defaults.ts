@@ -120,7 +120,7 @@ export const courseCards: CourseCard[] = [
     title: "Classroom Courses",
     banner_label: "Offline at Vadodara",
     description:
-      "Offline GATE coaching at our Vadodara centre, with small batches, a dedicated library, and mentors who know every student personally.",
+      "Offline GATE coaching at our Vadodara centre, with a dedicated library, and mentors who know every student personally.",
     image_url: "",
     alt_text: "Students in an Acumen Gate Academy classroom in Vadodara",
     action: "batches_offline",
@@ -269,7 +269,7 @@ export const whyChooseCards: WhyChooseCard[] = [
   {
     id: "why-2",
     heading: "Mentors who know you personally",
-    body: "Small batch sizes mean real relationships - your mentors know your strengths and weak points, and stay with you through both.",
+    body: "Real relationships matter here - your mentors know your strengths and weak points, and stay with you through both.",
     sort_order: 2,
   },
   {
