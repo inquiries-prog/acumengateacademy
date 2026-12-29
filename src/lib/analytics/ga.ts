@@ -158,6 +158,19 @@ async function batchReports(days: number, offsetDays: number, reqs: ReportReques
   );
 }
 
+/** Retries once or twice when GA says its quota is momentarily exhausted. */
+async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      if (attempt >= 2 || !/quota|concurrent|rate/i.test(msg)) throw e;
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+    }
+  }
+}
+
 const cache = new Map<string, { at: number; value: Promise<ReportRow[][]> }>();
 
 /**
@@ -171,7 +184,13 @@ export function runReports(days: number, reqs: ReportRequest[], offsetDays = 0):
 
   const chunks: ReportRequest[][] = [];
   for (let i = 0; i < reqs.length; i += 5) chunks.push(reqs.slice(i, i + 5));
-  const value = Promise.all(chunks.map((c) => batchReports(days, offsetDays, c))).then((r) => r.flat());
+  // One batch at a time: GA allows only ~10 concurrent requests per property,
+  // and parallel batches of five used to trip "Exhausted concurrent requests".
+  const value = (async () => {
+    const out: ReportRow[][] = [];
+    for (const c of chunks) out.push(...(await withRetry(() => batchReports(days, offsetDays, c))));
+    return out;
+  })();
   cache.set(key, { at: Date.now(), value });
   value.catch(() => cache.delete(key));
   return value;
