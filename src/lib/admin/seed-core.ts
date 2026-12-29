@@ -134,6 +134,7 @@ export async function runSeed(supabase: SupabaseClient): Promise<SeedResult> {
     await fillGroups("form_options", strip(D.formOptions), "field_key");
     await fill("universities", strip(D.universities));
     await fill("gallery_images", strip(D.galleryImages));
+    await fill("campus_photos", D.campusPhotos as unknown as Record<string, unknown>[]);
     await fill("about_blocks", D.aboutBlocks as unknown as Record<string, unknown>[]);
     await fillGroups("page_seo", D.pageSeo as unknown as Record<string, unknown>[], "path");
 

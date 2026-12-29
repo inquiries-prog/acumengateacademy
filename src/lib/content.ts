@@ -16,6 +16,7 @@ import type {
   AboutBlock,
   Batch,
   Branch,
+  CampusPhoto,
   Center,
   Course,
   CourseCard,
@@ -106,6 +107,11 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
 
 export const getGalleryImages = cache(
   async (): Promise<GalleryImage[]> => readTable<GalleryImage>("gallery_images", D.galleryImages),
+);
+
+/** The "Inside Acumen" photos on the homepage (admin: Inside Acumen photos). */
+export const getCampusPhotos = cache(async (): Promise<CampusPhoto[]> =>
+  (await readTable<CampusPhoto>("campus_photos", D.campusPhotos)).filter((p) => p.visible && p.image_url),
 );
 
 export const getCarouselImages = cache(async (): Promise<GalleryImage[]> =>

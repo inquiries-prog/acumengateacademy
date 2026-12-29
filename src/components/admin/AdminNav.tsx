@@ -35,6 +35,7 @@ const groups: { heading: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin/settings", label: "Banner, hero, demo & contact" },
       { href: "/admin/c/gallery", label: "Result & press images" },
+      { href: "/admin/c/campus-photos", label: "Inside Acumen photos" },
       { href: "/admin/c/courses", label: "Our Courses cards (homepage)" },
       { href: "/admin/c/why-choose", label: "Why Choose Acumen cards" },
       { href: "/admin/c/testimonials", label: "Success stories" },

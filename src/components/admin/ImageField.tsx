@@ -36,6 +36,7 @@ export default function ImageField({
   folder = "general",
   required = false,
   crop,
+  onChange,
 }: {
   name: string;
   label: string;
@@ -45,8 +46,14 @@ export default function ImageField({
   required?: boolean;
   /** The frame the site shows this image in - the crop editor starts on it. */
   crop?: CropHint;
+  /** Told the new address whenever the image is replaced, cropped or removed. */
+  onChange?: (url: string) => void;
 }) {
-  const [url, setUrl] = useState(value ?? "");
+  const [url, setUrlState] = useState(value ?? "");
+  function setUrl(next: string) {
+    setUrlState(next);
+    onChange?.(next);
+  }
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);

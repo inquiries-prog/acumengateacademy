@@ -47,6 +47,26 @@ export interface SiteSettings {
   home_demo_video_start?: string;
 }
 
+/** One photo in the homepage "Inside Acumen" section. Positions are % of the photo. */
+export interface CampusPhoto {
+  slug: string;
+  image_url: string;
+  title: string;
+  caption: string;
+  alt_text: string;
+  /** Handwritten beside the circle. Blank draws the circle alone. */
+  note: string;
+  show_marker: boolean;
+  circle_x: number;
+  circle_y: number;
+  circle_w: number;
+  circle_h: number;
+  note_x: number;
+  note_y: number;
+  visible: boolean;
+  sort_order: number;
+}
+
 export interface GalleryImage {
   id: string;
   image_url: string;

@@ -11,6 +11,7 @@ import TestimonialsSection from "@/components/home/TestimonialsSection";
 import WhyChooseSection from "@/components/home/WhyChooseSection";
 import FinalCta from "@/components/site/FinalCta";
 import {
+  getCampusPhotos,
   getCarouselImages,
   getConceptLabs,
   getCourseCards,
@@ -48,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * and lives on the About page instead (SRS 7.2.4).
  */
 export default async function HomePage() {
-  const [settings, carousel, courses, whyChoose, testimonials, mentors, labs] = await Promise.all([
+  const [settings, carousel, courses, whyChoose, testimonials, mentors, labs, campus] = await Promise.all([
     getSiteSettings(),
     getCarouselImages(),
     getCourseCards(),
@@ -56,6 +57,7 @@ export default async function HomePage() {
     getTestimonials("home"),
     getMentors(),
     getConceptLabs(),
+    getCampusPhotos(),
   ]);
 
   return (
@@ -79,7 +81,7 @@ export default async function HomePage() {
       <WhyChooseSection cards={whyChoose} />
 
       {/* Real classroom photos, chosen by the client (Dec 2026): evidence for the section above. */}
-      <InsideAcumenSection />
+      <InsideAcumenSection photos={campus} />
 
       <TestimonialsSection testimonials={testimonials} />
 

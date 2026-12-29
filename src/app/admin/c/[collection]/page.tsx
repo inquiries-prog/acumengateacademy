@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
+import CampusPhotosEditor from "@/components/admin/CampusPhotosEditor";
 import CollectionEditor from "@/components/admin/CollectionEditor";
 import { collections, getCollection, type CollectionDef } from "@/lib/admin/collections";
 import { readRows } from "@/lib/admin/data";
 import { getServiceClient } from "@/lib/supabase";
+import type { CampusPhoto } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +38,9 @@ export default async function CollectionPage({ params }: Params) {
     resolveOptions(def),
   ]);
 
+  if (resolved.slug === "campus-photos") {
+    return <CampusPhotosEditor def={resolved} rows={rows as unknown as CampusPhoto[]} />;
+  }
   return <CollectionEditor def={resolved} rows={rows} />;
 }
 

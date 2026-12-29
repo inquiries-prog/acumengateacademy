@@ -10,7 +10,7 @@
  * the website", not "visible boolean".
  */
 
-import { conceptLabs } from "@/lib/defaults";
+import { campusPhotos, conceptLabs } from "@/lib/defaults";
 
 export type FieldType =
   | "text"
@@ -135,6 +135,37 @@ export const collections: CollectionDef[] = [
         label: "Show in 'In the News' on the About page",
         type: "boolean",
       },
+      sortField,
+    ],
+  },
+  {
+    // Edited with its own screen (CampusPhotosEditor), which draws the marker
+    // on the photo; this entry drives loading, checking and saving.
+    slug: "campus-photos",
+    table: "campus_photos",
+    pk: "slug",
+    title: "Inside Acumen photos",
+    singular: "photo",
+    description:
+      "The classroom photos on the homepage, just below 'Why Choose Acumen'. Change a photo, its words, or what the red marker circles.",
+    titleField: "title",
+    allowCreate: false,
+    allowDelete: false,
+    ensureRows: () => campusPhotos as unknown as Record<string, unknown>[],
+    fields: [
+      { name: "image_url", label: "Photo", type: "image", required: true, crop: { aspect: 3 / 2, label: "Classroom photo" } },
+      { name: "title", label: "Title", type: "text", required: true, help: "Two or three words, e.g. “Learn it”." },
+      { name: "caption", label: "Line under the title", type: "textarea" },
+      { ...altField, required: true },
+      { name: "show_marker", label: "Draw the red marker on this photo", type: "boolean" },
+      { name: "note", label: "Handwritten note", type: "text" },
+      { name: "circle_x", label: "Circle left/right", type: "number" },
+      { name: "circle_y", label: "Circle up/down", type: "number" },
+      { name: "circle_w", label: "Circle width", type: "number" },
+      { name: "circle_h", label: "Circle height", type: "number" },
+      { name: "note_x", label: "Note left/right", type: "number" },
+      { name: "note_y", label: "Note up/down", type: "number" },
+      visibleField,
       sortField,
     ],
   },
