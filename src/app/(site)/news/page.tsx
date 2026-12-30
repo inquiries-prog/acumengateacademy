@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import FeaturedStory from "@/components/news/FeaturedStory";
-import NewsMagazine from "@/components/news/NewsMagazine";
+import NewsBoard from "@/components/news/NewsBoard";
 import FinalCta from "@/components/site/FinalCta";
-import AmbientGlow from "@/components/ui/AmbientGlow";
-import Reveal from "@/components/ui/Reveal";
 import { getKeyDates, getNewsPosts, getPageSeo } from "@/lib/content";
+import { todayInIndia } from "@/lib/jobs";
+import { readingMinutes } from "@/lib/utils";
 
 /**
  * Content comes from the database, so this page must not stay frozen at the
@@ -34,37 +33,12 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function NewsPage() {
   const [posts, dates] = await Promise.all([getNewsPosts(), getKeyDates()]);
-  // The newest post marked featured (else the newest post) leads the page.
-  const featured = posts.find((p) => p.featured) ?? posts[0];
+  // The list never shows a post's body, so it isn't sent to the browser.
+  const items = posts.map(({ content, ...post }) => ({ ...post, minutes: readingMinutes(content) }));
 
   return (
     <>
-      <section className="relative isolate overflow-hidden border-b border-line bg-white">
-        <AmbientGlow />
-        <div className="container-site relative grid items-center gap-10 py-14 md:py-20 lg:grid-cols-[1fr_minmax(0,500px)] lg:gap-14">
-          <Reveal className="max-w-3xl">
-            <p className="eyebrow">
-              <span className="h-1.5 w-1.5 rounded-full bg-red" aria-hidden="true" />
-              News &amp; Updates
-            </p>
-            <h1 className="mt-6 text-display-lg">
-              Stay Updated on GATE &amp; PSU Recruitment News
-            </h1>
-            <p className="lede mt-5 max-w-2xl">
-              Recruitment notifications, eligibility changes and GATE announcements — explained in
-              terms of what they actually mean for your preparation.
-            </p>
-          </Reveal>
-          {featured && (
-            <Reveal variant="right" distance="lg" delay={120}>
-              <FeaturedStory post={featured} />
-            </Reveal>
-          )}
-        </div>
-      </section>
-
-      <NewsMagazine posts={posts} dates={dates} featuredId={featured?.id} />
-
+      <NewsBoard posts={items} dates={dates} today={todayInIndia()} />
       <FinalCta source="News page CTA" />
     </>
   );

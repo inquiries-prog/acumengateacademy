@@ -53,6 +53,11 @@ function coerce(field: FieldDef, form: FormData): unknown {
       const n = Number(raw);
       return Number.isFinite(n) && n >= 0 ? n : null;
     }
+    case "checks":
+      return form.getAll(field.name).map(String).join(",");
+    case "date":
+      // An empty string isn't a date; a blank optional one is stored as null.
+      return typeof raw === "string" && raw.trim() ? raw.trim() : null;
     default:
       return typeof raw === "string" ? raw.trim() : "";
   }
@@ -101,6 +106,12 @@ export async function saveCollectionRow(
 
     const supabase = client();
     const pk = def.pk ?? "id";
+
+    // Migration 0015 not run yet: save the post without its job details.
+    if (def.table === "news_posts") {
+      const { error } = await supabase.from("news_posts").select("job_org").limit(1);
+      if (error) for (const key of Object.keys(row)) if (key.startsWith("job_")) delete row[key];
+    }
 
     if (id) {
       const { error } = await supabase.from(def.table).update(row).eq(pk, id);

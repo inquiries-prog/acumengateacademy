@@ -264,6 +264,17 @@ export interface NewsPost {
   featured: boolean;
   /** Show "download the syllabus" buttons (one per GATE course) on the post page. */
   syllabus_links: boolean;
+  /** Job notices only (lib/jobs.ts). A blank organisation means "an article". */
+  job_org: string;
+  job_posts: string;
+  /** YYYY-MM-DD, or null when the notice doesn't give one. */
+  job_last_date: string | null;
+  /** Comma-separated branch codes; blank when the notice doesn't limit it. */
+  job_branches: string;
+  job_level: "" | "degree" | "diploma" | "both";
+  /** Is a GATE score needed? "helps" is one of several routes in. */
+  job_gate: "" | "yes" | "no" | "helps";
+  job_experience: string;
 }
 
 /** Admin-editable text and visibility for one Concept Lab (concept_labs, keyed by slug). */

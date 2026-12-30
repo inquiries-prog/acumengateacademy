@@ -1,7 +1,7 @@
 import { Caveat } from "next/font/google";
 import { markerPaths, type MarkerValues } from "@/lib/campus";
 
-/** The mentor's handwriting. Used only for the notes on the classroom photos. */
+/** The mentor's handwriting. Used for marker notes on the classroom photos and the News page. */
 export const hand = Caveat({ subsets: ["latin"], weight: "700", display: "swap", preload: false });
 
 /**

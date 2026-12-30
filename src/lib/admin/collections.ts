@@ -11,6 +11,7 @@
  */
 
 import { campusPhotos, conceptLabs } from "@/lib/defaults";
+import { JOB_BRANCHES } from "@/lib/jobs";
 
 export type FieldType =
   | "text"
@@ -21,6 +22,8 @@ export type FieldType =
   | "boolean"
   | "image"
   | "select"
+  /** Tick any number of `options`; stored comma-separated. */
+  | "checks"
   | "date";
 
 export interface FieldDef {
@@ -40,6 +43,8 @@ export interface FieldDef {
   optionsFrom?: { table: string; value: string; label: string; orderBy?: string };
   /** A longtext edited in the Word-style editor (formatting and photos), stored as HTML. */
   richText?: boolean;
+  /** Only shown while another field (a select) has this value. */
+  showWhen?: { field: string; value: string };
   /** For an image: the frame the site shows it in, so the crop editor starts on that shape. */
   crop?: { aspect: number; label: string };
 }
@@ -101,6 +106,60 @@ const altField: FieldDef = {
   type: "text",
   help: "Describes the photo for search engines and for visitors using a screen reader.",
 };
+
+/** Extra boxes on a "PSU & Jobs" post, which put it on the News page's job board. */
+const jobFields: FieldDef[] = [
+  {
+    name: "job_org",
+    label: "Job: company name",
+    type: "text",
+    placeholder: "e.g. BHEL",
+    help: "Keep it short. Filling this in puts the post on the job board. Leave it blank for an ordinary article.",
+  },
+  { name: "job_posts", label: "Job: number of posts", type: "text", placeholder: "e.g. 25" },
+  {
+    name: "job_last_date",
+    label: "Job: last date to apply",
+    type: "date",
+    help: "The job moves to the closed list by itself after this date.",
+  },
+  {
+    name: "job_branches",
+    label: "Job: which branches can apply?",
+    type: "checks",
+    options: JOB_BRANCHES,
+    help: "Leave all unticked if the notice doesn't say.",
+  },
+  {
+    name: "job_level",
+    label: "Job: qualification",
+    type: "select",
+    options: [
+      { value: "", label: "Not stated" },
+      { value: "degree", label: "Engineering degree" },
+      { value: "diploma", label: "Diploma" },
+      { value: "both", label: "Degree or diploma" },
+    ],
+  },
+  {
+    name: "job_gate",
+    label: "Job: is a GATE score needed?",
+    type: "select",
+    options: [
+      { value: "", label: "Not stated" },
+      { value: "yes", label: "Yes, it's required" },
+      { value: "helps", label: "It's one way in, but not the only one" },
+      { value: "no", label: "No" },
+    ],
+  },
+  {
+    name: "job_experience",
+    label: "Job: work experience needed",
+    type: "text",
+    placeholder: "e.g. 2+ years",
+    help: "Leave blank if freshers can apply.",
+  },
+].map((field) => ({ ...field, showWhen: { field: "category", value: "psu" } }) as FieldDef);
 
 export const collections: CollectionDef[] = [
   {
@@ -409,11 +468,12 @@ export const collections: CollectionDef[] = [
           { value: "acumen", label: "Acumen News" },
         ],
       },
+      ...jobFields,
       {
         name: "featured",
         label: "Feature this post at the top of News & Updates",
         type: "boolean",
-        help: "The newest featured post gets the big spot. Untick older ones when you feature a new one.",
+        help: "The newest featured post is the “Top story” below the jobs. Untick older ones when you feature a new one.",
       },
       {
         name: "syllabus_links",

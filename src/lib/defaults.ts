@@ -14,6 +14,7 @@
  */
 
 import { LABS } from "./labs";
+import type { JobFields } from "./jobs";
 import type {
   AboutBlock,
   Batch,
@@ -501,7 +502,7 @@ export const NEWS_CATEGORIES: Array<{ key: NewsCategory; label: string }> = [
  * pattern. No recruitment dates or vacancy numbers are invented. Edit or
  * delete them in admin (News & Updates). See PENDING A7.
  */
-const SAMPLE_NEWS: NewsPost[] = [
+const SAMPLE_NEWS: Array<Omit<NewsPost, keyof JobFields>> = [
   {
     id: "news-gate-2027-syllabus",
     slug: "gate-2027-syllabus-released-download-official-pdfs",
@@ -670,7 +671,7 @@ export const keyDates: KeyDate[] = [
 ].map((d, i) => ({ id: `date-${i + 1}`, ...d, visible: true, sort_order: i + 1 }) as KeyDate);
 
 // --- SRS 7.3: the CPCB seed post, written from the facts given in the SRS --
-export const newsPosts: NewsPost[] = [
+export const newsPosts: Array<Omit<NewsPost, keyof JobFields>> = [
   {
     id: "news-cpcb",
     slug: "cpcb-recruitment-gate-score-requirement",

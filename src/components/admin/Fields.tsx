@@ -49,6 +49,33 @@ export function Field({
     );
   }
 
+  if (field.type === "checks") {
+    const ticked = stringValue.split(",");
+    return (
+      <fieldset>
+        <legend className="field-label">{field.label}</legend>
+        <div className="flex flex-wrap gap-2">
+          {field.options?.map((o) => (
+            <label
+              key={o.value}
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-charcoal"
+            >
+              <input
+                type="checkbox"
+                name={field.name}
+                value={o.value}
+                defaultChecked={ticked.includes(o.value)}
+                className="h-4 w-4 accent-[#E31E24]"
+              />
+              {o.label}
+            </label>
+          ))}
+        </div>
+        {field.help && <p className="mt-1.5 text-xs text-muted">{field.help}</p>}
+      </fieldset>
+    );
+  }
+
   return (
     <div>
       <label htmlFor={id} className="field-label">

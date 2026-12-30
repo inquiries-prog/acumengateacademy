@@ -10,6 +10,7 @@
 import { cache } from "react";
 import * as D from "./defaults";
 import { PRIVACY_POLICY, TERMS_AND_CONDITIONS } from "./legal-content";
+import { jobFieldsOf } from "./jobs";
 import { LABS, type LabDef } from "./labs";
 import { getPublicClient, getServiceClient } from "./supabase";
 import type {
@@ -251,10 +252,11 @@ export const getResultEntries = cache(async (): Promise<ResultEntry[]> => {
 
 /** Before migration 0006 posts have no category/cover/featured: default them. */
 export const getNewsPosts = cache(async (): Promise<NewsPost[]> =>
-  (await readTable<NewsPost>("news_posts", D.newsPosts, { column: "published_at", ascending: false }))
+  (await readTable<NewsPost>("news_posts", D.newsPosts as NewsPost[], { column: "published_at", ascending: false }))
     .filter((p) => p.published)
     .map((p) => ({
       ...p,
+      ...jobFieldsOf(p),
       category: p.category ?? "psu",
       cover_url: p.cover_url ?? "",
       featured: p.featured ?? false,

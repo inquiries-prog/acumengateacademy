@@ -143,12 +143,22 @@ what gets you found, because that's when students are searching.
 ### News & Updates and important dates
 
 Each post in **News & Updates** has a **Category** (GATE Exam, PSU & Jobs,
-Industry & Tech, Results, Acumen News; a tab shows on the page once its category
-has a published post), an optional **Cover image** (without one it gets its
-category's illustration), and **Feature this post** - the newest featured post
-gets the big spot at the top of the page, beside the heading. Tick **Show
+Industry & Tech, Results, Acumen News), which decides its section on the page:
+Jobs, GATE exam, Industry & Tech or Acumen news (Results and Acumen News). It
+can have a **Cover image** (GATE exam posts show as
+notebook papers without a picture; Acumen news without a cover gets a real
+classroom photo), and **Feature this
+post** - the newest featured post is the red "Top story" below the jobs. Tick **Show
 'download the syllabus' buttons** on a post to end it with one button per GATE
 course, each opening that course's syllabus and official PDF.
+
+**Putting a job on the job board:** choose the category *PSU & Jobs* and the
+**Job** boxes appear: company name, number of posts, last date to apply,
+branches, qualification, whether a GATE score is needed, and work experience.
+Filling in the company name puts the post on the board; leave it blank for an
+ordinary article. Copy the details from the official notice, because students
+use them to see which jobs fit them. After the last date, the job moves to the
+closed list on its own. With no last date, it shows "Check notice" and closes after 45 days.
 
 **Writing a post:** *The post* box works like Word or Google Docs. The toolbar
 has a text style menu (Heading, Subheading, Normal text), **B**old, *I*talic,
@@ -159,15 +169,22 @@ Shift+Tab to indent (inside a list, Tab makes a sub-point). Text pasted from
 Word or a website keeps its bold, lists and headings, and loses anything the
 site can't show, so it always matches the site's own fonts.
 
+**How an article looks:** each *Heading* gets a red marker line, and a post with
+three or more headings gets an "In this article" list that jumps to them. A
+bulleted list where every point starts with a bold label and a colon (**Total
+vacancies:** 25) is set out as a neat table of details. A job post shows its
+Job boxes on a notice pinned at the top, with the days left to apply.
+
 **Photos inside a post:** click where the photo should go and press **Image**
 (you can pick several at once), or drag or paste a photo straight into the
 post. Each photo has a **Caption** box and a **Remove** button right under it.
 On the website, visitors can tap a photo to view it full screen.
 
-**Important dates** is the "Don't miss" tracker beside the posts, each with a
-live countdown. Add a date, and tick *officially confirmed* once the official
-body announces it (until then it shows an "Expected" tag). Dates that have
-passed disappear on their own.
+**Important dates** are the stars at the top of the News page: up to four of
+the next dates, in order, each with the days left. The next *GATE* date with
+"exam" in its name is always one of them, underlined in red. Add a date, and
+tick *officially confirmed* once the official body announces it (until then it
+says "expected"). Dates that have passed disappear on their own.
 
 ### The Concept Lab
 

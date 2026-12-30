@@ -114,9 +114,7 @@ export default function CollectionEditor({
         <div className="card p-5">
           <h2 className="mb-4 text-base font-bold">New {def.singular}</h2>
           <form action={(fd) => handleSave(null, fd)} className="space-y-4">
-            {editableFields.map((field) => (
-              <Field key={field.name} field={field} value={defaultFor(field.name)} folder={def.slug} />
-            ))}
+            <FieldList fields={editableFields} valueOf={defaultFor} folder={def.slug} />
             <div className="flex gap-2 border-t border-line pt-4">
               <SaveButton label={`Add ${def.singular}`} />
               <button
@@ -192,14 +190,7 @@ export default function CollectionEditor({
                 {open && (
                   <div className="border-t border-line bg-offwhite/50 p-5">
                     <form action={(fd) => handleSave(id, fd)} className="space-y-4">
-                      {editableFields.map((field) => (
-                        <Field
-                          key={field.name}
-                          field={field}
-                          value={row[field.name]}
-                          folder={def.slug}
-                        />
-                      ))}
+                      <FieldList fields={editableFields} valueOf={(name) => row[name]} folder={def.slug} />
                       <div className="flex flex-wrap gap-2 border-t border-line pt-4">
                         <SaveButton />
                         <button
@@ -230,6 +221,41 @@ export default function CollectionEditor({
         </section>
         ))
       )}
+    </div>
+  );
+}
+
+/**
+ * A form's fields. Ones with `showWhen` appear only while the field they
+ * depend on has that value; hidden ones still save, so nothing typed is lost.
+ */
+function FieldList({
+  fields,
+  valueOf,
+  folder,
+}: {
+  fields: CollectionDef["fields"];
+  valueOf: (name: string) => unknown;
+  folder: string;
+}) {
+  const [picked, setPicked] = useState<Record<string, string>>({});
+  return (
+    <div
+      className="space-y-4"
+      onChange={(e) => {
+        const el = e.target as unknown as HTMLSelectElement;
+        if (el.tagName === "SELECT") setPicked((p) => ({ ...p, [el.name]: el.value }));
+      }}
+    >
+      {fields.map((field) => {
+        const rule = field.showWhen;
+        const shown = !rule || (picked[rule.field] ?? String(valueOf(rule.field) ?? "")) === rule.value;
+        return (
+          <div key={field.name} className={shown ? "" : "hidden"}>
+            <Field field={field} value={valueOf(field.name)} folder={folder} />
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -35,7 +35,7 @@ export default function NewsBody({ html, title }: { html: string; title: string 
     // links, so this is a pointer convenience on top of readable content.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
-      className="post-body mt-6 [&_figure_img[src^='/']]:cursor-zoom-in"
+      className="post-body post-article [&_figure_img[src^='/']]:cursor-zoom-in"
       onClick={onClick}
       dangerouslySetInnerHTML={{ __html: html }}
     />

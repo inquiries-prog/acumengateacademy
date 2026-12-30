@@ -391,6 +391,69 @@
   .post-body figcaption {
     @apply mt-2 text-center text-sm text-muted;
   }
+  /* The article page's own look, on top of the shared text styles. */
+  .post-article {
+    @apply text-base leading-[1.75] sm:text-[17px];
+  }
+  .post-article > * + * {
+    @apply mt-5;
+  }
+  /* Headings with a red marker stroke under them. */
+  .post-article h2 {
+    @apply mt-14 pb-4 text-balance text-[1.6rem] sm:text-[1.95rem];
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' fill='none' stroke='%23E31E24' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M3 6C35 2 80 2 117 4M20 10C50 7 78 7 100 8'/%3E%3C/svg%3E") left bottom / 7.5rem 0.75rem no-repeat;
+  }
+  .post-article h3 {
+    @apply mt-10 text-xl sm:text-[1.35rem];
+  }
+  .post-article > :first-child {
+    @apply mt-0;
+  }
+  .post-article ul,
+  .post-article ol {
+    @apply space-y-2.5;
+  }
+  /* "Label: detail" lists, set out in rows; the first one on a page is a note. */
+  .post-article .facts {
+    @apply list-none space-y-0 pl-0;
+  }
+  .post-article .facts > li {
+    @apply border-b border-line py-3 leading-relaxed;
+  }
+  .post-article .facts > li > p > strong:first-child,
+  .post-article .facts > li > strong:first-child {
+    @apply mb-0.5 block text-[15px] text-red-dark;
+  }
+  .post-article .facts:not(.facts ~ .facts) {
+    @apply grid gap-x-10 bg-offwhite px-6 py-4 shadow-card sm:grid-cols-2 sm:px-8 sm:py-6;
+    border-left: 4px solid #e31e24;
+  }
+  .post-article blockquote {
+    @apply my-10 rounded-none border-l-0 bg-transparent px-0 py-0 font-display text-2xl font-bold not-italic leading-snug;
+  }
+  .post-article blockquote::before {
+    @apply mb-4 block h-1.5 w-16 -rotate-2 rounded-full bg-red;
+    content: "";
+  }
+  .post-article hr {
+    @apply my-12 h-5 border-0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' fill='%23E31E24'%3E%3Cpath id='s' d='M50 0c.8 6 3.2 9 10 10-6.8 1-9.2 4-10 10-.8-6-3.2-9-10-10 6.800-1 9.200-4 10-10zM12 5c.4 3 1.600 4.500 5 5-3.400.5-4.600 2-5 5-.4-3-1.600-4.500-5-5 3.400-.5 4.600-2 5-5zM88 5c.4 3 1.600 4.500 5 5-3.400.5-4.600 2-5 5-.4-3-1.600-4.500-5-5 3.400-.5 4.600-2 5-5z'/%3E%3C/svg%3E") center / 6.25rem 1.25rem no-repeat;
+  }
+  /* Pictures are taped-in prints. */
+  .post-article figure {
+    @apply relative my-12 bg-white p-3 shadow-lifted sm:p-4;
+  }
+  .post-article figure::before {
+    @apply absolute -top-3.5 left-1/2 z-10 h-7 w-28 -translate-x-1/2 -rotate-2 bg-red/25;
+    content: "";
+  }
+  .post-article figure img {
+    @apply rounded-none border-0;
+  }
+  .post-article figcaption {
+    @apply mt-3 text-body;
+  }
+
   /* The editor's typing area. */
   .post-editor .ProseMirror {
     @apply min-h-[320px] px-4 py-4 outline-none;
