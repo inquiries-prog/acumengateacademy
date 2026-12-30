@@ -143,7 +143,8 @@ what gets you found, because that's when students are searching.
 ### News & Updates and important dates
 
 Each post in **News & Updates** has a **Category** (GATE Exam, PSU & Jobs,
-Results, Acumen News), an optional **Cover image** (without one it gets its
+Industry & Tech, Results, Acumen News; a tab shows on the page once its category
+has a published post), an optional **Cover image** (without one it gets its
 category's illustration), and **Feature this post** - the newest featured post
 gets the big spot at the top of the page, beside the heading. Tick **Show
 'download the syllabus' buttons** on a post to end it with one button per GATE

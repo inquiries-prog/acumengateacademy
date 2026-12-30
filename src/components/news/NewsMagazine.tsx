@@ -10,6 +10,7 @@ import NewsCover from "./NewsCover";
 const LABEL: Record<NewsCategory, string> = {
   gate: "GATE Exam",
   psu: "PSU & Jobs",
+  industry: "Industry & Tech",
   results: "Results",
   acumen: "Acumen News",
 };
@@ -17,6 +18,7 @@ const LABEL: Record<NewsCategory, string> = {
 const TAG: Record<NewsCategory, string> = {
   gate: "bg-red text-white",
   psu: "bg-charcoal text-white",
+  industry: "bg-white text-charcoal ring-1 ring-charcoal/25",
   results: "bg-amber-400 text-charcoal",
   acumen: "bg-white text-red ring-1 ring-red/30",
 };

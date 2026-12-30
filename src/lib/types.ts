@@ -247,7 +247,7 @@ export interface ResultEntry {
   review_note: string;
 }
 
-export type NewsCategory = "gate" | "psu" | "results" | "acumen";
+export type NewsCategory = "gate" | "psu" | "industry" | "results" | "acumen";
 
 export interface NewsPost {
   id: string;

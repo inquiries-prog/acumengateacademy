@@ -54,6 +54,7 @@ export default function NewsCover({
 const BG: Record<NewsCategory, string> = {
   gate: "from-offwhite via-white to-red/[0.08]",
   psu: "from-white via-offwhite to-charcoal/[0.06]",
+  industry: "from-charcoal/[0.05] via-white to-red/[0.07]",
   results: "from-red/[0.07] via-white to-offwhite",
   acumen: "from-offwhite via-red/[0.05] to-white",
 };
@@ -96,6 +97,30 @@ const SCENES: Record<NewsCategory, React.ReactNode> = {
       </g>
       {[56, 86, 116].map((x, i) => (
         <rect key={x} x={x} y="110" width="10" height="10" rx="1.5" fill={RED} fillOpacity={0.7} {...pop(0.9 + i * 0.1)} />
+      ))}
+    </>
+  ),
+  // Industry & tech: a microchip with signals running into it.
+  industry: (
+    <>
+      <path d="M20 58h26l12 10h28M20 92h26l12-10h28M220 58h-26l-12 10h-28M220 92h-26l-12-10h-28" {...ink} strokeWidth={2.5} {...draw(0.3)} />
+      {[104, 120, 136].map((x, i) => (
+        <path key={x} d={`M${x} 41V24M${x} 109v17`} {...ink} strokeWidth={2.5} {...draw(0.4 + i * 0.1)} />
+      ))}
+      <rect x="86" y="41" width="68" height="68" rx="8" fill="#fff" {...ink} {...draw(0)} />
+      <rect x="99" y="54" width="42" height="42" rx="5" {...red} {...draw(0.6)} />
+      <g className="la-loop animate-pulse">
+        <path d="M123 60l-12 17h8l-3 13 13-18h-8z" fill={RED} {...pop(1.1)} />
+      </g>
+      {[
+        [20, 58],
+        [20, 92],
+        [220, 58],
+        [220, 92],
+      ].map(([x, y], i) => (
+        <g key={i} className="la-loop animate-pulse" style={{ animationDelay: `${i * 0.4}s` }}>
+          <circle cx={x} cy={y} r="5" fill={i % 3 ? INK : RED} {...pop(0.9 + i * 0.1)} />
+        </g>
       ))}
     </>
   ),

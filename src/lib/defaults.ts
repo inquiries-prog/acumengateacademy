@@ -489,6 +489,7 @@ export const resultEntries: ResultEntry[] = RESULTS_2026.map(([file, name, air, 
 export const NEWS_CATEGORIES: Array<{ key: NewsCategory; label: string }> = [
   { key: "gate", label: "GATE Exam" },
   { key: "psu", label: "PSU & Jobs" },
+  { key: "industry", label: "Industry & Tech" },
   { key: "results", label: "Results" },
   { key: "acumen", label: "Acumen News" },
 ];

@@ -384,7 +384,7 @@ export const collections: CollectionDef[] = [
     title: "News & Updates posts",
     singular: "post",
     description:
-      "Recruitment notifications and GATE news. Keep it quick: a title, a one-line summary, the post itself, and publish.",
+      "Recruitment notifications, GATE news, and articles about new technology and industry. Keep it quick: a title, a one-line summary, the post itself, and publish.",
     titleField: "title",
     subtitleField: "excerpt",
     orderBy: { column: "published_at", ascending: false },
@@ -404,6 +404,7 @@ export const collections: CollectionDef[] = [
         options: [
           { value: "gate", label: "GATE Exam" },
           { value: "psu", label: "PSU & Jobs" },
+          { value: "industry", label: "Industry & Tech (inventions, technology, any industry news)" },
           { value: "results", label: "Results" },
           { value: "acumen", label: "Acumen News" },
         ],
