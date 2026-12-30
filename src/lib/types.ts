@@ -34,7 +34,7 @@ export interface SiteSettings {
   /** Free demo side panel. */
   demo_heading: string;
   demo_subtext: string;
-  /** Whether the gentle one-time "book a free demo" prompt appears. */
+  /** Whether the gentle "book a free demo" prompt appears. */
   demo_nudge_enabled: boolean;
   /** Seconds on the site before that prompt appears. Stored as text. */
   demo_nudge_seconds: string;

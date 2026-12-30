@@ -95,8 +95,8 @@ syllabus PDFs.
 
 Every "Free Demo" button opens the same side panel. In **Banner, hero, demo &
 contact** you can change the panel's heading and text, switch the gentle
-reminder (a small card that appears once per visit) on or off, and set how many
-seconds before it appears. The **GATE exam countdown** is set there too — update
+reminder (a small card; once closed, it stays away for 5 minutes) on or off, and
+set how many seconds before it appears. The **GATE exam countdown** is set there too — update
 the exam name and date once the official dates are announced each year.
 
 The time slots in the demo form are in **Form dropdown choices** →

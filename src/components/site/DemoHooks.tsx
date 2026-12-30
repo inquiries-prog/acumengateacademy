@@ -1,26 +1,16 @@
 "use client";
 
-import { LAB_NUDGE_EVENT } from "./LabNudge";
+import { LAB_NUDGE_EVENT, quietLeft, startQuiet } from "./LabNudge";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DEMO_BOOKED_KEY } from "./DemoDrawer";
 import { useSiteUI } from "./SiteUI";
 
-const NUDGE_DISMISSED_KEY = "acumen-demo-nudge-dismissed";
-
-function read(storage: "local" | "session", key: string): boolean {
+function hasBooked(): boolean {
   try {
-    return (storage === "local" ? localStorage : sessionStorage).getItem(key) === "1";
+    return localStorage.getItem(DEMO_BOOKED_KEY) === "1";
   } catch {
     return false;
-  }
-}
-
-function write(storage: "local" | "session", key: string) {
-  try {
-    (storage === "local" ? localStorage : sessionStorage).setItem(key, "1");
-  } catch {
-    /* storage blocked - the prompt may appear again next visit, which is harmless */
   }
 }
 
@@ -70,10 +60,10 @@ export function DemoEdgeTab() {
 }
 
 /**
- * A one-time, gentle prompt: a small card that slides in after the visitor has
+ * A gentle prompt: a small card that slides in after the visitor has
  * spent a while on the site, or (on desktop) when the pointer heads for the
- * tab bar to leave. Shown at most once per browser session, never after the
- * visitor has booked, and never over a popup, the chat or the demo panel.
+ * tab bar to leave. Once closed it stays away for five minutes, on every page
+ * and tab. Never shown after the visitor has booked, and never over a popup, the chat or the demo panel.
  *
  * The delay and an on/off switch are in admin (site settings), so the client
  * can tone it down without a code change.
@@ -84,8 +74,17 @@ export function DemoNudge() {
   const [show, setShow] = useState(false);
   // The Concept Lab card shares this corner; wait while it's up.
   const [labUp, setLabUp] = useState(false);
+  // Goes up when a card is closed, to start the wait again.
+  const [round, setRound] = useState(0);
   useEffect(() => {
-    const on = (e: Event) => setLabUp(Boolean((e as CustomEvent<{ visible: boolean }>).detail?.visible));
+    const on = (e: Event) => {
+      setLabUp(Boolean((e as CustomEvent<{ visible: boolean }>).detail?.visible));
+      // The lab card was just closed: don't take its place straight away.
+      if (quietLeft() > 0) {
+        setShow(false);
+        setRound((r) => r + 1);
+      }
+    };
     window.addEventListener(LAB_NUDGE_EVENT, on);
     return () => window.removeEventListener(LAB_NUDGE_EVENT, on);
   }, []);
@@ -96,13 +95,23 @@ export function DemoNudge() {
 
   useEffect(() => {
     if (!enabled || pathname?.startsWith("/enroll")) return;
-    if (read("local", DEMO_BOOKED_KEY) || read("session", NUDGE_DISMISSED_KEY)) return;
+    if (hasBooked()) return;
 
-    const timer = window.setTimeout(() => setShow(true), seconds * 1000);
+    let timer = 0;
+    const wait = (ms: number) => {
+      timer = window.setTimeout(() => {
+        // It may have been closed in another tab, or a demo booked, meanwhile.
+        if (hasBooked()) return;
+        const left = quietLeft();
+        if (left > 0) wait(left);
+        else setShow(true);
+      }, ms);
+    };
+    wait(Math.max(seconds * 1000, quietLeft()));
 
     // Exit intent: the pointer leaving through the top of the window.
     function onLeave(e: MouseEvent) {
-      if (e.clientY <= 0 && !e.relatedTarget) setShow(true);
+      if (e.clientY <= 0 && !e.relatedTarget && quietLeft() === 0 && !hasBooked()) setShow(true);
     }
     const canHover = window.matchMedia("(hover: hover)").matches;
     if (canHover) document.documentElement.addEventListener("mouseleave", onLeave);
@@ -111,11 +120,12 @@ export function DemoNudge() {
       window.clearTimeout(timer);
       document.documentElement.removeEventListener("mouseleave", onLeave);
     };
-  }, [enabled, seconds, pathname]);
+  }, [enabled, seconds, pathname, round]);
 
   function dismiss() {
     setShow(false);
-    write("session", NUDGE_DISMISSED_KEY);
+    startQuiet();
+    setRound((r) => r + 1);
   }
 
   function book() {

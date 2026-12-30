@@ -21,7 +21,35 @@ import { useSiteUI } from "./SiteUI";
 export const LAB_NUDGE_EVENT = "acumen-lab-nudge";
 const DONE_KEY = "acumen-lab-nudge-done";
 
+/** Closing either corner card keeps both away for this long (client, Dec 2026). */
+const QUIET_MS = 5 * 60_000;
+const QUIET_KEY = "acumen-nudge-quiet-until";
+// Also held here, in case the browser blocks storage.
+let quietUntil = 0;
+let closed = false;
+
+/** Milliseconds until a corner card may show again; 0 if it may now. */
+export function quietLeft(): number {
+  let until = quietUntil;
+  try {
+    until = Math.max(until, Number(window.localStorage.getItem(QUIET_KEY)) || 0);
+  } catch {
+    /* storage blocked */
+  }
+  return Math.max(0, until - Date.now());
+}
+
+export function startQuiet() {
+  quietUntil = Date.now() + QUIET_MS;
+  try {
+    window.localStorage.setItem(QUIET_KEY, String(quietUntil));
+  } catch {
+    /* storage blocked */
+  }
+}
+
 function done(): boolean {
+  if (closed) return true;
   try {
     return window.localStorage.getItem(DONE_KEY) === "1";
   } catch {
@@ -29,6 +57,7 @@ function done(): boolean {
   }
 }
 function markDone() {
+  closed = true;
   try {
     window.localStorage.setItem(DONE_KEY, "1");
   } catch {
@@ -49,7 +78,10 @@ export default function LabNudge() {
     // Anyone who has been to a lab already knows about it.
     if (pathname.startsWith("/lab")) markDone();
     if (skip || done()) return;
-    const fire = () => setShow(true);
+    // Checked each time: scrolling goes on after the card has been closed.
+    const fire = () => {
+      if (!done() && quietLeft() === 0) setShow(true);
+    };
     const timer = window.setTimeout(fire, 10_000);
     const onScroll = () => {
       if (window.scrollY > window.innerHeight * 0.6) fire();
@@ -87,6 +119,7 @@ export default function LabNudge() {
 
   function close() {
     setShow(false);
+    startQuiet();
     markDone();
   }
 

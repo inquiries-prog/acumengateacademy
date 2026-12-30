@@ -96,7 +96,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
 
       <Section
         title="Free demo class"
-        description="The side panel that opens from every 'Free Demo' button, and the small reminder that appears once per visit."
+        description="The side panel that opens from every 'Free Demo' button, and the small reminder card in the corner."
       >
         <Text name="demo_heading" label="Panel heading" defaultValue={settings.demo_heading} />
         <Text
@@ -109,7 +109,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
           name="demo_nudge_enabled"
           label="Show a gentle reminder to book a free demo"
           defaultChecked={settings.demo_nudge_enabled !== false}
-          help="A small card in the corner, at most once per visit, and never after someone has booked."
+          help="A small card in the corner. Once closed it stays away for 5 minutes, and it never shows after someone has booked."
         />
         <Text
           name="demo_nudge_seconds"
